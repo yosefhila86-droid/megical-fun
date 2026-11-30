@@ -1,6 +1,0 @@
-/
-├── index.html
-├── sw.js
-└── vendor/
-    ├── supabase.js
-    └── SUPABASE-LICENSE
