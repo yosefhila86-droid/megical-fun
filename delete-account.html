@@ -14,10 +14,18 @@ select{font:inherit;padding:8px;border:2px solid #d9ccff;border-radius:10px}
 a{color:#5733bd}
 .request-link{display:inline-block;margin:12px 0;padding:12px 18px;border-radius:14px;background:#7c4dff;color:#fff;font-weight:700;text-decoration:none}
 .back-button{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:10;padding:10px 16px;border:0;border-radius:12px;background:#ece6ff;color:#3b2a66;font:inherit;font-weight:700;cursor:pointer}
+.offline-dialog{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:center;justify-content:center;padding:20px}
+.offline-box{background:white;border-radius:24px;padding:24px;max-width:360px;text-align:center}
+.offline-box button{font:inherit;margin:5px;padding:10px;border:0;border-radius:12px;cursor:pointer;background:#ece6ff;color:#3b2a66}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
+<div id="offlineDialog" class="offline-dialog" role="dialog" aria-modal="true" aria-labelledby="offlineTitle" hidden><div class="offline-box">
+  <div aria-hidden="true" style="font-size:48px">☁️✨</div>
+  <h2 id="offlineTitle"></h2><p id="offlineMessage"></p>
+  <button type="button" id="offlineRetry"></button><button type="button" id="offlineHome"></button>
+</div></div>
 <main>
   <button id="backButton" class="back-button" type="button" onclick="goBack()">חזרה</button>
   <h1>Magical Fun - <span id="pageTitle">בקשת מחיקת חשבון ונתונים</span></h1>
@@ -74,6 +82,29 @@ function goBack(){
 }
 const requestedLanguage=new URLSearchParams(location.search).get('lang');
 setPageLanguage(['he','en','ru'].includes(requestedLanguage)?requestedLanguage:'he');
+let offlineLink=null;
+const offlineCopy={
+  he:['האינטרנט יצא להפסקה קטנה','בשביל הפעולה הזו צריך חיבור לאינטרנט.','נסו שוב','חזרה למסך הראשי'],
+  en:['The internet is taking a little break','This action needs an internet connection.','Try again','Back to home'],
+  ru:['Интернет ненадолго отдыхает','Для этого действия нужен интернет.','Попробовать снова','На главный экран']
+};
+document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href]');
+  if(!link||navigator.onLine!==false)return;
+  const url=new URL(link.href,location.href);
+  if(!['http:','https:'].includes(url.protocol)||url.origin===location.origin)return;
+  event.preventDefault();offlineLink=link;
+  const copy=offlineCopy[document.documentElement.lang];
+  ['offlineTitle','offlineMessage','offlineRetry','offlineHome'].forEach((id,index)=>{document.getElementById(id).textContent=copy[index]});
+  document.getElementById('offlineDialog').hidden=false;
+  document.getElementById('offlineRetry').focus();
+});
+document.getElementById('offlineRetry').addEventListener('click',()=>{
+  if(navigator.onLine===false)return;
+  document.getElementById('offlineDialog').hidden=true;
+  const link=offlineLink;offlineLink=null;if(link)link.click();
+});
+document.getElementById('offlineHome').addEventListener('click',()=>{location.href='./index.html'});
 </script>
 </body>
 </html>

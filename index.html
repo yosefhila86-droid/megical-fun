@@ -72,6 +72,7 @@ nav button.on{color:#7c4dff;background:#f3eeff}
 .logo{font-size:64px}h1,h2{margin:8px 0}
 .modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9;padding:20px}
 .modal.on{display:flex}.box{background:#fff;border-radius:24px;padding:22px;max-width:360px;width:100%;text-align:center;max-height:92vh;overflow-y:auto}
+#offlineM{z-index:20}
 .box button{margin:6px 3px}
 #gameFeedbackM{z-index:30}#gameFeedbackMessage{white-space:pre-line}
 #cv{width:100%;max-width:min(100%,52vh);aspect-ratio:1;background:#fff;border-radius:16px;box-shadow:0 3px 10px #0003;display:block;margin:0 auto;touch-action:none}
@@ -413,6 +414,14 @@ html.a11y-reduced-motion *,html.a11y-reduced-motion *:before,html.a11y-reduced-m
 </head>
 <body>
 
+<div class="modal" id="offlineM" role="dialog" aria-modal="true" aria-labelledby="offlineTitle" aria-describedby="offlineMessage"><div class="box">
+  <div aria-hidden="true" style="font-size:48px">☁️✨</div>
+  <h2 id="offlineTitle" data-i18n="offlineTitle">The internet is taking a little break</h2>
+  <p id="offlineMessage" data-i18n="offlineMessage">This action needs an internet connection. You can still play offline!</p>
+  <button type="button" id="offlineRetry" onclick="retryOfflineAction()" data-i18n="offlineRetry">Try again</button>
+  <button type="button" class="ghost" onclick="offlineGoHome()" data-i18n="offlineHome">Back to home</button>
+</div></div>
+
 <div id="welcome" class="screen on center">
   <div class="logo">🎨✨</div><h1>Magical Fun</h1><p data-i18n="tagline">Games, coloring and creativity!</p>
   <div class="welcome-controls"><label><span data-i18n="language">Language</span><select id="welcomeLanguage" onchange="setLanguage(this.value)" aria-label="Language" data-i18n-aria="language"><option value="en">English</option><option value="he">עברית</option><option value="ru">Русский</option></select></label><button id="welcomeSndBtn" class="welcome-sound-toggle" onclick="toggleMusic()" aria-label="Music on or off" aria-pressed="true" data-i18n-aria="musicToggle">🔊</button><button class="welcome-sound-toggle" type="button" onclick="openAccessibilitySettings()" aria-label="Accessibility settings" data-i18n-aria="accessibilityTitle">♿</button></div>
@@ -656,6 +665,9 @@ const TEXT={
   he:{language:'שפה',tagline:'משחקים, צביעה ויצירה!',home:'בית',games:'משחקים',camera:'מצלמה',profile:'פרופיל',miniGames:'🎮 17 משחקי מיני',chooseGame:'בחרו משחק. בכל משחק 6 פעילויות בחינם ועוד פעילויות לפתיחה!',back:'חזרה ←',chooseLevel:'בחרו פעילות',free:'חינם',locked:'🔒 $2.99',parentsOnly:'להורים בלבד',continue:'המשך',cancel:'ביטול',purchase:'פתיחת המשחק - $2.99',unlockAll:'פתיחת כל 17 המשחקים - $29.99',paymentPending:'התשלומים עדיין לא הוגדרו. לא יתבצע חיוב.',shopGame:'פתיחת {game} ב-$2.99, או פתיחת כל 17 המשחקים ב-$29.99.',paymentUnavailable:'הרכישות עדיין אינן זמינות. לא בוצע חיוב.',freeLimit:'בכל משחק כלולות שש פעילויות בחינם.',level:'פעילות {n}',playAgain:'נסו פעילות נוספת',next:'הבא',check:'בדיקה',clear:'ניקוי',download:'הורדה',coloring:'סטודיו לצביעה',puzzle:'פאזל תמונה',quiz:'חידון תמונות וצבעים',differences:'מצאו את ההבדלים',drawing:'ציור חופשי',memory:'משחק זיכרון',math:'חשבון ומספרים',words:'בוני מילים',letters:'תרגול אותיות',counting:'סופרים ביחד',patterns:'מה בא אחר כך?',shapes:'התאמת צורות',animals:'בתי גידול',start:'התחלה',score:'ניקוד',correct:'נכון!',tryAgain:'נסו שוב!',done:'כל הכבוד!',question:'שאלה {n} מתוך 6',pickAnswer:'בחרו את התשובה הנכונה',tracePrompt:'עקבו אחרי האות עם האצבע או העכבר',traceLetter:'עקבו אחרי האות',matchPrompt:'מצאו את כל הזוגות',countPrompt:'כמה פריטים אתם רואים?',patternPrompt:'מה מגיע אחר כך?',shapePrompt:'מצאו את הצורה המבוקשת',animalPrompt:'איזה בית מתאים לחיה?',wordPrompt:'בחרו את המילה שאויתה נכון',mathPrompt:'פתרו את התרגיל',differencesPrompt:'מצאו את שלושת ההבדלים',drawingPrompt:'ציירו בצבעים, מחקו או נקו את הדף',puzzlePrompt:'הזיזו את החלקים למקום הנכון',memoryComplete:'מצאתם את כל הזוגות!',traceDone:'האות הושלמה!',colorPrompt:'בחרו תמונה לצביעה',cameraColor:'📸 צביעה מתמונה',levelLocked:'הפעילות הזו כלולה במשחק המלא. בקשו מהורה להציג את אפשרויות הרכישה.',wordApple:'תפוח',wordTrain:'רכבת',wordHouse:'בית',wordFlower:'פרח',wordRabbit:'ארנב',wordRainbow:'קשת',homeForest:'יער',homeOcean:'ים',homeNest:'קן',homeFarm:'חווה',shapeCircle:'עיגול',shapeSquare:'ריבוע',shapeTriangle:'משולש',shapeStar:'כוכב',screen:'יש להשתמש באפליקציה ולבצע רכישות בהשגחת הורה.'},
   ru:{language:'Язык',tagline:'Игры, раскраски и творчество!',home:'Домой',games:'Игры',camera:'Камера',profile:'Профиль',miniGames:'🎮 17 мини-игр',chooseGame:'Выберите игру. В каждой игре 6 бесплатных занятий и другие для разблокировки!',back:'← Назад',chooseLevel:'Выберите занятие',free:'БЕСПЛАТНО',locked:'🔒 $2.99',parentsOnly:'Только для родителей',continue:'Продолжить',cancel:'Отмена',purchase:'Открыть игру - $2.99',unlockAll:'Открыть все 17 игр - $29.99',paymentPending:'Оплата пока не настроена. Списания не будет.',shopGame:'Открыть игру «{game}» за $2.99 или все 17 игр за $29.99.',paymentUnavailable:'Покупки пока недоступны. Оплата не произведена.',freeLimit:'В каждой игре доступны шесть бесплатных занятий.',level:'Занятие {n}',playAgain:'Попробовать ещё',next:'Далее',check:'Проверить',clear:'Очистить',download:'Скачать',coloring:'Студия раскрасок',puzzle:'Картинный пазл',quiz:'Викторина: картинки и цвета',differences:'Найди отличия',drawing:'Свободное рисование',memory:'Найди пары',math:'Математика и числа',words:'Составь слово',letters:'Обводка букв',counting:'Счёт',patterns:'Продолжи узор',shapes:'Подбор фигур',animals:'Домики животных',start:'Начать',score:'Счёт',correct:'Верно!',tryAgain:'Попробуй ещё!',done:'Отлично!',question:'Вопрос {n} из 6',pickAnswer:'Выбери правильный ответ',tracePrompt:'Обведи букву пальцем или мышью',traceLetter:'Обведи эту букву',matchPrompt:'Найди все пары',countPrompt:'Сколько предметов ты видишь?',patternPrompt:'Что будет дальше?',shapePrompt:'Найди нужную фигуру',animalPrompt:'Где живёт это животное?',wordPrompt:'Выбери правильно написанное слово',mathPrompt:'Реши пример',differencesPrompt:'Найди все три отличия',drawingPrompt:'Рисуй, стирай или очисти лист',puzzlePrompt:'Передвинь детали на места',memoryComplete:'Все пары найдены!',traceDone:'Буква готова!',colorPrompt:'Выбери картинку для раскрашивания',cameraColor:'📸 Раскрасить фото',levelLocked:'Это занятие входит в полную версию. Попроси родителей посмотреть варианты покупки.',wordApple:'ЯБЛОКО',wordTrain:'ПОЕЗД',wordHouse:'ДОМ',wordFlower:'ЦВЕТОК',wordRabbit:'КРОЛИК',wordRainbow:'РАДУГА',homeForest:'Лес',homeOcean:'Океан',homeNest:'Гнездо',homeFarm:'Ферма',shapeCircle:'Круг',shapeSquare:'Квадрат',shapeTriangle:'Треугольник',shapeStar:'Звезда',screen:'Используй приложение и совершай покупки только с родителями.'}
 };
+Object.assign(TEXT.en,{offlineTitle:'The internet is taking a little break',offlineMessage:'This action needs an internet connection. You can still play offline!',offlineRetry:'Try again',offlineHome:'Back to home'});
+Object.assign(TEXT.he,{offlineTitle:'האינטרנט יצא להפסקה קטנה',offlineMessage:'בשביל הפעולה הזו צריך חיבור לאינטרנט. בינתיים אפשר להמשיך לשחק!',offlineRetry:'נסו שוב',offlineHome:'חזרה למסך הראשי'});
+Object.assign(TEXT.ru,{offlineTitle:'Интернет ненадолго отдыхает',offlineMessage:'Для этого действия нужен интернет. Пока можно продолжать играть!',offlineRetry:'Попробовать снова',offlineHome:'На главный экран'});
 Object.assign(TEXT.en,{differencesPrompt:'Find the differences'});
 Object.assign(TEXT.he,{differencesPrompt:'מצאו את כל ההבדלים'});
 Object.assign(TEXT.ru,{differencesPrompt:'Найдите все отличия'});
@@ -682,12 +694,12 @@ Object.assign(TEXT.ru,{learningQuestion:'Вопрос {n} из {total}',learning
 Object.assign(TEXT.en,{miniGames:'🎮 17 Mini Games',freeDrawButton:'✏️ Free Drawing',escapeRooms:'Escape Rooms',escapePrompt:'Solve each riddle to reveal a clue to the hidden key!',escapeRoomProgress:'Riddle {n} of 5 - {room}',escapeRoomCleared:'Riddle solved! The way out is getting closer.',escapeComplete:'You solved all five riddles and escaped!',escapeNextRoom:'Next riddle',starEarned:'⭐ Star earned!',escapeRoomNames:['The Three Switches','The Sheep Puzzle','The Number Pattern','Three Generations','The Clock']});
 Object.assign(TEXT.he,{miniGames:'🎮 17 משחקי מיני',freeDrawButton:'✏️ ציור חופשי',escapeRooms:'משחק בריחה',escapePrompt:'פתרו כל חידה כדי לקבל רמז למפתח הנסתר!',escapeRoomProgress:'חידה {n} מתוך 5 - {room}',escapeRoomCleared:'פתרתם את החידה! אתם מתקרבים ליציאה.',escapeComplete:'פתרתם את כל חמש החידות וברחתם!',escapeNextRoom:'לחידה הבאה',starEarned:'⭐ קיבלתם כוכב!',escapeRoomNames:['שלושת המתגים','חידת הכבשים','סדרת המספרים','שלושה דורות','השעון']});
 Object.assign(TEXT.ru,{miniGames:'🎮 17 мини-игр',freeDrawButton:'✏️ Свободное рисование',escapeRooms:'Комнаты-квесты',escapePrompt:'Реши загадку и получи подсказку к спрятанному ключу!',escapeRoomProgress:'Загадка {n} из 5 - {room}',escapeRoomCleared:'Загадка решена! Выход уже ближе.',escapeComplete:'Ты решил все пять загадок и выбрался!',escapeNextRoom:'Следующая загадка',starEarned:'⭐ Звезда получена!',escapeRoomNames:['Три выключателя','Задача про овец','Числовая последовательность','Три поколения','Часы']});
-Object.assign(TEXT.en,{wordSearch:'Word Search',wordSearchPrompt:'Find each hidden word from left to right or top to bottom. Tap its letters in order, then complete all five stages.',wordSearchLevel:'Stage {n} of 5',wordSearchActivity:'Activity {n} of 12',wordSearchGrid:'{size} × {cols} grid · {words} words',wordSearchClear:'Clear selection',wordSearchFound:'Found: {found} of {total}',wordSearchTryAgain:'Those letters do not spell a hidden word. Try again.',wordSearchComplete:'All words found! Great searching!',wordSearchNextLevel:'Next stage',wordSearchLevels:['Search 1','Search 2','Search 3','Search 4','Search 5']});
-Object.assign(TEXT.he,{miniGames:'🎮 18 משחקי מיני',wordSearch:'תפזורת מילים',wordSearchPrompt:'מצאו כל מילה מימין לשמאל או מלמעלה למטה. לחצו על האותיות לפי הסדר והשלימו את כל חמשת השלבים.',wordSearchLevel:'שלב {n} מתוך 5',wordSearchActivity:'פעילות {n} מתוך 12',wordSearchGrid:'לוח {size} × {cols} · {words} מילים',wordSearchClear:'ניקוי הבחירה',wordSearchFound:'נמצאו: {found} מתוך {total}',wordSearchTryAgain:'האותיות האלה לא יוצרות מילה חבויה. נסו שוב.',wordSearchComplete:'מצאתם את כל המילים! כל הכבוד!',wordSearchNextLevel:'לשלב הבא',wordSearchLevels:['חיפוש 1','חיפוש 2','חיפוש 3','חיפוש 4','חיפוש 5']});
-Object.assign(TEXT.ru,{miniGames:'🎮 18 мини-игр',wordSearch:'Поиск слов',wordSearchPrompt:'Ищи каждое слово слева направо или сверху вниз. Нажимай буквы по порядку и пройди все пять этапов.',wordSearchLevel:'Этап {n} из 5',wordSearchActivity:'Задание {n} из 12',wordSearchGrid:'Поле {size} × {cols} · слов: {words}',wordSearchClear:'Сбросить выбор',wordSearchFound:'Найдено: {found} из {total}',wordSearchTryAgain:'Эти буквы не составляют спрятанное слово. Попробуй ещё.',wordSearchComplete:'Все слова найдены! Отличный поиск!',wordSearchNextLevel:'Следующий этап',wordSearchLevels:['Поиск 1','Поиск 2','Поиск 3','Поиск 4','Поиск 5']});
-Object.assign(TEXT.en,{wordSearchPrompt:'Find each hidden word. Tap its letters in order.',wordSearchPromptSimple:'Find each word from left to right or top to bottom.',wordSearchPromptMedium:'Find each word from left to right or top to bottom.',wordSearchPromptComplex:'Find each word from left to right or top to bottom.',wordSearchLevel:'Level {n}'});
-Object.assign(TEXT.he,{wordSearchPrompt:'מצאו כל מילה ולחצו על האותיות שלה לפי הסדר.',wordSearchPromptSimple:'מצאו כל מילה מימין לשמאל או מלמעלה למטה.',wordSearchPromptMedium:'מצאו כל מילה מימין לשמאל או מלמעלה למטה.',wordSearchPromptComplex:'מצאו כל מילה מימין לשמאל או מלמעלה למטה.',wordSearchLevel:'רמה {n}'});
-Object.assign(TEXT.ru,{wordSearchPrompt:'Найди каждое спрятанное слово, нажимая буквы по порядку.',wordSearchPromptSimple:'Найди слова слева направо или сверху вниз.',wordSearchPromptMedium:'Найди слова слева направо или сверху вниз.',wordSearchPromptComplex:'Найди слова слева направо или сверху вниз.',wordSearchLevel:'Уровень {n}'});
+Object.assign(TEXT.en,{wordSearch:'Word Search',wordSearchPrompt:'Find each hidden word from left to right, top to bottom, or diagonally down. Tap its letters in order, then complete all five stages.',wordSearchLevel:'Stage {n} of 5',wordSearchActivity:'Activity {n} of 12',wordSearchGrid:'{size} × {cols} grid · {words} words',wordSearchClear:'Clear selection',wordSearchFound:'Found: {found} of {total}',wordSearchTryAgain:'Those letters do not spell a hidden word. Try again.',wordSearchComplete:'All words found! Great searching!',wordSearchNextLevel:'Next stage',wordSearchLevels:['Search 1','Search 2','Search 3','Search 4','Search 5']});
+Object.assign(TEXT.he,{miniGames:'🎮 18 משחקי מיני',wordSearch:'תפזורת מילים',wordSearchPrompt:'מצאו כל מילה מימין לשמאל, מלמעלה למטה או באלכסון כלפי מטה. לחצו על האותיות לפי הסדר והשלימו את כל חמשת השלבים.',wordSearchLevel:'שלב {n} מתוך 5',wordSearchActivity:'פעילות {n} מתוך 12',wordSearchGrid:'לוח {size} × {cols} · {words} מילים',wordSearchClear:'ניקוי הבחירה',wordSearchFound:'נמצאו: {found} מתוך {total}',wordSearchTryAgain:'האותיות האלה לא יוצרות מילה חבויה. נסו שוב.',wordSearchComplete:'מצאתם את כל המילים! כל הכבוד!',wordSearchNextLevel:'לשלב הבא',wordSearchLevels:['חיפוש 1','חיפוש 2','חיפוש 3','חיפוש 4','חיפוש 5']});
+Object.assign(TEXT.ru,{miniGames:'🎮 18 мини-игр',wordSearch:'Поиск слов',wordSearchPrompt:'Ищи каждое слово слева направо, сверху вниз или по диагонали вниз. Нажимай буквы по порядку и пройди все пять этапов.',wordSearchLevel:'Этап {n} из 5',wordSearchActivity:'Задание {n} из 12',wordSearchGrid:'Поле {size} × {cols} · слов: {words}',wordSearchClear:'Сбросить выбор',wordSearchFound:'Найдено: {found} из {total}',wordSearchTryAgain:'Эти буквы не составляют спрятанное слово. Попробуй ещё.',wordSearchComplete:'Все слова найдены! Отличный поиск!',wordSearchNextLevel:'Следующий этап',wordSearchLevels:['Поиск 1','Поиск 2','Поиск 3','Поиск 4','Поиск 5']});
+Object.assign(TEXT.en,{wordSearchPrompt:'Find each hidden word. Tap its letters in order.',wordSearchPromptSimple:'Find each word from left to right, top to bottom, or diagonally down.',wordSearchPromptMedium:'Find each word from left to right, top to bottom, or diagonally down.',wordSearchPromptComplex:'Find each word from left to right, top to bottom, or diagonally down.',wordSearchLevel:'Level {n}'});
+Object.assign(TEXT.he,{wordSearchPrompt:'מצאו כל מילה ולחצו על האותיות שלה לפי הסדר.',wordSearchPromptSimple:'מצאו כל מילה מימין לשמאל, מלמעלה למטה או באלכסון כלפי מטה.',wordSearchPromptMedium:'מצאו כל מילה מימין לשמאל, מלמעלה למטה או באלכסון כלפי מטה.',wordSearchPromptComplex:'מצאו כל מילה מימין לשמאל, מלמעלה למטה או באלכסון כלפי מטה.',wordSearchLevel:'רמה {n}'});
+Object.assign(TEXT.ru,{wordSearchPrompt:'Найди каждое спрятанное слово, нажимая буквы по порядку.',wordSearchPromptSimple:'Найди слова слева направо, сверху вниз или по диагонали вниз.',wordSearchPromptMedium:'Найди слова слева направо, сверху вниз или по диагонали вниз.',wordSearchPromptComplex:'Найди слова слева направо, сверху вниз или по диагонали вниз.',wordSearchLevel:'Уровень {n}'});
 Object.assign(TEXT.en,{continueGameProgress:'Continue {activity}'});
 Object.assign(TEXT.he,{continueGameProgress:'המשך ב-{activity}'});
 Object.assign(TEXT.ru,{continueGameProgress:'Продолжить: {activity}'});
@@ -1076,7 +1088,7 @@ const MINI_GAME_INTRO_COPY={
     physicsPaths:['Look at the path.','Turn the track pieces.','Connect start to finish!','Rotate the tiles to join the open path ends.','Connect the green start to the finish before turns run out.'],
     gridSokoban:['Plan a move.','Push the box toward the goal.','Box delivered!','Move around the board and push the box.','You can push it, but cannot pull it.'],
     railwayControl:['The track starts disconnected.','Tap every track piece and rotate it.','Connect the route, then start the train!','Tap straight and curved track pieces directly until every connection meets with no gap.','Only send the trains after the full route is connected. A disconnected route earns no star.'],
-    wordSearch:['Find a word from the list.','Tap its letters one by one.','Word found!','Look at the word list and find each word in the letter grid.','Words run left to right or top to bottom. Tap neighboring letters in order.'],
+    wordSearch:['Find a word from the list.','Tap its letters one by one.','Word found!','Look at the word list and find each word in the letter grid.','Words run left to right, top to bottom, or diagonally down. Tap neighboring letters in order.'],
     magneticMaze:['Choose a magnet direction.','Guide the ball past obstacles.','Reach the goal!','Select and activate magnets to move the metal ball.','Avoid walls and holes on the way to the goal.'],
   },
   he:{
@@ -1095,7 +1107,7 @@ const MINI_GAME_INTRO_COPY={
     physicsPaths:['התבוננו במסלול.','סובבו את חלקי הדרך.','חברו בין ההתחלה לסיום!','סובבו את האריחים כדי לחבר בין קצות המסלול.','חברו בין ההתחלה הירוקה לסיום לפני שייגמרו הסיבובים.'],
     gridSokoban:['תכננו את הצעד.','דחפו את הקופסה אל היעד.','הקופסה הגיעה!','נועו בלוח ודחפו את הקופסה.','אפשר לדחוף אותה, אך אי אפשר למשוך.'],
     railwayControl:['המסילה מתחילה מנותקת.','לחצו על כל קטע מסילה וסובבו אותו.','חברו מסלול אחד ואז הפעילו את הרכבת!','לחצו ישירות על כל קטע פס, ישר או מעוקל, עד שהחיבור רציף ללא מרווח.','רק כשהמסלול מחובר, לחצו על הפעלת הרכבת. מסילה מנותקת לא מזכה בכוכב.'],
-    wordSearch:['מצאו מילה מהרשימה.','לחצו על אותיותיה בזו אחר זו.','מצאתם מילה!','בדקו את רשימת המילים וחפשו כל מילה בלוח האותיות.','המילים מופיעות מימין לשמאל או מלמעלה למטה. לחצו על האותיות הסמוכות לפי הסדר.'],
+    wordSearch:['מצאו מילה מהרשימה.','לחצו על אותיותיה בזו אחר זו.','מצאתם מילה!','בדקו את רשימת המילים וחפשו כל מילה בלוח האותיות.','המילים מופיעות מימין לשמאל, מלמעלה למטה או באלכסון כלפי מטה. לחצו על האותיות הסמוכות לפי הסדר.'],
     magneticMaze:['בחרו כיוון למגנט.','הובילו את הכדור סביב המכשולים.','הגיעו ליעד!','בחרו והפעילו מגנטים כדי להזיז את כדור המתכת.','הימנעו מקירות ומבורות בדרך ליעד.'],
   },
   ru:{
@@ -1114,7 +1126,7 @@ const MINI_GAME_INTRO_COPY={
     physicsPaths:['Посмотри на путь.','Поворачивай плитки.','Соедини старт и финиш!','Поворачивай плитки, соединяя открытые концы пути.','Соедини зелёный старт с финишем, пока не закончились ходы.'],
     gridSokoban:['Продумай ход.','Толкай ящик к цели.','Ящик доставлен!','Передвигай героя и толкай ящик по полю.','Ящик можно толкать, но нельзя тянуть.'],
     railwayControl:['Путь начинается разъединённым.','Нажимай на каждый участок и поворачивай его.','Соедини маршрут и запусти поезд!','Нажимай прямо на прямые и изогнутые участки, пока все соединения не встретятся без разрывов.','Запускай поезда только после полного соединения пути. За разорванный путь звезда не даётся.'],
-    wordSearch:['Найди слово из списка.','Нажимай на его буквы по очереди.','Слово найдено!','Посмотри на список и найди слова в сетке букв.','Слова идут слева направо или сверху вниз. Нажимай на соседние буквы по порядку.'],
+    wordSearch:['Найди слово из списка.','Нажимай на его буквы по очереди.','Слово найдено!','Посмотри на список и найди слова в сетке букв.','Слова идут слева направо, сверху вниз или по диагонали вниз. Нажимай на соседние буквы по порядку.'],
     magneticMaze:['Выбери направление магнита.','Проведи шар мимо препятствий.','Доберись до цели!','Выбирай и включай магниты, чтобы двигать металлический шар.','Избегай стен и ям по пути к цели.'],
   },
 };
@@ -1879,6 +1891,7 @@ document.addEventListener('visibilitychange',()=>{
   else if(!$('#welcome').classList.contains('on'))startDailyUsageTracking();
 });
 window.addEventListener('pagehide',()=>{saveMiniGameProgress();flushDailyUsage()});
+window.addEventListener('online',()=>{if(profileSyncReady)scheduleProfileSync(0)});
 
 /* ---------- navigation ---------- */
 function go(id){
@@ -1904,6 +1917,27 @@ function go(id){
 
 /* ---------- onboarding ---------- */
 let amode='login',authErrorState=null,authStatusState=null,passwordRecoveryMode=false;
+let offlineRetryAction=null;
+function isOffline(){return typeof navigator!=='undefined'&&navigator.onLine===false}
+function showOfflineForAction(action){
+  if(!isOffline())return false;
+  offlineRetryAction=action;
+  $('#offlineM').classList.add('on');
+  $('#offlineRetry').focus();
+  return true;
+}
+function retryOfflineAction(){
+  if(isOffline())return;
+  const action=offlineRetryAction;offlineRetryAction=null;
+  $('#offlineM').classList.remove('on');
+  if(action)void action();
+}
+function offlineGoHome(){
+  offlineRetryAction=null;$('#offlineM').classList.remove('on');
+  for(const id of ['vipM','gamePurchaseM','parentM'])closeM(id);
+  if(curScreen==='welcome')closeAuthFlow();
+  else go('games');
+}
 function closeAuthFlow(){
   authChoiceMade=false;$('#auth').style.display='none';$('#welcome').classList.remove('auth-flow');
   clearAuthErrors();clearAuthStatus();
@@ -2013,6 +2047,11 @@ async function requestPasswordReset(){
   const email=$('#aEmail').value.trim().toLowerCase();
   if(!email){setAuthError('email','emailRequired');return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setAuthError('email','invalidEmail');return}
+  if(showOfflineForAction(requestPasswordReset))return;
+  if(!supabaseClient&&typeof initializeAuth==='function'){
+    authBusy=true;try{await initializeAuth()}finally{authBusy=false}
+  }
+  if(showOfflineForAction(requestPasswordReset))return;
   if(!supabaseClient){setAuthError('form','authNotConfigured');return}
   authBusy=true;$('#forgotPasswordButton').disabled=true;
   try{
@@ -2023,6 +2062,7 @@ async function requestPasswordReset(){
     authStatusState='passwordResetSent';renderAuthStatus();
   }catch(error){
     console.error('Password reset request failed:',error);
+    if(showOfflineForAction(requestPasswordReset))return;
     setAuthError('form','passwordResetFailed');
   }finally{
     authBusy=false;$('#forgotPasswordButton').disabled=false;
@@ -2251,6 +2291,11 @@ async function authGo(){
   if(!password){setAuthError('password','passwordRequired');return}
   if(password.length<8){setAuthError('password','invalidPassword');return}
   if(amode==='reg'&&!$('#aConsent').checked){setAuthError('consent','registrationConsentRequired');return}
+  if(showOfflineForAction(authGo))return;
+  if(!supabaseClient&&typeof initializeAuth==='function'){
+    authBusy=true;try{await initializeAuth()}finally{authBusy=false}
+  }
+  if(showOfflineForAction(authGo))return;
   if(!supabaseClient){setAuthError('form','authNotConfigured');return}
   authBusy=true;$('#aSubmit').disabled=true;
   try{
@@ -2302,6 +2347,7 @@ async function authGo(){
     }
   }catch(error){
     console.error('Account authentication failed:',error);
+    if(showOfflineForAction(authGo))return;
     if(passwordRecoveryMode)setAuthError('form','passwordUpdateFailed');
     else if(['email_exists','user_already_exists'].includes(error.code)||/already\s+(?:been\s+)?registered|already exists/i.test(error.message||''))setAuthError('email','emailInUse');
     else if(error.code==='weak_password'||/password should be at least|password.*characters/i.test(error.message||''))setAuthError('password','invalidPassword');
@@ -2332,7 +2378,7 @@ function loadSupabaseLibrary(){
   if(window.supabase&&typeof window.supabase.createClient==='function')return Promise.resolve();
   return new Promise((resolve,reject)=>{
     const script=document.createElement('script');
-    script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+    script.src='./vendor/supabase.js';
     script.onload=()=>window.supabase&&typeof window.supabase.createClient==='function'?resolve():reject(new Error('Supabase authentication library did not load.'));
     script.onerror=()=>reject(new Error('Supabase authentication library did not load.'));
     document.head.append(script);
@@ -2350,13 +2396,27 @@ function isAuthRememberEnabled(){
   }
 }
 async function initializeAuth(){
+  if(initializeAuth.pending)return initializeAuth.pending;
+  initializeAuth.pending=initializeAuthOnce().finally(()=>{initializeAuth.pending=null});
+  return initializeAuth.pending;
+}
+async function initializeAuthOnce(){
   try{
     if(location.protocol==='file:')return;
     const recoveryCallback=isPasswordRecoveryCallback(location);
     if(recoveryCallback)authChoiceMade=true;
-    const response=await fetch('/api/config',{cache:'no-store'});
-    if(!response.ok)throw new Error(`Account configuration could not be loaded (${response.status}).`);
-    const config=await response.json();
+    const nativeHttp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='android'
+      &&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp;
+    let config;
+    if(nativeHttp){
+      const response=await nativeHttp.get({url:'https://megical-fun.vercel.app/api/config',responseType:'json',connectTimeout:10000,readTimeout:10000});
+      if(response.status!==200)throw new Error(`Account configuration could not be loaded (${response.status}).`);
+      config=response.data;
+    }else{
+      const response=await fetch('/api/config',{cache:'no-store'});
+      if(!response.ok)throw new Error(`Account configuration could not be loaded (${response.status}).`);
+      config=await response.json();
+    }
     if(typeof config.supabaseUrl!=='string'||typeof config.supabaseAnonKey!=='string')throw new Error('Supabase public configuration is incomplete.');
     await loadSupabaseLibrary();
     const projectRef=new URL(config.supabaseUrl).hostname.split('.')[0];
@@ -4251,65 +4311,82 @@ function getWordSearchLevelWords(activity,languageIndex){
     .map(row=>normalizeSearchWord(row[languageIndex]))
     .filter((word,index,words)=>word.length>=2&&word.length<=12&&words.indexOf(word)===index);
   const config=wordSearchConfigForAge();
-  const used=new Set();
-  return WORD_SEARCH_LEVELS.map((stage,level)=>{
+  const used=new Set(),levels=[];
+  function chooseLevel(level){
+    if(level===WORD_SEARCH_LEVELS.length)return true;
     const candidates=allWords.filter(word=>!used.has(word)&&word.length<=config.size).sort((a,b)=>a.length-b.length);
     const selected=[];
     function chooseWords(start){
-      if(selected.length===config.words)return true;
-      if(candidates.length-start<config.words-selected.length)return false;
-      for(let index=start;index<candidates.length;index++){
-        if(selected.some(existing=>wordSearchWordsConflict(candidates[index],existing)))continue;
-        selected.push(candidates[index]);
-        if(chooseWords(index+1))return true;
+      if(selected.length===config.words){
+        if(!placeWordSearchWords(selected,config.size,currentLanguage))return false;
+        selected.forEach(word=>used.add(word));
+        levels.push(selected.slice());
+        if(chooseLevel(level+1))return true;
+        levels.pop();
+        selected.forEach(word=>used.delete(word));
+        return false;
+      }
+      const options=selected.length?candidates:candidates.slice().reverse();
+      for(let index=selected.length?start:0;index<options.length;index++){
+        const word=options[index];
+        if(selected.some(existing=>wordSearchWordsConflict(word,existing)))continue;
+        selected.push(word);
+        if(chooseWords(selected.length===1?0:index+1))return true;
         selected.pop();
       }
       return false;
     }
-    if(!chooseWords(0))throw new Error(`Not enough unique words for word search activity ${activity+1}, stage ${level+1}`);
-    selected.forEach(word=>used.add(word));
-    return selected;
-  });
+    return chooseWords(0);
+  }
+  if(!chooseLevel(0))throw new Error(`Could not select words for word search activity ${activity+1}`);
+  return levels;
+}
+function placeWordSearchWords(candidates,size,language){
+  const horizontalDirection=language==='he'?4:0;
+  const directionIndices=[horizontalDirection,1,2,3];
+  const directions=directionIndices.map(index=>WORD_SEARCH_DIRECTIONS[index]);
+  const directionGroups=[
+    directions.filter(([dx,dy])=>dx!==0&&dy!==0),
+    directions.filter(([dx,dy])=>dy===0),
+    directions.filter(([dx,dy])=>dx===0),
+    directions
+  ];
+  const grid=Array.from({length:size},()=>Array(size).fill(''));
+  const placed=[];
+  function placeWords(remaining){
+    if(!remaining.length)return true;
+    for(const word of remaining){
+      const positions=[];
+      for(const [dx,dy] of directionGroups[placed.length])for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+        const endX=x+dx*(word.length-1),endY=y+dy*(word.length-1);
+        if(endX>=0&&endX<size&&endY<size)positions.push({x,y,dx,dy});
+      }
+      for(const {x,y,dx,dy} of shuffledItems(positions)){
+        const cells=Array.from({length:word.length},(_,index)=>({x:x+dx*index,y:y+dy*index}));
+        if(cells.some((cell,index)=>grid[cell.y][cell.x]&&grid[cell.y][cell.x]!==word[index]))continue;
+        const added=cells.filter(cell=>!grid[cell.y][cell.x]);
+        cells.forEach((cell,index)=>{grid[cell.y][cell.x]=word[index]});
+        placed.push({word,cells:cells.map(cell=>cell.y*size+cell.x)});
+        if(placeWords(remaining.filter(other=>other!==word)))return true;
+        placed.pop();
+        added.forEach(cell=>{grid[cell.y][cell.x]=''});
+      }
+    }
+    return false;
+  }
+  return placeWords(candidates)?{grid,placed}:null;
 }
 function createWordSearchPuzzle(activity,level){
   const config=wordSearchConfigForAge(),difficultyLevel=childDifficultyLevel(S.childAgeBand),languageIndex={en:0,he:1,ru:2}[currentLanguage]??0;
   const candidates=getWordSearchLevelWords(activity,languageIndex)[level];
-  const horizontalDirection=currentLanguage==='he'?4:0;
-  const directionIndices=[horizontalDirection,1];
-  const directions=directionIndices.map(index=>WORD_SEARCH_DIRECTIONS[index]);
-  const directionGroups=[
-    directions.filter(([dx,dy])=>dy===0),
-    directions.filter(([dx,dy])=>dx===0),
-    directions.filter(([dx,dy])=>dx!==0&&dy!==0)
-  ].filter(group=>group.length);
-  for(let boardAttempt=0;boardAttempt<80;boardAttempt++){
-    const grid=Array.from({length:config.size},()=>Array(config.size).fill(''));
-    const placed=[];
-    let failed=false;
-    for(const [wordIndex,word] of candidates.entries()){
-      let success=false;
-      for(let attempt=0;attempt<400&&!success;attempt++){
-        const availableDirections=wordIndex<directionGroups.length?directionGroups[wordIndex]:directions;
-        const [dx,dy]=availableDirections[Math.floor(Math.random()*availableDirections.length)];
-        const x=Math.floor(Math.random()*config.size),y=Math.floor(Math.random()*config.size);
-        const endX=x+dx*(word.length-1),endY=y+dy*(word.length-1);
-        if(endX<0||endX>=config.size||endY<0||endY>=config.size)continue;
-        const cells=Array.from({length:word.length},(_,index)=>({x:x+dx*index,y:y+dy*index}));
-        if(cells.some((cell,index)=>grid[cell.y][cell.x]&&grid[cell.y][cell.x]!==word[index]))continue;
-        cells.forEach((cell,index)=>{grid[cell.y][cell.x]=word[index]});
-        placed.push({word,cells:cells.map(cell=>cell.y*config.size+cell.x)});
-        success=true;
-      }
-      if(!success){failed=true;break}
-    }
-    if(failed)continue;
-    const alphabet=WORD_SEARCH_ALPHABETS[currentLanguage]||WORD_SEARCH_ALPHABETS.en;
-    for(const row of grid)for(let column=0;column<row.length;column++){
-      if(!row[column])row[column]=alphabet[Math.floor(Math.random()*alphabet.length)];
-    }
-    return {size:config.size,grid,words:shuffledItems(placed),selected:[],found:new Set(),status:'',difficultyLevel};
+  const result=placeWordSearchWords(candidates,config.size,currentLanguage);
+  if(!result)throw new Error(`Could not create word search activity ${activity+1}, stage ${level+1}`);
+  const {grid,placed}=result;
+  const alphabet=WORD_SEARCH_ALPHABETS[currentLanguage]||WORD_SEARCH_ALPHABETS.en;
+  for(const row of grid)for(let column=0;column<row.length;column++){
+    if(!row[column])row[column]=alphabet[Math.floor(Math.random()*alphabet.length)];
   }
-  throw new Error(`Could not create word search activity ${activity+1}, stage ${level+1}`);
+  return {size:config.size,grid,words:shuffledItems(placed),selected:[],found:new Set(),status:'',difficultyLevel};
 }
 function renderWordSearchGame(){
   const puzzle=wordSearchPuzzle,foundCells=new Set(),promptKey=`wordSearchPrompt${['Simple','Medium','Complex'][puzzle.difficultyLevel-1]}`;
@@ -5899,6 +5976,7 @@ async function refreshBillingAccess(userId){
 }
 async function restorePurchases(quiet=false){
   if(!BILLING_ENABLED||billingBusy)return false;
+  if(!quiet&&typeof showOfflineForAction==='function'&&showOfflineForAction(()=>restorePurchases(false)))return false;
   const plugins=billingPlugins(),userId=currentAuthUserId;
   if(!userId||!supabaseClient){if(!quiet)toast(billingText('signIn'));return false}
   if(S.vip||S.allGamesUnlocked){
@@ -5930,6 +6008,7 @@ async function restorePurchases(quiet=false){
   }finally{billingBusy=false}
 }
 async function managePurchases(){
+  if(typeof showOfflineForAction==='function'&&showOfflineForAction(managePurchases))return;
   const plugins=billingPlugins();
   if(!BILLING_ENABLED||!plugins||!plugins.BillingPurchase){toast(billingText('unavailable'));return}
   try{await plugins.BillingPurchase.manageSubscriptions()}catch(error){console.error('Subscription management failed:',error);toast(billingText('unavailable'))}
@@ -5941,6 +6020,7 @@ async function loadBillingPrices(){
   $('#shopText').textContent=billingText('selection',{game:game?tr(game.name):''});
   $('#purchaseGameButton').textContent=billingText('loading');$('#purchaseAllButton').textContent=billingText('loading');
   $('#purchaseMessage').textContent=billingText('loading');
+  if(typeof isOffline==='function'&&isOffline()){$('#purchaseMessage').textContent=billingText('error');return}
   if(!currentAuthUserId){$('#purchaseMessage').textContent=billingText('signIn');return}
   if(!plugins||!plugins.BillingCatalog||!plugins.BillingPurchase){$('#purchaseMessage').textContent=billingText('unavailable');return}
   const ids=[BILLING_PRODUCTS[gameId],'all_games_monthly'].filter(Boolean);
@@ -5966,6 +6046,7 @@ async function loadBillingPrices(){
 }
 async function startSubscription(gameId){
   if(billingBusy)return;
+  if(typeof showOfflineForAction==='function'&&showOfflineForAction(()=>startSubscription(gameId)))return;
   const userId=currentAuthUserId,plugins=billingPlugins(),productId=gameId===null?'all_games_monthly':BILLING_PRODUCTS[gameId];
   if(!userId||!supabaseClient){toast(billingText('signIn'));return}
   if(!plugins||!plugins.BillingPurchase||!billingPrices[productId]){toast(billingText('unavailable'));return}
@@ -7025,8 +7106,19 @@ loadUserData('Guest');
 go('welcome');
 void initializeAuth();
 void initializeBilling();
+document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href]');
+  if(!link||event.defaultPrevented)return;
+  const url=new URL(link.href,location.href);
+  if(!['http:','https:'].includes(url.protocol)||url.origin===location.origin)return;
+  if(showOfflineForAction(()=>link.click()))event.preventDefault();
+});
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
-  navigator.serviceWorker.register('./sw.js').catch(error=>console.error('Service worker registration failed:',error));
+  const nativeAndroid=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='android';
+  if(nativeAndroid){
+    navigator.serviceWorker.getRegistration('./').then(registration=>registration&&registration.unregister())
+      .catch(error=>console.error('Could not unregister the old app service worker:',error));
+  }else navigator.serviceWorker.register('./sw.js').catch(error=>console.error('Service worker registration failed:',error));
 }
 
 /* ===== Magical Fun additions: zoom/pan, share, hint, celebration, daily bonus ===== */
@@ -7036,9 +7128,9 @@ Object.assign(TEXT.ru,{download:'⬇️ Сохранить на устройст
 Object.assign(TEXT.en,{miniGames:'🎮 19 Mini Games',unlockAll:'Subscribe to all 19 games - $14.90/month',shopGame:'Monthly subscription: {game} for $1.90/month, or all 19 games for $14.90/month.',wordSearchFinishActivity:'Back to activities',magneticMaze:'Magnetic Maze',magneticInstruction:'Place a magnet around the edge, choose attract or repel, then activate it to move the steel ball. Avoid walls and holes, and reach the finish.',magneticStagesInstruction:'Each activity has 5 stages at the difficulty selected for the child’s age. Complete a stage to unlock the next.',magneticStageLabel:'Stage {n} · {difficulty}',magneticDifficulty1:'Easy',magneticDifficulty2:'Easy+',magneticDifficulty3:'Medium',magneticDifficulty4:'Tricky',magneticDifficulty5:'Hard',magneticDifficulty6:'Expert',magneticAttract:'Attract',magneticRepel:'Repel',magneticActivate:'Activate magnet',magneticBackToActivities:'Back to activities',magneticBackToStages:'Back to stages',magneticNextStage:'Next stage',magneticComplete:'Brilliant! You reached the finish.',magneticRestart:'Try again',magneticTurns:'Moves: {n}',magneticEdge:'The ball cannot roll off the board. Try another magnet.',magneticBlocked:'A wall blocks the ball. Choose another magnet.',magneticFall:'Oh no! The ball fell into a hole. Try the maze again.',magneticBall:'Steel ball',magneticGoal:'Finish',magneticHole:'Hole',magneticWall:'Wall',magneticNorth:'North edge',magneticEast:'East edge',magneticSouth:'South edge',magneticWest:'West edge',magneticPlace:'Place magnet on {side}, position {n}'});
 Object.assign(TEXT.he,{miniGames:'🎮 19 משחקי מיני',unlockAll:'מנוי לכל 19 המשחקים - $14.90 לחודש',shopGame:'תשלום חודשי: {game} ב-$1.90 לחודש, או כל 19 המשחקים ב-$14.90 לחודש.',wordSearchFinishActivity:'חזרה לפעילויות',magneticMaze:'מבוך מגנטי',magneticInstruction:'בחרו מיקום למגנט מסביב ללוח, בחרו משיכה או דחייה והפעילו אותו כדי להזיז את כדור המתכת. הימנעו מקירות ומבורות והגיעו לסיום.',magneticStagesInstruction:'בכל פעילות יש חמישה שלבים בדרגת הקושי שנבחרה לפי גיל הילד. השלימו שלב כדי לפתוח את הבא.',magneticStageLabel:'שלב {n} · {difficulty}',magneticDifficulty1:'קל',magneticDifficulty2:'קל+',magneticDifficulty3:'בינוני',magneticDifficulty4:'מאתגר',magneticDifficulty5:'קשה',magneticDifficulty6:'מומחים',magneticAttract:'משיכה',magneticRepel:'דחייה',magneticActivate:'הפעלת המגנט',magneticBackToActivities:'חזרה לפעילויות',magneticBackToStages:'חזרה לשלבים',magneticNextStage:'לשלב הבא',magneticComplete:'כל הכבוד! הגעתם לנקודת הסיום.',magneticRestart:'נסו שוב',magneticTurns:'צעדים: {n}',magneticEdge:'הכדור לא יכול לצאת מהלוח. נסו מגנט אחר.',magneticBlocked:'הכדור נתקל בקיר. בחרו מגנט אחר.',magneticFall:'אוי לא! הכדור נפל לבור. נסו שוב את המבוך.',magneticBall:'כדור מתכת',magneticGoal:'נקודת סיום',magneticHole:'בור',magneticWall:'קיר',magneticNorth:'הצד הצפוני',magneticEast:'הצד המזרחי',magneticSouth:'הצד הדרומי',magneticWest:'הצד המערבי',magneticPlace:'הנחת מגנט: {side}, מיקום {n}'});
 Object.assign(TEXT.ru,{miniGames:'🎮 19 мини-игр',unlockAll:'Подписка на все 19 игр - $14.90 в месяц',shopGame:'Ежемесячная подписка: игра «{game}» за $1.90 в месяц или все 19 игр за $14.90 в месяц.',wordSearchFinishActivity:'К заданиям',magneticMaze:'Магнитный лабиринт',magneticInstruction:'Выбери место для магнита у края поля, выбери притяжение или отталкивание и включи магнит, чтобы переместить стальной шарик. Избегай стен и ям и доберись до финиша.',magneticStagesInstruction:'В каждом задании пять этапов на уровне сложности, выбранном по возрасту ребёнка. Пройди этап, чтобы открыть следующий.',magneticStageLabel:'Этап {n} · {difficulty}',magneticDifficulty1:'Лёгкий',magneticDifficulty2:'Лёгкий+',magneticDifficulty3:'Средний',magneticDifficulty4:'Сложный',magneticDifficulty5:'Трудный',magneticDifficulty6:'Эксперт',magneticAttract:'Притянуть',magneticRepel:'Оттолкнуть',magneticActivate:'Включить магнит',magneticBackToActivities:'К заданиям',magneticBackToStages:'К этапам',magneticNextStage:'Следующий этап',magneticComplete:'Отлично! Ты добрался до финиша.',magneticRestart:'Попробовать ещё',magneticTurns:'Ходы: {n}',magneticEdge:'Шарик не может выкатиться за поле. Попробуй другой магнит.',magneticBlocked:'Шарик упёрся в стену. Выбери другой магнит.',magneticFall:'Ой! Шарик упал в яму. Попробуй лабиринт ещё раз.',magneticBall:'Стальной шарик',magneticGoal:'Финиш',magneticHole:'Яма',magneticWall:'Стена',magneticNorth:'Северный край',magneticEast:'Восточный край',magneticSouth:'Южный край',magneticWest:'Западный край',magneticPlace:'Поставить магнит: {side}, позиция {n}'});
-Object.assign(TEXT.en,{activityStageLabel:'Stage {n} of {total}',activityStageProgress:'Stage {n} of {total} complete.',nextActivityStage:'Next stage',pathLevelsIntro:'Complete five stages at the difficulty selected for the child’s age.',boxLevelsIntro:'Complete five stages at the difficulty selected for the child’s age.',railwayLevelsIntro:'Complete five stages at the difficulty selected for the child’s age.',pathLevelLabel:'Stage {n} · {board} · {tiles} track pieces',boxLevelLabel:'Stage {n} · {board}',railwayLevelLabel:'Stage {n} · {trains} trains · {switches} switches',wordSearchPrompt:'Find each word from left to right or top to bottom. Tap its letters in order, then complete all five stages.',wordSearchLevel:'Stage {n} of 5',wordSearchLevels:['Search 1','Search 2','Search 3','Search 4','Search 5'],magneticStagesInstruction:'Each activity has 5 stages at the difficulty selected for the child’s age. Complete a stage to unlock the next.'});
-Object.assign(TEXT.he,{activityStageLabel:'שלב {n} מתוך {total}',activityStageProgress:'השלמתם שלב {n} מתוך {total}.',nextActivityStage:'לשלב הבא',pathLevelsIntro:'השלימו חמישה שלבים בדרגת הקושי שנבחרה לפי גיל הילד.',boxLevelsIntro:'השלימו חמישה שלבים בדרגת הקושי שנבחרה לפי גיל הילד.',railwayLevelsIntro:'השלימו חמישה שלבים בדרגת הקושי שנבחרה לפי גיל הילד.',pathLevelLabel:'שלב {n} · {board} · {tiles} חלקי מסלול',boxLevelLabel:'שלב {n} · {board}',railwayLevelLabel:'שלב {n} · {trains} רכבות · {switches} מתגים',wordSearchPrompt:'מצאו כל מילה מימין לשמאל או מלמעלה למטה. לחצו על האותיות לפי הסדר והשלימו את כל חמשת השלבים.',wordSearchLevel:'שלב {n} מתוך 5',wordSearchLevels:['חיפוש 1','חיפוש 2','חיפוש 3','חיפוש 4','חיפוש 5'],magneticStagesInstruction:'בכל פעילות יש חמישה שלבים באותה דרגת קושי שנבחרה לפי גיל הילד. השלימו שלב כדי לפתוח את הבא.'});
-Object.assign(TEXT.ru,{activityStageLabel:'Этап {n} из {total}',activityStageProgress:'Этап {n} из {total} пройден.',nextActivityStage:'Следующий этап',pathLevelsIntro:'Пройди пять этапов на уровне сложности, выбранном по возрасту ребёнка.',boxLevelsIntro:'Пройди пять этапов на уровне сложности, выбранном по возрасту ребёнка.',railwayLevelsIntro:'Пройди пять этапов на уровне сложности, выбранном по возрасту ребёнка.',pathLevelLabel:'Этап {n} · {board} · деталей пути: {tiles}',boxLevelLabel:'Этап {n} · {board}',railwayLevelLabel:'Этап {n} · поездов: {trains} · стрелок: {switches}',wordSearchPrompt:'Ищи каждое слово слева направо или сверху вниз. Нажимай буквы по порядку и пройди все пять этапов.',wordSearchLevel:'Этап {n} из 5',wordSearchLevels:['Поиск 1','Поиск 2','Поиск 3','Поиск 4','Поиск 5'],magneticStagesInstruction:'В каждом задании пять этапов на уровне сложности, выбранном по возрасту ребёнка. Пройди этап, чтобы открыть следующий.'});
+Object.assign(TEXT.en,{activityStageLabel:'Stage {n} of {total}',activityStageProgress:'Stage {n} of {total} complete.',nextActivityStage:'Next stage',pathLevelsIntro:'Complete five stages at the difficulty selected for the child’s age.',boxLevelsIntro:'Complete five stages at the difficulty selected for the child’s age.',railwayLevelsIntro:'Complete five stages at the difficulty selected for the child’s age.',pathLevelLabel:'Stage {n} · {board} · {tiles} track pieces',boxLevelLabel:'Stage {n} · {board}',railwayLevelLabel:'Stage {n} · {trains} trains · {switches} switches',wordSearchPrompt:'Find each word from left to right, top to bottom, or diagonally down. Tap its letters in order, then complete all five stages.',wordSearchLevel:'Stage {n} of 5',wordSearchLevels:['Search 1','Search 2','Search 3','Search 4','Search 5'],magneticStagesInstruction:'Each activity has 5 stages at the difficulty selected for the child’s age. Complete a stage to unlock the next.'});
+Object.assign(TEXT.he,{activityStageLabel:'שלב {n} מתוך {total}',activityStageProgress:'השלמתם שלב {n} מתוך {total}.',nextActivityStage:'לשלב הבא',pathLevelsIntro:'השלימו חמישה שלבים בדרגת הקושי שנבחרה לפי גיל הילד.',boxLevelsIntro:'השלימו חמישה שלבים בדרגת הקושי שנבחרה לפי גיל הילד.',railwayLevelsIntro:'השלימו חמישה שלבים בדרגת הקושי שנבחרה לפי גיל הילד.',pathLevelLabel:'שלב {n} · {board} · {tiles} חלקי מסלול',boxLevelLabel:'שלב {n} · {board}',railwayLevelLabel:'שלב {n} · {trains} רכבות · {switches} מתגים',wordSearchPrompt:'מצאו כל מילה מימין לשמאל, מלמעלה למטה או באלכסון כלפי מטה. לחצו על האותיות לפי הסדר והשלימו את כל חמשת השלבים.',wordSearchLevel:'שלב {n} מתוך 5',wordSearchLevels:['חיפוש 1','חיפוש 2','חיפוש 3','חיפוש 4','חיפוש 5'],magneticStagesInstruction:'בכל פעילות יש חמישה שלבים באותה דרגת קושי שנבחרה לפי גיל הילד. השלימו שלב כדי לפתוח את הבא.'});
+Object.assign(TEXT.ru,{activityStageLabel:'Этап {n} из {total}',activityStageProgress:'Этап {n} из {total} пройден.',nextActivityStage:'Следующий этап',pathLevelsIntro:'Пройди пять этапов на уровне сложности, выбранном по возрасту ребёнка.',boxLevelsIntro:'Пройди пять этапов на уровне сложности, выбранном по возрасту ребёнка.',railwayLevelsIntro:'Пройди пять этапов на уровне сложности, выбранном по возрасту ребёнка.',pathLevelLabel:'Этап {n} · {board} · деталей пути: {tiles}',boxLevelLabel:'Этап {n} · {board}',railwayLevelLabel:'Этап {n} · поездов: {trains} · стрелок: {switches}',wordSearchPrompt:'Ищи каждое слово слева направо, сверху вниз или по диагонали вниз. Нажимай буквы по порядку и пройди все пять этапов.',wordSearchLevel:'Этап {n} из 5',wordSearchLevels:['Поиск 1','Поиск 2','Поиск 3','Поиск 4','Поиск 5'],magneticStagesInstruction:'В каждом задании пять этапов на уровне сложности, выбранном по возрасту ребёнка. Пройди этап, чтобы открыть следующий.'});
 Object.assign(TEXT.en,{activityStagesProgress:'Stages completed: {completed} of {total}',activityStageDone:'completed',activityStageCurrent:'current stage',activityStageSaved:'saved for later',activityStageLocked:'locked'});
 Object.assign(TEXT.he,{activityStagesProgress:'שלבים שהושלמו: {completed} מתוך {total}',activityStageDone:'הושלם',activityStageCurrent:'השלב הנוכחי',activityStageSaved:'נשמר להמשך',activityStageLocked:'נעול'});
 Object.assign(TEXT.ru,{activityStagesProgress:'Пройдено этапов: {completed} из {total}',activityStageDone:'пройден',activityStageCurrent:'текущий этап',activityStageSaved:'сохранён на потом',activityStageLocked:'закрыт'});
