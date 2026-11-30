@@ -1,0 +1,9 @@
+{
+  "appId": "com.megical.fun",
+  "appName": "Magical Fun",
+  "webDir": "www",
+  "server": {
+    "hostname": "megical-fun.vercel.app",
+    "androidScheme": "https"
+  }
+}
