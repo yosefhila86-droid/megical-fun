@@ -578,8 +578,9 @@ html.a11y-reduced-motion *,html.a11y-reduced-motion *:before,html.a11y-reduced-m
 
 <div class="modal" id="gate"><div class="box">
   <div style="font-size:40px">🔒</div><h3 data-i18n="parentsOnly">Parents only</h3>
-  <p data-i18n="parentPrompt">Enter your birth year to continue.</p>
-  <input id="gYear" type="number" placeholder="e.g. 1985"><div class="err" id="gErr"></div>
+  <p data-i18n="parentPrompt">Please solve the problem to continue:</p>
+  <div id="gateQuestion" style="font-size:28px;font-weight:800;letter-spacing:2px;margin:12px 0;direction:ltr;color:#5733bd"></div>
+  <input id="gYear" type="number" pattern="[0-9]*" inputmode="numeric" placeholder="?" style="font-size:22px;text-align:center;width:120px;padding:8px;border-radius:12px;border:2px solid #cab8ff;margin:8px auto;display:block" onkeydown="if(event.key==='Enter')gateOk()"><div class="err" id="gErr"></div>
   <button onclick="gateOk()" data-i18n="continue">Continue</button><button class="ghost" onclick="closeM('gate')" data-i18n="cancel">Cancel</button>
 </div></div>
 
@@ -671,9 +672,9 @@ Object.assign(TEXT.ru,{offlineTitle:'Интернет ненадолго отд�
 Object.assign(TEXT.en,{differencesPrompt:'Find the differences'});
 Object.assign(TEXT.he,{differencesPrompt:'מצאו את כל ההבדלים'});
 Object.assign(TEXT.ru,{differencesPrompt:'Найдите все отличия'});
-Object.assign(TEXT.en,{homeTitle:'Pick a world',cameraTitle:'📸 Magic Camera',cameraPrompt:'Turn any photo into a coloring page!',buddy:'Pick your Buddy',sounds:'🎵 Sounds',gallery:'My Gallery',parentPrompt:'Enter your birth year to continue.',playGuest:'Play as Guest',login:'Login',register:'Register',fill:'🪣 Tap-to-Fill',brush:'🖌️ Brush',undo:'↩️ Undo',save:'💾 Save',close:'✖ Close',cameraGallery:'🖼️ Gallery',cameraLive:'📷 Live Camera',cameraCapture:'✨ Capture',eraser:'🧽 Eraser',color:'Color',brushSize:'Brush size',correctColor:'Red',colorOrange:'Orange',colorYellow:'Yellow',colorGreen:'Green',colorBlue:'Blue',colorPurple:'Purple'});
-Object.assign(TEXT.he,{homeTitle:'בחרו עולם',cameraTitle:'📸 מצלמת הקסם',cameraPrompt:'הפכו כל תמונה לדף צביעה!',buddy:'בחרו חבר או חברה',sounds:'🎵 צלילים',gallery:'הגלריה שלי',parentPrompt:'הזינו שנת לידה של הורה כדי להמשיך.',playGuest:'משחקים כאורחים',login:'כניסה',register:'הרשמה',fill:'🪣 מילוי בלחיצה',brush:'🖌️ מברשת',undo:'↩️ ביטול',save:'💾 שמירה',close:'✖ סגירה',cameraGallery:'🖼️ גלריה',cameraLive:'📷 מצלמה בשידור חי',cameraCapture:'✨ צילום',eraser:'🧽 מחק',color:'צבע',brushSize:'גודל המברשת',correctColor:'אדום',colorOrange:'כתום',colorYellow:'צהוב',colorGreen:'ירוק',colorBlue:'כחול',colorPurple:'סגול'});
-Object.assign(TEXT.ru,{homeTitle:'Выбери мир',cameraTitle:'📸 Волшебная камера',cameraPrompt:'Преврати фото в страницу для раскрашивания!',buddy:'Выбери друга',sounds:'🎵 Звуки',gallery:'Моя галерея',parentPrompt:'Введи год рождения родителя.',playGuest:'Играть как гость',login:'Войти',register:'Регистрация',fill:'🪣 Заливка',brush:'🖌️ Кисть',undo:'↩️ Отменить',save:'💾 Сохранить',close:'✖ Закрыть',cameraGallery:'🖼️ Галерея',cameraLive:'📷 Камера',cameraCapture:'✨ Снимок',eraser:'🧽 Ластик',color:'Цвет',brushSize:'Размер кисти',correctColor:'Красный',colorOrange:'Оранжевый',colorYellow:'Жёлтый',colorGreen:'Зелёный',colorBlue:'Синий',colorPurple:'Фиолетовый'});
+Object.assign(TEXT.en,{homeTitle:'Pick a world',cameraTitle:'📸 Magic Camera',cameraPrompt:'Turn any photo into a coloring page!',buddy:'Pick your Buddy',sounds:'🎵 Sounds',gallery:'My Gallery',parentPrompt:'Please solve the problem to continue:',playGuest:'Play as Guest',login:'Login',register:'Register',fill:'🪣 Tap-to-Fill',brush:'🖌️ Brush',undo:'↩️ Undo',save:'💾 Save',close:'✖ Close',cameraGallery:'🖼️ Gallery',cameraLive:'📷 Live Camera',cameraCapture:'✨ Capture',eraser:'🧽 Eraser',color:'Color',brushSize:'Brush size',correctColor:'Red',colorOrange:'Orange',colorYellow:'Yellow',colorGreen:'Green',colorBlue:'Blue',colorPurple:'Purple'});
+Object.assign(TEXT.he,{homeTitle:'בחרו עולם',cameraTitle:'📸 מצלמת הקסם',cameraPrompt:'הפכו כל תמונה לדף צביעה!',buddy:'בחרו חבר או חברה',sounds:'🎵 צלילים',gallery:'הגלריה שלי',parentPrompt:'נא לפתור את התרגיל כדי להמשיך:',playGuest:'משחקים כאורחים',login:'כניסה',register:'הרשמה',fill:'🪣 מילוי בלחיצה',brush:'🖌️ מברשת',undo:'↩️ ביטול',save:'💾 שמירה',close:'✖ סגירה',cameraGallery:'🖼️ גלריה',cameraLive:'📷 מצלמה בשידור חי',cameraCapture:'✨ צילום',eraser:'🧽 מחק',color:'צבע',brushSize:'גודל המברשת',correctColor:'אדום',colorOrange:'כתום',colorYellow:'צהוב',colorGreen:'ירוק',colorBlue:'כחול',colorPurple:'סגול'});
+Object.assign(TEXT.ru,{homeTitle:'Выбери мир',cameraTitle:'📸 Волшебная камера',cameraPrompt:'Преврати фото в страницу для раскрашивания!',buddy:'Выбери друга',sounds:'🎵 Звуки',gallery:'Моя галерея',parentPrompt:'Решите пример, чтобы продолжить:',playGuest:'Играть как гость',login:'Войти',register:'Регистрация',fill:'🪣 Заливка',brush:'🖌️ Кисть',undo:'↩️ Отменить',save:'💾 Сохранить',close:'✖ Закрыть',cameraGallery:'🖼️ Галерея',cameraLive:'📷 Камера',cameraCapture:'✨ Снимок',eraser:'🧽 Ластик',color:'Цвет',brushSize:'Размер кисти',correctColor:'Красный',colorOrange:'Оранжевый',colorYellow:'Жёлтый',colorGreen:'Зелёный',colorBlue:'Синий',colorPurple:'Фиолетовый'});
 Object.assign(TEXT.en,{childProfilesTitle:'Who is playing?',childProfilesPrompt:'Choose a child profile.',addChildProfile:'➕ Add a child',childProfilesLimit:'You can add up to five children.',childProfileNewTitle:'Add a child profile',childProfileEditTitle:'Edit child profile',childNicknameLabel:"Child's nickname",childNicknamePlaceholder:'Enter a nickname',childAgePrompt:'Choose an age range.',childAge6to7:'Ages 6–7',childAge8to9:'Ages 8–9',childAge10to11:'Ages 10–11',childNicknameRequired:'Enter a nickname of up to 16 characters.',childAgeRequired:'Choose an age range to continue.',childProfilesLoadFailed:'Could not load child profiles. Please sign in again.',childProfileSaveFailed:'Could not save this child profile. Please try again.',childProfileMaxReached:'An account can have up to five child profiles.',manageChildProfiles:'Switch or add a child',editChildProfile:'Edit child profile'});
 Object.assign(TEXT.he,{childProfilesTitle:'מי משחק עכשיו?',childProfilesPrompt:'בחרו פרופיל של ילד או ילדה.',addChildProfile:'➕ הוספת ילד/ה',childProfilesLimit:'אפשר להוסיף עד חמישה ילדים.',childProfileNewTitle:'הוספת פרופיל ילד/ה',childProfileEditTitle:'עריכת פרופיל ילד/ה',childNicknameLabel:'מה הכינוי של הילד/ה?',childNicknamePlaceholder:'הקלידו כינוי',childAgePrompt:'בחרו טווח גיל.',childAge6to7:'גיל 6–7',childAge8to9:'גיל 8–9',childAge10to11:'גיל 10–11',childNicknameRequired:'יש להזין כינוי באורך של עד 16 תווים.',childAgeRequired:'בחרו טווח גיל כדי להמשיך.',childProfilesLoadFailed:'לא ניתן לטעון את פרופילי הילדים. התחברו שוב.',childProfileSaveFailed:'לא ניתן לשמור את פרופיל הילד/ה. נסו שוב.',childProfileMaxReached:'אפשר ליצור עד חמישה פרופילי ילדים לחשבון.',manageChildProfiles:'החלפת ילד/ה או הוספת ילד/ה',editChildProfile:'עריכת פרופיל ילד/ה'});
 Object.assign(TEXT.ru,{childProfilesTitle:'Кто будет играть?',childProfilesPrompt:'Выберите профиль ребёнка.',addChildProfile:'➕ Добавить ребёнка',childProfilesLimit:'Можно добавить до пяти детей.',childProfileNewTitle:'Добавить профиль ребёнка',childProfileEditTitle:'Изменить профиль ребёнка',childNicknameLabel:'Как зовут ребёнка?',childNicknamePlaceholder:'Введите имя',childAgePrompt:'Выберите возраст.',childAge6to7:'6–7 лет',childAge8to9:'8–9 лет',childAge10to11:'10–11 лет',childNicknameRequired:'Введите имя длиной не более 16 символов.',childAgeRequired:'Выберите возраст, чтобы продолжить.',childProfilesLoadFailed:'Не удалось загрузить профили детей. Войдите снова.',childProfileSaveFailed:'Не удалось сохранить профиль ребёнка. Попробуйте ещё раз.',childProfileMaxReached:'Для одного аккаунта можно создать до пяти профилей детей.',manageChildProfiles:'Сменить или добавить ребёнка',editChildProfile:'Изменить профиль ребёнка'});
@@ -1017,9 +1018,9 @@ Object.assign(TEXT.ru,{railwayInstructionSingle:'Соедини все учас�
 Object.assign(TEXT.en,{cameraPermissionBlocked:'Camera access is blocked. Open app settings and allow Camera, then return and try again.',cameraPermissionBrowserHelp:'Camera access is blocked. Allow it in your browser or site settings, then try again.',cameraPermissionUpdateRequired:'Update the app to open its settings here, or open device Settings > Apps > Magical Fun > Permissions > Camera.',cameraPermissionSettings:'Open app settings',cameraSettingsError:'Could not open app settings. Open them from your device settings.'});
 Object.assign(TEXT.he,{cameraPermissionBlocked:'הגישה למצלמה חסומה. פתחו את הגדרות האפליקציה ואשרו גישה למצלמה, ואז חזרו ונסו שוב.',cameraPermissionBrowserHelp:'הגישה למצלמה חסומה. אשרו אותה בהגדרות הדפדפן או האתר ונסו שוב.',cameraPermissionUpdateRequired:'כדי לפתוח מכאן את הגדרות האפליקציה, עדכנו את האפליקציה. לחלופין: הגדרות המכשיר ← אפליקציות ← Magical Fun ← הרשאות ← מצלמה.',cameraPermissionSettings:'פתיחת הגדרות האפליקציה',cameraSettingsError:'לא ניתן לפתוח את הגדרות האפליקציה. פתחו אותן דרך הגדרות המכשיר.'});
 Object.assign(TEXT.ru,{cameraPermissionBlocked:'Доступ к камере заблокирован. Откройте настройки приложения, разрешите доступ к камере, затем вернитесь и попробуйте снова.',cameraPermissionBrowserHelp:'Доступ к камере заблокирован. Разрешите его в настройках браузера или сайта и попробуйте снова.',cameraPermissionUpdateRequired:'Обновите приложение, чтобы открыть настройки отсюда, или выберите: Настройки устройства > Приложения > Magical Fun > Разрешения > Камера.',cameraPermissionSettings:'Открыть настройки приложения',cameraSettingsError:'Не удалось открыть настройки приложения. Откройте их в настройках устройства.'});
-Object.assign(TEXT.en,{childName:"Child's nickname",parentYear:'Parent birth year (1950–2006)',profileStars:'Stars',vipLabel:'VIP',freeLabel:'Free',active:'Active',logout:'Log out',noSavedArt:'No saved art yet.',switchCamera:'🔄 Switch camera',cameraPhotoError:'Could not read that image.',soundAuto:'Surprise me',soundGroove:'Bouncy Groove',soundLullaby:'Dreamy Lullaby',soundJungle:'Jungle Beat',soundSpace:'Space Adventure',soundChip:'Game Time',soundOff:'Silent',mixerTitle:'🌈 Color Mixer',mixerHue:'🌈 Pick a rainbow color',mixerSat:'💧 Pale ↔ Bold',mixerValue:'🌓 Dark ↔ Light',mixerChooser:'🎯 Or pick from the color chooser',mixerBlend:'🥣 Mix with my color',mixerAdd:'➕ Add to palette',hintFill:'Tap an area to color it 🎨',hintBrush:'Draw freely - paint stays inside each shape!',authNameError:'Please enter a nickname.',authYearError:'Parent birth year must be 1950–2006.',adultError:'Please ask an adult to continue.'});
-Object.assign(TEXT.he,{childName:'כינוי הילד/ה',parentYear:'שנת הלידה של ההורה (1950–2006)',profileStars:'כוכבים',vipLabel:'VIP',freeLabel:'חינם',active:'פעיל',logout:'יציאה',noSavedArt:'עדיין אין ציורים שמורים.',switchCamera:'🔄 החלפת מצלמה',cameraPhotoError:'לא ניתן לקרוא את התמונה.',soundAuto:'הפתיעו אותי',soundGroove:'קצב קופצני',soundLullaby:'שיר ערש חלומי',soundJungle:'קצב ג׳ונגל',soundSpace:'הרפתקה בחלל',soundChip:'זמן משחק',soundOff:'שקט',mixerTitle:'🌈 מערבל צבעים',mixerHue:'🌈 בחרו צבע מהקשת',mixerSat:'💧 עדין ↔ בולט',mixerValue:'🌓 כהה ↔ בהיר',mixerChooser:'🎯 או בחרו צבע',mixerBlend:'🥣 ערבוב עם הצבע שלי',mixerAdd:'➕ הוספה ללוח הצבעים',hintFill:'לחצו על אזור כדי לצבוע אותו 🎨',hintBrush:'ציירו בחופשיות - הצבע נשאר בתוך הצורה!',authNameError:'נא להזין כינוי.',authYearError:'שנת הלידה של ההורה חייבת להיות בין 1950 ל-2006.',adultError:'בקשו עזרה ממבוגר כדי להמשיך.'});
-Object.assign(TEXT.ru,{childName:'Имя ребёнка',parentYear:'Год рождения родителя (1950–2006)',profileStars:'Звёзды',vipLabel:'VIP',freeLabel:'Бесплатно',active:'Активно',logout:'Выйти',noSavedArt:'Пока нет сохранённых рисунков.',switchCamera:'🔄 Переключить камеру',cameraPhotoError:'Не удалось прочитать изображение.',soundAuto:'Удиви меня',soundGroove:'Бодрый ритм',soundLullaby:'Нежная колыбельная',soundJungle:'Ритм джунглей',soundSpace:'Космическое приключение',soundChip:'Время игры',soundOff:'Без звука',mixerTitle:'🌈 Смешивание цветов',mixerHue:'🌈 Выбери цвет радуги',mixerSat:'💧 Нежный ↔ Яркий',mixerValue:'🌓 Тёмный ↔ Светлый',mixerChooser:'🎯 Или выбери цвет',mixerBlend:'🥣 Смешать с моим цветом',mixerAdd:'➕ Добавить в палитру',hintFill:'Нажми на область, чтобы раскрасить её 🎨',hintBrush:'Рисуй свободно - краска остаётся внутри фигуры!',authNameError:'Введи имя.',authYearError:'Год рождения родителя должен быть от 1950 до 2006.',adultError:'Попроси взрослого помочь.'});
+Object.assign(TEXT.en,{childName:"Child's nickname",parentYear:'Parent birth year (1950–2006)',profileStars:'Stars',vipLabel:'VIP',freeLabel:'Free',active:'Active',logout:'Log out',noSavedArt:'No saved art yet.',switchCamera:'🔄 Switch camera',cameraPhotoError:'Could not read that image.',soundAuto:'Surprise me',soundGroove:'Bouncy Groove',soundLullaby:'Dreamy Lullaby',soundJungle:'Jungle Beat',soundSpace:'Space Adventure',soundChip:'Game Time',soundOff:'Silent',mixerTitle:'🌈 Color Mixer',mixerHue:'🌈 Pick a rainbow color',mixerSat:'💧 Pale ↔ Bold',mixerValue:'🌓 Dark ↔ Light',mixerChooser:'🎯 Or pick from the color chooser',mixerBlend:'🥣 Mix with my color',mixerAdd:'➕ Add to palette',hintFill:'Tap an area to color it 🎨',hintBrush:'Draw freely - paint stays inside each shape!',authNameError:'Please enter a nickname.',authYearError:'Parent birth year must be 1950–2006.',adultError:'Incorrect answer. Please ask an adult to help.'});
+Object.assign(TEXT.he,{childName:'כינוי הילד/ה',parentYear:'שנת הלידה של ההורה (1950–2006)',profileStars:'כוכבים',vipLabel:'VIP',freeLabel:'חינם',active:'פעיל',logout:'יציאה',noSavedArt:'עדיין אין ציורים שמורים.',switchCamera:'🔄 החלפת מצלמה',cameraPhotoError:'לא ניתן לקרוא את התמונה.',soundAuto:'הפתיעו אותי',soundGroove:'קצב קופצני',soundLullaby:'שיר ערש חלומי',soundJungle:'קצב ג׳ונגל',soundSpace:'הרפתקה בחלל',soundChip:'זמן משחק',soundOff:'שקט',mixerTitle:'🌈 מערבל צבעים',mixerHue:'🌈 בחרו צבע מהקשת',mixerSat:'💧 עדין ↔ בולט',mixerValue:'🌓 כהה ↔ בהיר',mixerChooser:'🎯 או בחרו צבע',mixerBlend:'🥣 ערבוב עם הצבע שלי',mixerAdd:'➕ הוספה ללוח הצבעים',hintFill:'לחצו על אזור כדי לצבוע אותו 🎨',hintBrush:'ציירו בחופשיות - הצבע נשאר בתוך הצורה!',authNameError:'נא להזין כינוי.',authYearError:'שנת הלידה של ההורה חייבת להיות בין 1950 ל-2006.',adultError:'תשובה שגויה. בקשו עזרה ממבוגר כדי להמשיך.'});
+Object.assign(TEXT.ru,{childName:'Имя ребёнка',parentYear:'Год рождения родителя (1950–2006)',profileStars:'Звёзды',vipLabel:'VIP',freeLabel:'Бесплатно',active:'Активно',logout:'Выйти',noSavedArt:'Пока нет сохранённых рисунков.',switchCamera:'🔄 Переключить камеру',cameraPhotoError:'Не удалось прочитать изображение.',soundAuto:'Удиви меня',soundGroove:'Бодрый ритм',soundLullaby:'Нежная колыбельная',soundJungle:'Ритм джунглей',soundSpace:'Космическое приключение',soundChip:'Время игры',soundOff:'Без звука',mixerTitle:'🌈 Смешивание цветов',mixerHue:'🌈 Выбери цвет радуги',mixerSat:'💧 Нежный ↔ Яркий',mixerValue:'🌓 Тёмный ↔ Светлый',mixerChooser:'🎯 Или выбери цвет',mixerBlend:'🥣 Смешать с моим цветом',mixerAdd:'➕ Добавить в палитру',hintFill:'Нажми на область, чтобы раскрасить её 🎨',hintBrush:'Рисуй свободно - краска остаётся внутри фигуры!',authNameError:'Введи имя.',authYearError:'Год рождения родителя должен быть от 1950 до 2006.',adultError:'Неверный ответ. Попроси взрослого помочь.'});
 Object.assign(TEXT.en,{parentName:'Parent/guardian name',parentNameRequired:'Enter the parent or guardian’s name.'});
 Object.assign(TEXT.he,{parentName:'שם ההורה',parentNameRequired:'יש להזין את שם ההורה.'});
 Object.assign(TEXT.ru,{parentName:'Имя родителя или опекуна',parentNameRequired:'Введите имя родителя или опекуна.'});
@@ -2489,7 +2490,7 @@ function openItem(ci,i){
   if(curScreen==='paint')savePaintDraft();
   const c=CATS[ci];curCat = ci;
   curItem = i;
-  if(locked(c,i)){pendingPurchaseGame='coloring';$('#gYear').value='';$('#gErr').textContent='';$('#gate').classList.add('on');return}
+  if(locked(c,i)){openParentalGate('purchase','coloring');return}
   const paintFrom=coloringLaunch?'gameStage':'items';coloringLaunch=false;
   const draftKey=`${c.id}:${i}`;
   paintDraftKey=draftKey;paintDraftReady=false;
@@ -3177,9 +3178,7 @@ function launchWordSearchLevel(level,restoreProgress=true){
   renderWordSearchGame();
 }
 function requestGamePurchase(id){
-  pendingPurchaseGame=id;
-  pendingParentAction='purchase';
-  $('#gYear').value='';$('#gErr').textContent='';$('#gate').classList.add('on');
+  openParentalGate('purchase',id);
 }
 function launchMiniGame(id,level){
   $('#gameContent').classList.remove('railway-game');
@@ -5621,8 +5620,7 @@ function revealLearningHint(){
 }
 function requestParentDashboard(){
   closeM('timeLimitM');
-  pendingParentAction='dashboard';
-  $('#gYear').value='';$('#gErr').textContent='';$('#gate').classList.add('on');
+  openParentalGate('dashboard');
 }
 function renderParentDashboard(){
   ensureDailyUsage();
@@ -6072,9 +6070,39 @@ async function startSubscription(gameId){
     else if(error.code!=='PURCHASE_CANCELED')toast(billingText('changed'));
   }finally{billingBusy=false}
 }
+let currentGateAnswer=0;
+function generateGateQuestion(){
+  const isMult=Math.random()<0.5;
+  let a,b;
+  if(isMult){
+    a=Math.floor(Math.random()*4)+6;
+    b=Math.floor(Math.random()*4)+6;
+    currentGateAnswer=a*b;
+    const qEl=$('#gateQuestion');if(qEl)qEl.textContent=`${a} × ${b} = ?`;
+  }else{
+    a=Math.floor(Math.random()*30)+25;
+    b=Math.floor(Math.random()*30)+16;
+    currentGateAnswer=a+b;
+    const qEl=$('#gateQuestion');if(qEl)qEl.textContent=`${a} + ${b} = ?`;
+  }
+}
+function openParentalGate(action,gameId){
+  if(action)pendingParentAction=action;
+  if(gameId)pendingPurchaseGame=gameId;
+  generateGateQuestion();
+  const inp=$('#gYear');if(inp)inp.value='';
+  const err=$('#gErr');if(err)err.textContent='';
+  $('#gate').classList.add('on');
+  setTimeout(()=>{const el=$('#gYear');if(el)el.focus()},100);
+}
 function gateOk(){
-  const y=parseInt($('#gYear').value,10);
-  if(!(y>=1900&&y<=new Date().getFullYear()-18)){$('#gErr').textContent=tr('adultError');return}
+  const val=parseInt($('#gYear').value,10);
+  if(isNaN(val)||val!==currentGateAnswer){
+    $('#gErr').textContent=tr('adultError');
+    generateGateQuestion();
+    const inp=$('#gYear');if(inp)inp.value='';
+    return;
+  }
   const action=pendingParentAction;
   pendingParentAction=null;
   closeM('gate');
