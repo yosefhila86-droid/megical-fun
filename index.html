@@ -2451,6 +2451,15 @@ async function initializeAuthOnce(){
     supabaseClient.auth.onAuthStateChange(event=>{
       if(event==='PASSWORD_RECOVERY')showPasswordRecovery();
     });
+
+async function pingInstall(isRegistered){
+  try{
+    if(!supabaseClient)return;
+    let installId=localStorage.getItem('mf_install_id');
+    if(!installId){installId=crypto.randomUUID();localStorage.setItem('mf_install_id',installId)}
+    await supabaseClient.rpc('ping_install',{p_install_id:installId,p_app_version:'14.0',p_language:currentLanguage,p_user_type:isRegistered?'registered':'guest'});
+  }catch(e){console.debug('install ping failed',e)}
+}
     const {data,error}=await supabaseClient.auth.getSession();
     if(error)throw error;
     if(recoveryCallback){
@@ -2458,6 +2467,7 @@ async function initializeAuthOnce(){
       else{authForm('login');setAuthError('form','passwordResetInvalid')}
       return;
     }
+    void pingInstall(!!data.session);
     if(data.session&&!authChoiceMade)await enterAccount(data.session.user);
   }catch(error){
     supabaseClient=null;
