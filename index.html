@@ -548,7 +548,7 @@ nav button.on{background:var(--brand-soft);color:var(--brand-dark)}
 /* --- Learning games: question card + large answers --- */
 .learning-question{
   max-width:520px;margin:16px auto;padding:24px 18px;min-height:60px;
-  display:flex;align-items:center;justify-content:center;text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
   background:rgba(255,255,255,.94);color:var(--ink);
   border:2px solid var(--brand-border);border-radius:24px;
   box-shadow:var(--shadow-card);font-weight:800;line-height:1.45;overflow-wrap:anywhere;
@@ -563,8 +563,13 @@ nav button.on{background:var(--brand-soft);color:var(--brand-dark)}
 .answer-grid button:active{transform:translateY(3px);box-shadow:0 1px 0 #d9ccff;
   background:var(--accent-soft);border-color:var(--accent)}
 /* Math: expression always LTR/isolated; surrounding text follows its language */
-.learning-question.math-textual{justify-content:flex-start;text-align:start}
-.learning-question.math-pure{justify-content:center;text-align:center}
+.learning-question.math-textual{align-items:flex-start;text-align:start}
+.learning-question.math-pure{align-items:center;text-align:center}
+/* Word Builder: scrambled letters and the letter hint are separate lines,
+   each bidi-isolated, so in Hebrew the hint (first letter, blanks, last
+   letter) never merges into the scrambled word on the same flex row. */
+.word-scramble,.word-hint{display:block;unicode-bidi:isolate}
+.word-hint{margin-top:10px;font-size:.6em;opacity:.75;letter-spacing:.08em}
 .math-expression{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .answer-grid button.math-answer{direction:ltr;unicode-bidi:isolate}
 /* --- Unified status / hint (paint hint excluded: dense grid) --- */
@@ -2325,7 +2330,29 @@ function hebrewMathNumber(n){
 function prepareSpeechText(text){
   let result=String(text||'')
     .replace(/<[^>]*>/g,' ')
-    .replace(/[\u{1F000}-\u{1FAFF}\u2190-\u2BFF\uFE0F]/gu,' ')
+    .replace(/[\u{1F000}-\u{1FAFF}\u2190-\u2211\u2213-\u2BFF\uFE0F]/gu,' ') /* keep U+2212 minus: it is spoken below */
+    .replace(/\s+/g,' ').trim();
+  /* Minus signs arrive in many shapes: hyphen -, hyphen U+2010,
+     non-breaking hyphen U+2011, figure dash U+2012, en/em dashes,
+     true minus U+2212, small/fullwidth forms. In a math context every
+     one of them must be read as "minus" (פחות/minus/минус), never
+     dropped as punctuation. Canonicalize them to U+2212 first; the
+     operator replacement below then speaks the word. A dash between
+     words (דו-ספרתי) or after a Hebrew prefix (ב-12) is not math and
+     is left alone. Missing-operand exercises (? - 5, 12 - ?) count:
+     the old digit-digit rule missed those and the hyphen was stripped. */
+  const MINUS_VARIANTS='\\-\\u2010\\u2011\\u2012\\u2013\\u2014\\u2212\\uFE58\\uFE63\\uFF0D';
+  const mathContext=/[=+×÷]|כמה|חשב|תרגיל|פחות|how much|calculate|minus|сколько|вычисл|минус/i.test(result);
+  result=result
+    /* operand <minus> operand, incl. ? and parentheses: 12-5, ? − 5, 12 – ?
+       En/em dashes between numbers are ranges (גיל 6–7) unless the text
+       is clearly math, so those keep their dash outside math context. */
+    .replace(new RegExp('([\\d?%)\\]])(\\s*)(['+MINUS_VARIANTS+'])(\\s*)(?=[\\d?(\\[])','g'),
+      (match,left,before,variant,after)=>!mathContext&&/[\u2012\u2013\u2014\uFE58]/.test(variant)?match:left+' − ')
+    /* negative number after =, (, comma, colon or another operator: = -3, + −3 */
+    .replace(new RegExp('(^|[=:(,+×÷\\-\\u2212]\\s*)['+MINUS_VARIANTS+']\\s*(?=\\d)','g'),'$1− ')
+    /* spaced dash inside an expression: 12 — 5 = ? */
+    .replace(new RegExp('\\s['+MINUS_VARIANTS+']\\s','g'),match=>mathContext?' − ':match)
     .replace(/\s+/g,' ').trim();
   if(currentLanguage==='he'&&/^[\d\s+\-−–×÷=?.]+$/.test(result)&&/\d/.test(result)){
     return result.replace(/×/g,' כָּפוּל ').replace(/÷/g,' חִלּוּק ')
@@ -2335,12 +2362,13 @@ function prepareSpeechText(text){
       .replace(/\s+/g,' ').trim()+'.';
   }
   const operators=currentLanguage==='he'
-    ?[[ /×/g,' כָּפוּל '],[/÷/g,' חִלּוּק '],[/[−–]/g,' פָּחוֹת '],[/\+/g,' וְעוֹד '],[/=/g,' שָׁוֶה '],[/\?/g,' ? ']]
+    ?[[ /×/g,' כָּפוּל '],[/÷/g,' חִלּוּק '],[/[−]/g,' פָּחוֹת '],[/\+/g,' וְעוֹד '],[/=/g,' שָׁוֶה '],[/\?/g,' ? ']]
     :currentLanguage==='ru'
-    ?[[ /×/g,' умножить на '],[/÷/g,' разделить на '],[/[−–]/g,' минус '],[/\+/g,' плюс '],[/=/g,' равно ']]
-    :[[ /×/g,' times '],[/÷/g,' divided by '],[/[−–]/g,' minus '],[/\+/g,' plus '],[/=/g,' equals ']];
+    ?[[ /×/g,' умножить на '],[/÷/g,' разделить на '],[/[−]/g,' минус '],[/\+/g,' плюс '],[/=/g,' равно ']]
+    :[[ /×/g,' times '],[/÷/g,' divided by '],[/[−]/g,' minus '],[/\+/g,' plus '],[/=/g,' equals ']];
   for(const [pattern,replacement] of operators)result=result.replace(pattern,replacement);
   result=result.replace(/(\d)\s*-\s*(\d)/g,'$1 '+(currentLanguage==='he'?'פָּחוֹת':currentLanguage==='ru'?'минус':'minus')+' $2')
+    .replace(/[\u2010-\u2014\uFE58\uFE63\uFF0D]/g,' ') /* leftover dashes are ranges/pauses, not minus */
     .replace(/%/g,currentLanguage==='he'?' אָחוּז ':currentLanguage==='ru'?' процентов ':' percent ')
     .replace(/°/g,currentLanguage==='he'?' מַעֲלוֹת ':currentLanguage==='ru'?' градусов ':' degrees ')
     .replace(/[_|•·\/\\"'“”‘’«»]/g,' ')
@@ -6255,8 +6283,9 @@ function getWordQuestion(activityIndex,questionIndex){
     if(index===0||difficultyLevel===1&&index===letters.length-1)return letter;
     return '_';
   }).join(' ');
-  const hint=difficultyLevel<3?`<br><small>${hintLetters}</small>`:'';
-  return {answer:target,question:`🔡 ${mixed}${hint}`,options:[target,...wrongs].sort(()=>Math.random()-.5),difficultyLevel};
+  const wordDirection=currentLanguage==='he'?'rtl':'ltr';
+  const hint=difficultyLevel<3?`<span class="word-hint" dir="${wordDirection}">${hintLetters}</span>`:'';
+  return {answer:target,question:`<span class="word-scramble" dir="${wordDirection}">🔡 ${mixed}</span>${hint}`,options:[target,...wrongs].sort(()=>Math.random()-.5),difficultyLevel};
 }
 function getPatternQuestion(activityIndex,questionIndex){
   const difficultyLevel=childDifficultyLevel(S.childAgeBand);
