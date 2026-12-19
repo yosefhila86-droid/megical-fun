@@ -913,6 +913,103 @@ details.magnetic-howto ol{margin:2px 0 10px;line-height:1.6}
   .camera-gallery-btn:active{transform:none}
 }
 
+
+/* ===== Locked-activity teaser + coming-soon card (2026-12-19) =====
+   Paid activities show a blurred preview of the activity name/icon
+   under a lock overlay; tapping still goes through the existing
+   launchMiniGame -> requestGamePurchase -> parental-gate flow.
+   Subscription logic untouched. */
+.level-choice.locked,.tile.locked-preview-tile{
+  position:relative;overflow:hidden;cursor:pointer;
+  background:linear-gradient(160deg,#fff,var(--game-soft,#f1eaff));
+  border:2px solid color-mix(in srgb,var(--game-accent,#7c4dff) 35%,#fff);
+  box-shadow:0 4px 0 color-mix(in srgb,var(--game-accent,#7c4dff) 30%,#fff);
+}
+.locked-preview{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  filter:blur(3px) saturate(1.2);opacity:.6;transform:scale(1.06);
+  pointer-events:none;user-select:none;
+}
+.locked-preview-icon{font-size:30px;line-height:1}
+.lock-overlay{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:5px;pointer-events:none;
+  background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(124,77,255,.16));
+}
+.lock-overlay .lock-icon{
+  width:44px;height:44px;display:grid;place-items:center;font-size:24px;line-height:1;
+  background:rgba(255,255,255,.94);border-radius:50%;
+  box-shadow:0 4px 12px rgba(59,42,102,.28);
+}
+.lock-overlay .lock-label{
+  padding:3px 12px;border-radius:999px;background:#7c4dff;color:#fff;
+  font-size:12px;font-weight:900;line-height:1.3;box-shadow:0 3px 8px rgba(59,42,102,.3);
+}
+.tile.locked-preview-tile .locked-preview{gap:8px}
+.tile.locked-preview-tile .locked-preview .e{font-size:42px}
+/* Coming-soon teaser card: same P1 game-card shape, gold/dashed identity */
+.game-card.coming-soon-card{
+  --game-accent:#f59e0b;--game-soft:#fff3cf;
+  border-style:dashed;cursor:pointer;
+}
+.game-card.coming-soon-card .e{
+  background:linear-gradient(160deg,#fff,#ffe9a8);color:#b45309;font-weight:900;
+}
+.coming-soon-badge{
+  position:absolute;top:10px;inset-inline-end:10px;z-index:1;
+  padding:3px 10px;border-radius:999px;background:#f59e0b;color:#fff;
+  font-size:12px;font-weight:900;line-height:1.3;
+  box-shadow:0 3px 8px rgba(180,83,9,.35);transform:rotate(6deg);
+}
+.game-card.coming-soon-card{position:relative;overflow:hidden}
+@media(prefers-reduced-motion:reduce){.coming-soon-badge{transform:none}}
+
+/* ===== Gameplay feedback + read-aloud (2026-12-19) ===== */
+@keyframes answer-bounce{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-10px) scale(1.06)}65%{transform:translateY(2px) scale(.99)}100%{transform:translateY(0) scale(1)}}
+@keyframes gentle-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
+@keyframes snap-glow{0%{box-shadow:0 0 0 0 rgba(255,209,102,.95),0 0 22px 8px rgba(255,209,102,.8)}100%{box-shadow:0 0 0 5px rgba(53,199,154,.55),0 0 0 0 rgba(255,209,102,0)}}
+@keyframes star-pop{0%{transform:scale(.4) rotate(-14deg);opacity:0}60%{transform:scale(1.25) rotate(6deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes confetti-fall{0%{transform:translateY(-8px) rotate(0);opacity:1}100%{transform:translateY(120px) rotate(320deg);opacity:0}}
+.answer-grid button.answer-correct{background:linear-gradient(160deg,#d9fff2,#b9f6df);border-color:#35c79a;color:#08734d;animation:answer-bounce .62s ease}
+.answer-grid button.answer-wrong{background:linear-gradient(160deg,#fff1f2,#ffe0e6);border-color:#ff8fab;color:#9d2449;animation:gentle-shake .48s ease}
+.learning-question.question-celebrate{animation:answer-bounce .62s ease}
+.memory-card.peek{background:linear-gradient(160deg,#fff,#fff6df);color:var(--ink);border-color:var(--accent)}
+.memory-card.matched{animation:answer-bounce .55s ease}
+.memory-card.memory-wrong{animation:gentle-shake .45s ease}
+.puzzle-piece.correct-place{outline:3px solid rgba(53,199,154,.85);outline-offset:-3px}
+.puzzle-piece.correct-place::before{filter:none}
+.puzzle-piece.just-snapped{z-index:2;animation:snap-glow .75s ease}
+.magnet-board-wrap{position:relative;width:min(100%,264px);margin:0 auto}
+.magnet-board-wrap .magnet-maze-board{width:100%}
+.trajectory-preview{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);pointer-events:none;overflow:visible;z-index:3}
+.trajectory-preview line,.trajectory-preview polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:7 7;filter:drop-shadow(0 1px 1px rgba(255,255,255,.9))}
+.magnet-trajectory{stroke:#7c4dff;stroke-width:3.2}
+.magnet-trajectory.blocked{stroke:#e63946}
+.magnet-trajectory.goal{stroke:#00a878}
+.rail-board-wrap{position:relative;width:min(100%,680px);margin:0 auto}
+.rail-board-wrap .rail-board{width:100%}
+.rail-trajectory-preview{inset:17px;width:calc(100% - 34px);height:calc(100% - 34px)}
+.rail-trajectory-preview polyline{stroke-width:13;opacity:.62}
+.feedback-stars[hidden]{display:none}
+.feedback-stars{display:flex;justify-content:center;gap:6px;min-height:42px;margin:4px 0 2px;font-size:36px;line-height:1;color:#ffb703;text-shadow:0 3px 0 rgba(217,154,0,.35)}
+.feedback-stars .star{display:inline-block;animation:star-pop .55s ease both}
+.feedback-stars .star.empty{color:#d8d1e4;text-shadow:none}
+.feedback-stars .star:nth-child(2){animation-delay:.14s}
+.feedback-stars .star:nth-child(3){animation-delay:.28s}
+.level-celebration{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font-size:28px}
+.level-celebration .feedback-stars{min-height:0;margin:0;font-size:30px}
+#gameFeedbackM .box{position:relative;overflow:hidden}
+.feedback-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.feedback-confetti i{position:absolute;top:-10px;width:9px;height:14px;border-radius:3px;animation:confetti-fall 1.15s ease-in both}
+.speak-button{min-height:48px}
+.speak-button.speaking{background:linear-gradient(160deg,#ffe9a8,#ffd166);color:var(--ink)}
+.learning-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+@media(prefers-reduced-motion:reduce){
+  .answer-grid button.answer-correct,.answer-grid button.answer-wrong,
+  .learning-question.question-celebrate,.memory-card.matched,.memory-card.memory-wrong,
+  .puzzle-piece.just-snapped,.feedback-stars .star,.feedback-confetti i{animation:none}
+  .feedback-confetti{display:none}
+}
 </style>
 </head>
 <body>
@@ -1075,6 +1172,9 @@ details.magnetic-howto ol{margin:2px 0 10px;line-height:1.6}
   <h3 data-i18n="sounds">🎵 Sounds</h3><div id="sndOpts" class="snd-grid"></div>
   <h3 data-i18n="language">Language</h3><select id="profileLanguage" onchange="setLanguage(this.value)" aria-label="Language" data-i18n-aria="language"><option value="en">English</option><option value="he">עברית</option><option value="ru">Русский</option></select>
   <p class="vol-row">🔈 <input type="range" id="vol" min="0" max="100" oninput="setVol(this.value)" aria-label="Volume" data-i18n-aria="volume"> 🔊</p>
+  <h3 data-i18n="narration">🔊 Read-aloud</h3>
+  <p><button type="button" id="speechToggle" class="snd-opt on" onclick="toggleSpeech()" aria-pressed="true">Narration on</button></p>
+  <p class="vol-row">🗣️ <input type="range" id="speechVol" min="0" max="100" oninput="setSpeechVol(this.value)" aria-label="Narration volume" data-i18n-aria="narrationVolume"> 🔊</p>
   <h3 data-i18n="gallery">My Gallery</h3><div class="gal" id="gal"></div>
   <p><button class="ghost" onclick="requestParentDashboard()" data-i18n="parentDashboard">👪 Parent dashboard</button></p>
   <p><button class="ghost" onclick="logout()" data-i18n="logout">Log out</button></p>
@@ -1146,7 +1246,7 @@ details.magnetic-howto ol{margin:2px 0 10px;line-height:1.6}
 </div></div>
 
 <div class="modal" id="gameFeedbackM" role="dialog" aria-modal="true" aria-labelledby="gameFeedbackTitle" aria-describedby="gameFeedbackMessage">
-  <div class="box"><div id="gameFeedbackIcon" aria-hidden="true" style="font-size:48px"></div><h2 id="gameFeedbackTitle"></h2><p id="gameFeedbackMessage"></p><button id="gameFeedbackAction" class="alt"></button></div>
+  <div class="box"><div id="gameFeedbackConfetti" class="feedback-confetti" aria-hidden="true"></div><div id="gameFeedbackIcon" aria-hidden="true" style="font-size:48px"></div><div id="gameFeedbackStars" class="feedback-stars" hidden></div><h2 id="gameFeedbackTitle"></h2><p id="gameFeedbackMessage"></p><button id="gameFeedbackAction" class="alt"></button></div>
 </div>
 
 <div id="toast"></div>
@@ -1575,6 +1675,18 @@ Object.assign(TEXT.ru,{basicColors:'Основные цвета',createdColors:'
 Object.assign(TEXT.en,{gameDemoIntro:'Watch the animated preview to learn the rules, then choose an activity.',gameDemoRulesTitle:'How to play',gameDemoGotIt:'Got it - choose an activity'});
 Object.assign(TEXT.he,{gameDemoIntro:'צפו בהדגמה המונפשת כדי ללמוד את הכללים, ואז בחרו פעילות.',gameDemoRulesTitle:'איך משחקים?',gameDemoGotIt:'הבנתי - לבחירת פעילות'});
 Object.assign(TEXT.ru,{gameDemoIntro:'Посмотри анимированную демонстрацию и узнай правила, затем выбери задание.',gameDemoRulesTitle:'Как играть?',gameDemoGotIt:'Понятно - выбрать задание'});
+Object.assign(TEXT.en,{comingSoon:'Coming soon!',comingSoonGame:'A new game',comingSoonMessage:'✨ A brand-new game is coming soon!',subscriptionTeaser:'With subscription'});
+Object.assign(TEXT.he,{comingSoon:'בקרוב!',comingSoonGame:'משחק חדש',comingSoonMessage:'✨ משחק חדש לגמרי מגיע בקרוב!',subscriptionTeaser:'במנוי'});
+Object.assign(TEXT.ru,{comingSoon:'Скоро!',comingSoonGame:'Новая игра',comingSoonMessage:'✨ Совсем скоро появится новая игра!',subscriptionTeaser:'По подписке'});
+Object.assign(TEXT.en,{memoryPeek:'Look carefully and remember the cards…',feedbackStars:'{n} out of 3 stars',listenInstructions:'🔊 Listen'});
+Object.assign(TEXT.he,{memoryPeek:'הסתכלו היטב וזכרו את הקלפים…',feedbackStars:'{n} מתוך 3 כוכבים',listenInstructions:'🔊 הקראה'});
+Object.assign(TEXT.ru,{memoryPeek:'Внимательно посмотри и запомни карточки…',feedbackStars:'{n} из 3 звёзд',listenInstructions:'🔊 Слушать'});
+Object.assign(TEXT.en,{narration:'🔊 Read-aloud',narrationOn:'Narration on',narrationOff:'Narration off',narrationVolume:'Narration volume'});
+Object.assign(TEXT.he,{narration:'🔊 הקראה',narrationOn:'ההקראה פועלת',narrationOff:'ההקראה כבויה',narrationVolume:'עוצמת ההקראה'});
+Object.assign(TEXT.ru,{narration:'🔊 Озвучивание',narrationOn:'Озвучивание включено',narrationOff:'Озвучивание выключено',narrationVolume:'Громкость озвучивания'});
+Object.assign(TEXT.en,{speechNoVoice:'No voice for this language was found on this device. Install one in the device text-to-speech settings and try again.',speechNativeNeeded:'Read-aloud in the app needs an updated app version with voice support. Meanwhile, you can use the browser version.',speechFailed:'Read-aloud could not start on this device. Please try again, or check the device text-to-speech settings.'});
+Object.assign(TEXT.he,{speechNoVoice:'לא נמצא קול לשפה הזו במכשיר. התקינו קול בהגדרות ״טקסט לדיבור״ של המכשיר ונסו שוב.',speechNativeNeeded:'ההקראה באפליקציה דורשת גרסה מעודכנת עם תמיכה בקול. בינתיים אפשר להשתמש בגרסת הדפדפן.',speechFailed:'ההקראה לא התחילה במכשיר הזה. נסו שוב, או בדקו את הגדרות ״טקסט לדיבור״ במכשיר.'});
+Object.assign(TEXT.ru,{speechNoVoice:'На устройстве не найден голос для этого языка. Установите его в настройках синтеза речи и попробуйте снова.',speechNativeNeeded:'Для озвучивания в приложении нужна обновлённая версия с поддержкой голоса. Пока можно пользоваться браузерной версией.',speechFailed:'Озвучивание не запустилось на этом устройстве. Попробуйте снова или проверьте настройки синтеза речи.'});
 const MINI_GAME_INTRO_COPY={
   en:{
     puzzle:['Look at the mixed-up picture.','Tap two pieces to swap them.','Picture complete!','Select one piece, then another to swap their positions.','Keep swapping pieces until the whole picture is in order.'],
@@ -1663,6 +1775,7 @@ function launchFreeDrawFromStudio(){
   selectedMiniGame='coloring';selectedLevel=0;miniGameScene='play';startFreeDraw();
 }
 function setLanguage(language){
+  stopSpeech();
   currentLanguage=TEXT[language]?language:'en';
   document.documentElement.lang=currentLanguage;
   document.documentElement.dir=currentLanguage==='he'?'rtl':'ltr';
@@ -1722,7 +1835,7 @@ function setLanguage(language){
 /* ---------- User Isolation & Storage ---------- */
 let currentUserId = 'guest';
 let currentAccountEmail='';
-let S = {name:'Guest',av:'🐶',stars:0,vip:false,art:[],custom:[],music:true,track:'auto',vol:0.6,language:currentLanguage,childAgeBand:null,unlockedGames:[],allGamesUnlocked:false,completedEscapeRooms:[],completedPuzzleStars:[],dailyUsageDate:'',dailyUsageSeconds:0,dailyLimitMinutes:0};
+let S = {name:'Guest',av:'🐶',stars:0,vip:false,art:[],custom:[],music:true,track:'auto',vol:0.6,speechOn:true,speechVol:0.9,language:currentLanguage,childAgeBand:null,unlockedGames:[],allGamesUnlocked:false,completedEscapeRooms:[],completedPuzzleStars:[],dailyUsageDate:'',dailyUsageSeconds:0,dailyLimitMinutes:0};
 let supabaseClient=null,authBusy=false,currentAuthUserId=null,currentChildId=null,accountChildren=[],childProfileCreating=false,childProfileBusy=false,selectedChildAgeBand='',initialChildNickname='',authChoiceMade=false,authGeneration=0;
 let accountEntitlements={vip:false,allGamesUnlocked:false,unlockedGames:[]},accountBillingRestored=false;
 let profileSyncReady=false,profileSyncApplying=false,profileSyncBusy=false,profileSyncAgain=false,profileSyncTimer=null,profileSyncRevision=0,profileSyncRunId=0,profileSyncChannel=null,deviceHeartbeatTimer=null,profileSyncErrorShown=false;
@@ -1730,7 +1843,7 @@ let usageTimer=null,usageStartedAt=null,pendingParentAction=null;
 let BILLING_ENABLED=false;
 let billingAccess=[],billingVerifiedAt=0,billingRefreshTimer=null,billingBusy=false,billingPrices={};
 function defaultUserData(name){
-  return {name,av:'🐶',stars:0,vip:false,art:[],custom:[],music:true,track:'auto',vol:0.6,language:currentLanguage,childAgeBand:null,unlockedGames:[],allGamesUnlocked:false,completedEscapeRooms:[],completedPuzzleStars:[],streak:0,lastDay:'',dailyUsageDate:'',dailyUsageSeconds:0,dailyLimitMinutes:0,accessibility:{largeText:false,contrast:false,reducedMotion:false}};
+  return {name,av:'🐶',stars:0,vip:false,art:[],custom:[],music:true,track:'auto',vol:0.6,speechOn:true,speechVol:0.9,language:currentLanguage,childAgeBand:null,unlockedGames:[],allGamesUnlocked:false,completedEscapeRooms:[],completedPuzzleStars:[],streak:0,lastDay:'',dailyUsageDate:'',dailyUsageSeconds:0,dailyLimitMinutes:0,accessibility:{largeText:false,contrast:false,reducedMotion:false}};
 }
 const CHILD_AGE_BANDS=['6-7','8-9','10-11'];
 function isValidChildAgeBand(ageBand){return CHILD_AGE_BANDS.includes(ageBand)}
@@ -1844,6 +1957,8 @@ function loadUserData(userId,fallbackName=userId){
   if(!isValidChildAgeBand(S.childAgeBand))S.childAgeBand=null;
   if(!S.accessibility||typeof S.accessibility!=='object')S.accessibility=defaultUserData(S.name).accessibility;
   for(const key of ['largeText','contrast','reducedMotion'])if(typeof S.accessibility[key]!=='boolean')S.accessibility[key]=false;
+  if(typeof S.speechOn!=='boolean')S.speechOn=true;
+  S.speechVol=Number.isFinite(S.speechVol)?Math.max(0,Math.min(1,S.speechVol)):0.9;
   delete S.completedActivities;
   if(!Array.isArray(S.completedEscapeRooms))S.completedEscapeRooms=[];
   else S.completedEscapeRooms=S.completedEscapeRooms.filter(key=>typeof key==='string'&&/^\d+:\d+$/.test(key));
@@ -2090,11 +2205,569 @@ let cur=COLORS[0],back='games',L=null,reg=null,img=null,hist=[],stream=null,came
 let mode='fill',sizeIdx=1,drawing=false,lx=0,ly=0,brad=3,dirty=null;
 const cv=$('#cv'),ctx=cv.getContext('2d',{willReadFrequently:true});
 
-function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>{e.style.display='none'},2200)}
+function toast(t,duration=2200){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>{e.style.display='none'},duration)}
+
+/* ---------- gameplay feedback: motion, sounds, stars, read-aloud ---------- */
+function prefersReducedMotion(){
+  return S.accessibility?.reducedMotion===true
+    ||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+function starsForAccuracy(accuracy){
+  if(!Number.isFinite(accuracy))return 1;
+  return accuracy>=0.85?3:accuracy>=0.55?2:1;
+}
+function starsMarkup(stars){
+  const count=Math.max(1,Math.min(3,Math.round(stars)||1));
+  return [1,2,3].map(index=>`<span class="star${index<=count?'':' empty'}" aria-hidden="true">${index<=count?'★':'☆'}</span>`).join('');
+}
+function playFeedbackSound(kind){
+  if(!musicOn()||(S.vol!=null&&S.vol<=0))return;
+  try{Snd.sfx(kind)}catch(error){console.error('Feedback sound failed:',error)}
+}
+/* Read-aloud (TTS): questions and instructions, he/en/ru.
+   Hebrew gets nikud on common words/operators so the voice does not
+   have to guess pronunciation (e.g. מים -> מַיִם). */
+const HEBREW_NIKUD={
+  'מים':'מַיִם','כלב':'כֶּלֶב','חתול':'חָתוּל','שאלה':'שְׁאֵלָה','השאלה':'הַשְּׁאֵלָה','שאלות':'שְׁאֵלוֹת',
+  'חשבון':'חֶשְׁבּוֹן','התרגיל':'הַתַּרְגִּיל','תרגיל':'תַּרְגִּיל','תשובה':'תְּשׁוּבָה','התשובה':'הַתְּשׁוּבָה',
+  'מילה':'מִלָּה','המילה':'הַמִּלָּה','מילים':'מִלִּים','אותיות':'אוֹתִיּוֹת','האותיות':'הָאוֹתִיּוֹת','אות':'אוֹת',
+  'כמה':'כַּמָּה','נכון':'נָכוֹן','הנכון':'הַנָּכוֹן','הנכונה':'הַנְּכוֹנָה','מתאימה':'מַתְאִימָה','מתאים':'מַתְאִים',
+  'בחרו':'בִּחֲרוּ','קראו':'קִרְאוּ','לחצו':'לַחֲצוּ','מצאו':'מִצְאוּ','התבוננו':'הִתְבּוֹנְנוּ','השוו':'הַשְׁווּ',
+  'חשבו':'חַשְּׁבוּ','פתרו':'פִּתְרוּ','בדקו':'בִּדְקוּ','זכרו':'זִכְרוּ','הפכו':'הִפְכוּ','המשיכו':'הַמְשִׁיכוּ',
+  'היעזרו':'הֵעָזְרוּ','ענו':'עֲנוּ','ספרו':'סִפְרוּ','חברו':'חַבְּרוּ','סובבו':'סוֹבְבוּ','דחפו':'דַּחֲפוּ',
+  'הימנעו':'הִמָּנְעוּ','הגיעו':'הַגִּיעוּ','אספו':'אִסְפוּ','הזינו':'הָזִינוּ','עקבו':'עִקְבוּ','ציירו':'צַיְּרוּ',
+  'קלפים':'קְלָפִים','הקלפים':'הַקְּלָפִים','זוג':'זוּג','זוגות':'זוּגוֹת','הזוגות':'הַזּוּגוֹת','תמונה':'תְּמוּנָה',
+  'התמונה':'הַתְּמוּנָה','תמונות':'תְּמוּנוֹת','התמונות':'הַתְּמוּנוֹת','חלקים':'חֲלָקִים','הבדל':'הֶבְדֵּל',
+  'ההבדל':'הַהֶבְדֵּל','הבדלים':'הֶבְדֵּלִים','רמז':'רֶמֶז','הרמז':'הָרֶמֶז','רמזים':'רְמָזִים','הרמזים':'הָרְמָזִים',
+  'סדר':'סֵדֶר','הסדר':'הַסֵּדֶר','פריט':'פְּרִיט','פריטים':'פְּרִיטִים','מספר':'מִסְפָּר','המספר':'הַמִּסְפָּר',
+  'מסך':'מָסָךְ','המסך':'הַמָּסָךְ','סיפור':'סִפּוּר','בסיפור':'בַּסִּפּוּר','פרטים':'פְּרָטִים','דוגמה':'דֻּגְמָה',
+  'מדענים':'מַדְּעָנִים','תצפית':'תַּצְפִּית','ידע':'יֶדַע','חידה':'חִידָה','חידות':'חִידוֹת','תחנה':'תַּחֲנָה',
+  'קוד':'קוֹד','הקוד':'הַקּוֹד','יציאה':'יְצִיאָה','מנעול':'מַנְעוּל','מסלול':'מַסְלוּל','המסלול':'הַמַּסְלוּל',
+  'התחלה':'הַתְחָלָה','סיום':'סִיּוּם','קופסה':'קֻפְסָה','הקופסה':'הַקֻּפְסָה','יעד':'יַעַד','ליעד':'לַיַּעַד',
+  'רכבת':'רַכֶּבֶת','הרכבת':'הָרַכֶּבֶת','מסילה':'מְסִלָּה','המסילה':'הַמְּסִלָּה','מגנט':'מַגְנֵט','מגנטים':'מַגְנֵטִים',
+  'כדור':'כַּדּוּר','הכדור':'הַכַּדּוּר','מתכת':'מַתֶּכֶת','קירות':'קִירוֹת','בורות':'בּוֹרוֹת','מכשולים':'מִכְשׁוֹלִים',
+  'רשימה':'רְשִׁימָה','מהרשימה':'מֵהָרְשִׁימָה','לוח':'לוּחַ','בלוח':'בַּלּוּחַ','כיוון':'כִּוּוּן','צעד':'צַעַד',
+  'ילד':'יֶלֶד','ילדים':'יְלָדִים','ילדה':'יַלְדָּה','חיה':'חַיָּה','חיות':'חַיּוֹת','עץ':'עֵץ','פרח':'פֶּרַח',
+  'שמש':'שֶׁמֶשׁ','ירח':'יָרֵחַ','כוכב':'כּוֹכָב','כוכבים':'כּוֹכָבִים','בית':'בַּיִת','ספר':'סֵפֶר','דג':'דָּג',
+  'ציפור':'צִפּוֹר','תפוח':'תַּפּוּחַ','בננה':'בָּנָנָה','עוגה':'עוּגָה','לחם':'לֶחֶם','חלב':'חָלָב','ביצה':'בֵּיצָה',
+  'אחד':'אֶחָד','אחת':'אַחַת','שניים':'שְׁנַיִם','שתיים':'שְׁתַּיִם','שלושה':'שְׁלוֹשָׁה','שלוש':'שָׁלוֹשׁ',
+  'ארבעה':'אַרְבָּעָה','ארבע':'אַרְבַּע','חמישה':'חֲמִשָּׁה','חמש':'חָמֵשׁ','שישה':'שִׁשָּׁה','שש':'שֵׁשׁ',
+  'שבעה':'שִׁבְעָה','שבע':'שֶׁבַע','שמונה':'שְׁמוֹנָה','תשעה':'תִּשְׁעָה','תשע':'תֵּשַׁע','עשרה':'עֲשָׂרָה','עשר':'עֶשֶׂר',
+  'גדול':'גָּדוֹל','קטן':'קָטָן','חדש':'חָדָשׁ','יפה':'יָפֶה','מהר':'מַהֵר','לאט':'לְאַט','יחד':'יַחַד','עכשיו':'עַכְשָׁו',
+  'המים':'הַמַּיִם','והמים':'וְהַמַּיִם','והכלב':'וְהַכֶּלֶב','לכלב':'לַכֶּלֶב','במספר':'בַּמִּסְפָּר','לשאלה':'לַשְּׁאֵלָה','בשאלה':'בַּשְּׁאֵלָה',
+  'למילה':'לַמִּלָּה','בתמונה':'בַּתְּמוּנָה','לתמונה':'לַתְּמוּנָה','בבית':'בַּבַּיִת','לבית':'לַבַּיִת','לילד':'לַיֶּלֶד','לילדים':'לַיְלָדִים',
+  'עם':'עִם','את':'אֶת','של':'שֶׁל','על':'עַל','אל':'אֶל','מה':'מָה','מי':'מִי','איפה':'אֵיפֹה','מתי':'מָתַי','למה':'לָמָּה','איך':'אֵיךְ',
+  'יש':'יֵשׁ','אין':'אֵין','הוא':'הוּא','היא':'הִיא','הם':'הֵם','אנחנו':'אֲנַחְנוּ','אתם':'אַתֶּם','זה':'זֶה','זו':'זוֹ','אלה':'אֵלֶּה',
+  'כל':'כָּל','גם':'גַּם','רק':'רַק','עוד':'עוֹד','יותר':'יוֹתֵר','הכי':'הֲכִי'
+};
+
+/* Expanded vocalization: most spoken text was previously sent
+   unvocalized (only ~200 words covered), so the voice guessed and
+   mispronounced homographs. These are the frequent game/story words. */
+Object.assign(HEBREW_NIKUD,{
+'אני':'אֲנִי','או':'אוֹ','לי':'לִי','איזה':'אֵיזֶה','בלונים':'בַּלּוֹנִים','כדי':'כְּדֵי','היו':'הָיוּ','נקרא':'נִקְרָא','נשארו':'נִשְׁאֲרוּ','אבל':'אֲבָל','בסך':'בְּסַךְ','הכל':'הַכֹּל','לא':'לֹא','עוגיות':'עוּגִיּוֹת','אותי':'אוֹתִי','תפוחים':'תַּפּוּחִים','בכל':'בְּכָל','גולות':'גֻּלּוֹת','עפרונות':'עֶפְרוֹנוֹת','חלק':'חֵלֶק','שוב':'שׁוּב','צדפים':'צְדָפִים','ים':'יָם','איזו':'אֵיזוֹ','אחר':'אַחֵר','אור':'אוֹר','בין':'בֵּין','כרטיסים':'כַּרְטִיסִים','שלי':'שֶׁלִּי','לפני':'לִפְנֵי','יכול':'יָכוֹל','לו':'לוֹ','משחק':'מִשְׂחָק','אחרי':'אַחֲרֵי','ואני':'וַאֲנִי','שני':'שְׁנֵי','בסל':'בַּסַּל','מתוך':'מִתּוֹךְ','אפשר':'אֶפְשָׁר','ובכל':'וּבְכָל','איני':'אֵינִי','ציפורים':'צִפּוֹרִים','נקראת':'נִקְרֵאת','הארץ':'הָאָרֶץ','הירח':'הַיָּרֵחַ','מתחת':'מִתַּחַת','בגינה':'בַּגִּנָּה','עוזר':'עוֹזֵר','נסו':'נַסּוּ','ליד':'לְיַד','בתוך':'בְּתוֹךְ','כלי':'כְּלִי','במקום':'בִּמְקוֹם','שבו':'שֶׁבּוֹ','חיים':'חַיִּים','ואז':'וְאָז','דקות':'דַּקּוֹת','המשחקים':'הַמִּשְׂחָקִים','ניתן':'נִתָּן','שלב':'שָׁלָב','יום':'יוֹם','אותו':'אוֹתוֹ','לכל':'לְכָל','חי':'חַי','עד':'עַד','ביום':'בַּיּוֹם','הבא':'הַבָּא','חפשו':'חַפְּשׂוּ','גשם':'גֶּשֶׁם','היום':'הַיּוֹם','בשווה':'בְּשָׁוֶה','משחקים':'מִשְׂחָקִים','הילדים':'הַיְלָדִים','בקופסה':'בַּקֻּפְסָה','פירות':'פֵּרוֹת','בדוכן':'בַּדּוּכָן','שווה':'שָׁוֶה','ונסו':'וְנַסּוּ','בו':'בּוֹ','אותה':'אוֹתָהּ','גוף':'גּוּף','אם':'אִם','כמו':'כְּמוֹ','השמש':'הַשֶּׁמֶשׁ','הזמן':'הַזְּמַן','זמן':'זְמַן','מהם':'מֵהֶם','סל':'סַל','במהלך':'בְּמַהֲלַךְ','צבע':'צֶבַע','גיל':'גִּיל','לפי':'לְפִי','מקום':'מָקוֹם','שולחן':'שֻׁלְחָן','אך':'אַךְ','חם':'חַם','קרח':'קֶרַח','צבעים':'צְבָעִים','סביב':'סָבִיב','תמונת':'תְּמוּנַת','רוח':'רוּחַ','בקלמר':'בַּקַּלְמָר','בעל':'בַּעַל','מזון':'מָזוֹן','פעילות':'פְּעִילוּת','כך':'כָּךְ','צריך':'צָרִיךְ','כבר':'כְּבָר','חיפוש':'חִפּוּשׂ','למים':'לַמַּיִם','חפץ':'חֵפֶץ','לפתוח':'לִפְתֹּחַ','חומר':'חֹמֶר','אדם':'אָדָם','שלו':'שֶׁלּוֹ','אי':'אִי','אותם':'אוֹתָם','הים':'הַיָּם','עולה':'עוֹלֶה','אותן':'אוֹתָן','קר':'קַר','אנרגיה':'אֶנֶרְגִּיָּה','שעון':'שָׁעוֹן','פני':'פְּנֵי','מכשיר':'מַכְשִׁיר','רבים':'רַבִּים','שלבים':'שְׁלַבִּים','עשוי':'עָשׂוּי','בחנות':'בַּחֲנוּת',
+'קטנה':'קְטַנָּה','שלכם':'שֶׁלָּכֶם','משהו':'מַשֶּׁהוּ','לחדר':'לַחֶדֶר','חלקי':'חֶלְקֵי','האור':'הָאוֹר','צל':'צֵל','כוח':'כֹּחַ','מתחיל':'מַתְחִיל','סיסמה':'סִסְמָה','זרע':'זֶרַע','אוויר':'אֲוִיר','שלג':'שֶׁלֶג','צעצועים':'צַעֲצוּעִים','חצי':'חֵצִי','שונים':'שׁוֹנִים','הרכבות':'הָרַכָּבוֹת','מתג':'מֶתֶג','קטנות':'קְטַנּוֹת','חלל':'חָלָל','קטנים':'קְטַנִּים','קיבל':'קִבֵּל','נמכרו':'נִמְכְּרוּ','הר':'הַר','דלת':'דֶּלֶת','למסיבה':'לִמְסִבָּה','סידר':'סִדֵּר','האדמה':'הָאֲדָמָה','נקראים':'נִקְרָאִים','עדיין':'עֲדַיִן','האות':'הָאוֹת','מגיע':'מַגִּיעַ','להמשיך':'לְהַמְשִׁיךְ','הילד':'הַיֶּלֶד','הזה':'הַזֶּה','למטה':'לְמַטָּה','כלפי':'כְּלַפֵּי','מטה':'מַטָּה','שלה':'שֶׁלָּהּ','יצור':'יְצוּר','גדל':'גָּדֵל','מנוי':'מִנּוּי','קשה':'קָשֶׁה','השלימו':'הַשְׁלִימוּ','בדרך':'בַּדֶּרֶךְ','הצעצועים':'הַצַּעֲצוּעִים','לפיקניק':'לַפִּיקְנִיק','האוויר':'הָאֲוִיר','הספר':'הַסֵּפֶר','בבוקר':'בַּבֹּקֶר','ספרה':'סִפְרָה','קנה':'קָנָה','מצב':'מַצָּב','חזרה':'חֲזָרָה','פתיחת':'פְּתִיחַת','ראשון':'רִאשׁוֹן','אזור':'אֵזוֹר','הבאה':'הַבָּאָה','בדיקת':'בְּדִיקַת','אינו':'אֵינוֹ','שהוא':'שֶׁהוּא','סלע':'סֶלַע','בשמיים':'בַּשָּׁמַיִם','לראות':'לִרְאוֹת','נע':'נָע','פנים':'פָּנִים','גבוה':'גָּבוֹהַּ','צמחים':'צְמָחִים','באוויר':'בָּאֲוִיר','מאוד':'מְאוֹד','צעצוע':'צַעֲצוּעַ','למשוך':'לִמְשֹׁךְ','השני':'הַשֵּׁנִי','הצבעים':'הַצְּבָעִים','בחלל':'בֶּחָלָל','שם':'שָׁם','בים':'בַּיָּם','מעבר':'מֵעֵבֶר','קופסאות':'קֻפְסָאוֹת','המגנט':'הַמַּגְנֵט','חלון':'חַלּוֹן','בלי':'בְּלִי','לה':'לָהּ','אכלו':'אָכְלוּ','עפו':'עָפוּ','אדומים':'אֲדֻמִּים','ענבים':'עֲנָבִים','במאפייה':'בַּמַּאֲפִיָּה','אנשים':'אֲנָשִׁים','צמח':'צֶמַח','יכולה':'יְכוֹלָה',
+'פרופיל':'פְּרוֹפִיל','אדום':'אָדֹם','לשמור':'לִשְׁמֹר','לב':'לֵב','מסע':'מַסָּע','נוסף':'נוֹסָף','החידות':'הַחִידוֹת','נמצא':'נִמְצָא','מימין':'מִיָּמִין','לשמאל':'לִשְׂמֹאל','מלמעלה':'מִלְמַעְלָה','באלכסון':'בַּאֲלַכְסוֹן','לשלב':'לַשָּׁלָב','היציאה':'הַיְצִיאָה','קרן':'קֶרֶן','פעם':'פַּעַם','לתחנה':'לַתַּחֲנָה','חום':'חֹם','ולכן':'וְלָכֵן','בזמן':'בִּזְמַן','שביל':'שְׁבִיל','כשהוא':'כְּשֶׁהוּא','שומר':'שׁוֹמֵר','קבוצה':'קְבוּצָה','מקל':'מַקֵּל','שוקולד':'שׁוֹקוֹלָד','לעיתים':'לְעִתִּים','ואפשר':'וְאֶפְשָׁר','פרחים':'פְּרָחִים','לאדמה':'לָאֲדָמָה','הצמח':'הַצֶּמַח','לגינה':'לַגִּנָּה','מכסה':'מִכְסֶה','ימי':'יְמֵי','שקלים':'שְׁקָלִים','לכם':'לָכֶם','הדינוזאורים':'הַדִּינוֹזָאוּרִים','החלל':'הֶחָלָל','רכב':'רֶכֶב','הגיע':'הִגִּיעַ','בצבע':'בְּצֶבַע','המתג':'הַמֶּתֶג','החלק':'הַחֵלֶק','הגישה':'הַגִּישָׁה','פתחו':'פִּתְחוּ','הגדרות':'הַגְדָּרוֹת','האפליקציה':'הָאַפְּלִיקַצְיָה','הסיסמה':'הַסִּסְמָה','מצאה':'מָצְאָה','כבויה':'כְּבוּיָה','להזיז':'לְהָזִיז','דינוזאורים':'דִּינוֹזָאוּרִים','גינה':'גִּנָּה','חברים':'חֲבֵרִים','אתגר':'אֶתְגָּר','הכרטיסים':'הַכַּרְטִיסִים','משיכה':'מְשִׁיכָה','סלים':'סַלִּים','כף':'כַּף','מאפים':'מַאֲפִים','תצפיות':'תַּצְפִּיּוֹת','הראשון':'הָרִאשׁוֹן','להכין':'לְהָכִין','שלמים':'שְׁלֵמִים','אמא':'אִמָּא','שורות':'שׁוּרוֹת','שורה':'שׁוּרָה','באוסף':'בָּאֹסֶף','במים':'בַּמַּיִם','צליל':'צְלִיל','מעל':'מֵעַל',
+'צביעה':'צְבִיעָה','מצלמה':'מַצְלֵמָה','מיני':'מִינִי','ועוד':'וְעוֹד','המשחק':'הַמִּשְׂחָק','הרכישות':'הָרְכִישׁוֹת','מצאתם':'מְצָאתֶם','הפעילות':'הַפְּעִילוּת','להשתמש':'לְהִשְׁתַּמֵּשׁ','כתום':'כָּתֹם','צהוב':'צָהֹב','ירוק':'יָרֹק','קול':'קוֹל','ובו':'וּבוֹ','אדמה':'אֲדָמָה','עלים':'עָלִים','ירוקים':'יְרֻקִּים','באדמה':'בָּאֲדָמָה','הדלת':'הַדֶּלֶת','התחנה':'הַתַּחֲנָה','מאובן':'מְאֻבָּן','שנה':'שָׁנָה','נכנס':'נִכְנָס','הולך':'הוֹלֵךְ','ונעלם':'וְנֶעֱלָם','הלילה':'הַלַּיְלָה','נראה':'נִרְאֶה','אינה':'אֵינָהּ','מתוק':'מָתוֹק','מציג':'מַצִּיג','מכוניות':'מְכוֹנִיּוֹת','והוא':'וְהוּא','אוצר':'אוֹצָר','להיות':'לִהְיוֹת','סודי':'סוֹדִי','לגדול':'לִגְדֹּל','כובע':'כּוֹבַע','לצמוח':'לִצְמֹחַ','מדחום':'מַדְחֹם','הממתקים':'הַמַּמְתַּקִּים','הרובוטים':'הָרוֹבּוֹטִים','הדרקון':'הַדְּרָקוֹן','לסיום':'לַסִּיּוּם','לחבר':'לְחַבֵּר','הלוח':'הַלּוּחַ','מחדש':'מֵחָדָשׁ',
+'בחרו':'בַּחֲרוּ','חשבו':'חַשְׁבוּ','הסתכלו':'הִסְתַּכְּלוּ','היטב':'הֵיטֵב','הקראה':'הַקְרָאָה','הוראות':'הוֹרָאוֹת','להאזין':'לְהַאֲזִין','שמעו':'שִׁמְעוּ','גררו':'גָּרְרוּ','הזיזו':'הָזִיזוּ','הקישו':'הַקִּישׁוּ','סמנו':'סַמְּנוּ','מלאו':'מַלְּאוּ','השלם':'הַשְׁלֵם','נסה':'נַסֵּה','שוב':'שׁוּב','כל':'כָּל','הכבוד':'הַכָּבוֹד','מצוין':'מְצֻיָּן','נהדר':'נֶהְדָּר','יפה':'יָפֶה','עבודה':'עֲבוֹדָה','טובה':'טוֹבָה','הצלחה':'הַצְלָחָה','בהצלחה':'בְּהַצְלָחָה','מוכנים':'מוּכָנִים','מתחילים':'מַתְחִילִים','סיימתם':'סִיַּמְתֶּם','ניצחתם':'נִצַּחְתֶּם','כוכבים':'כּוֹכָבִים','ניקוד':'נִקּוּד','נקודות':'נְקֻדּוֹת','רמה':'רָמָה','רמות':'רָמוֹת','קל':'קַל','בינוני':'בֵּינוֹנִי','מאתגר':'מְאַתְגֵּר','מהירות':'מְהִירוּת','דיוק':'דִּיּוּק','זיכרון':'זִכָּרוֹן','ריכוז':'רִכּוּז','חשיבה':'חֲשִׁיבָה','לוגיקה':'לוֹגִיקָה','מדע':'מַדָּע','טבע':'טֶבַע','חיות':'חַיּוֹת','צמחים':'צְמָחִים','גוף':'גּוּף','בריאות':'בְּרִיאוּת','מזון':'מָזוֹן','מים':'מַיִם','אש':'אֵשׁ','אדמה':'אֲדָמָה','רוח':'רוּחַ','שמיים':'שָׁמַיִם','ארץ':'אֶרֶץ','עולם':'עוֹלָם','יקום':'יְקוּם','כוכב':'כּוֹכָב','לכת':'לֶכֶת','מסלול':'מַסְלוּל','סיבוב':'סִבּוּב','תנועה':'תְּנוּעָה','כוח':'כֹּחַ','משיכה':'מְשִׁיכָה','דחיפה':'דְּחִיפָה','מהירות':'מְהִירוּת','כיוון':'כִּוּוּן','מרחק':'מֶרְחָק','גובה':'גֹּבַהּ','אורך':'אֹרֶךְ','רוחב':'רֹחַב','משקל':'מִשְׁקָל','טמפרטורה':'טֶמְפֵּרָטוּרָה','מעלות':'מַעֲלוֹת','חום':'חֹם','קור':'קֹר','אור':'אוֹר','חושך':'חֹשֶׁךְ','צל':'צֵל','קול':'קוֹל','רעש':'רַעַשׁ','שקט':'שֶׁקֶט'
+});
+
+Object.assign(HEBREW_NIKUD,{'מספרים':'מִסְפָּרִים','ומספרים':'וּמִסְפָּרִים','צפו':'צְפוּ','הדגמה':'הַדְגָּמָה','בהדגמה':'בַּהַדְגָּמָה','מונפשת':'מֻנְפֶּשֶׁת','המונפשת':'הַמֻּנְפֶּשֶׁת','ללמוד':'לִלְמוֹד','כללים':'כְּלָלִים','הכללים':'הַכְּלָלִים','מופיע':'מוֹפִיעַ','שמופיע':'שֶׁמּוֹפִיעַ','שעונה':'שֶׁעוֹנֶה','עליו':'עָלָיו','פעילות':'פְּעִילוּת','לבחירת':'לִבְחִירַת','הבנתי':'הֵבַנְתִּי','איך':'אֵיךְ','משחקים':'מְשַׂחֲקִים'});
+Object.assign(HEBREW_NIKUD,{'רוצה':'רוֹצֶה','רוצים':'רוֹצִים','שותה':'שׁוֹתֶה','שותים':'שׁוֹתִים','מגיעה':'מַגִּיעָה','מושך':'מוֹשֵׁךְ','דבר':'דָּבָר','התפוחים':'הַתַּפּוּחִים','העוגיות':'הָעוּגִיּוֹת','הבלונים':'הַבַּלּוֹנִים','בא':'בָּא','רץ':'רָץ','קופץ':'קוֹפֵץ','אוכל':'אוֹכֵל','ישן':'יָשֵׁן','קורא':'קוֹרֵא','כותב':'כּוֹתֵב','מצייר':'מְצַיֵּר','שר':'שָׁר','רוקד':'רוֹקֵד','משחק':'מְשַׂחֵק','לומד':'לוֹמֵד','עושה':'עוֹשֶׂה','רואה':'רוֹאֶה','שומע':'שׁוֹמֵעַ','אוהב':'אוֹהֵב','יודע':'יוֹדֵעַ','חושב':'חוֹשֵׁב','אומר':'אוֹמֵר','שואל':'שׁוֹאֵל','עונה':'עוֹנֶה','נותן':'נוֹתֵן','לוקח':'לוֹקֵחַ','פותח':'פּוֹתֵחַ','סוגר':'סוֹגֵר','עובד':'עוֹבֵד','גר':'גָּר','נוסע':'נוֹסֵעַ','טס':'טָס','שוחה':'שׂוֹחֶה','מטפס':'מְטַפֵּס','מחפש':'מְחַפֵּשׂ','מוצא':'מוֹצֵא','בונה':'בּוֹנֶה','שובר':'שׁוֹבֵר','מתקן':'מְתַקֵּן','עוזרת':'עוֹזֶרֶת','אוכלת':'אוֹכֶלֶת','הולכת':'הוֹלֶכֶת','באה':'בָּאָה','רואה':'רוֹאֶה','גדולה':'גְּדוֹלָה','קטן':'קָטָן','ארוך':'אָרוֹךְ','קצר':'קָצָר','גבוה':'גָּבוֹהַּ','נמוך':'נָמוּךְ','רחב':'רָחָב','צר':'צַר','עבה':'עָבֶה','דק':'דַּק','כבד':'כָּבֵד','קל':'קַל','חזק':'חָזָק','חלש':'חַלָּשׁ','מהיר':'מָהִיר','איטי':'אִטִּי','נקי':'נָקִי','מלוכלך':'מְלֻכְלָךְ','רטוב':'רָטוֹב','יבש':'יָבֵשׁ','מלא':'מָלֵא','ריק':'רֵיק','פתוח':'פָּתוּחַ','סגור':'סָגוּר','ראשון':'רִאשׁוֹן','אחרון':'אַחֲרוֹן','הבא':'הַבָּא','קודם':'קוֹדֶם','אחר כך':'אַחַר כָּךְ','בוקר':'בֹּקֶר','צהריים':'צָהֳרַיִם','ערב':'עֶרֶב','לילה':'לַיְלָה','מחר':'מָחָר','אתמול':'אֶתְמוֹל','שבוע':'שָׁבוּעַ','חודש':'חֹדֶשׁ','שנה':'שָׁנָה','דקה':'דַּקָּה','שעה':'שָׁעָה','שנייה':'שְׁנִיָּה'});
+function vocalizeHebrewToken(word){
+  if(/[\u05B0-\u05BD\u05BF-\u05C7]/.test(word))return word;
+  if(HEBREW_NIKUD[word])return HEBREW_NIKUD[word];
+  /* Prefix decomposition: וה/וב/ול/ומ/וש + definite base, and single
+     prefixes ו/ה/ב/ל/מ/ש/כ + known base. Without this, prefixed forms
+     (the majority in sentences) were sent unvocalized. */
+  const prefixes=[['וה','וְהַ'],['וב','וּבְ'],['ול','וּלְ'],['ומ','וּמִ'],['וש','וְשֶׁ'],['ו','וְ'],['ה','הַ'],['ב','בְּ'],['ל','לְ'],['מ','מִ'],['ש','שֶׁ'],['כ','כְּ']];
+  for(const [prefix,nikud] of prefixes){
+    if(word.length>prefix.length+1&&word.startsWith(prefix)){
+      const rest=word.slice(prefix.length);
+      if(HEBREW_NIKUD[rest]){
+        if(rest.startsWith('ה')&&['ב','ל','מ'].includes(prefix))return ({'ב':'בַּ','ל':'לַ','מ':'מֵ'})[prefix]+HEBREW_NIKUD[rest];
+        if(rest.startsWith('ה')&&prefix==='ו')return 'וְ'+HEBREW_NIKUD[rest];
+        if(rest.startsWith('ה')&&prefix.length===2)return ({'ומ':'וּמֵ','וב':'וּבַּ','ול':'וְלַ','וה':'וְהַ','וש':'וְשֶׁ'})[prefix]+HEBREW_NIKUD[rest].replace(/^הַ/,'');
+        return nikud+HEBREW_NIKUD[rest];
+      }
+      if(prefix==='ו'&&HEBREW_NIKUD['ה'+rest])return 'וְ'+HEBREW_NIKUD['ה'+rest];
+    }
+  }
+  return word;
+}
+const HEBREW_ONES=['אֶפֶס','אֶחָד','שְׁנַיִם','שְׁלוֹשָׁה','אַרְבָּעָה','חֲמִשָּׁה','שִׁשָּׁה','שִׁבְעָה','שְׁמוֹנָה','תִּשְׁעָה','עֲשָׂרָה','אַחַד עָשָׂר','שְׁנֵים עָשָׂר','שְׁלוֹשָׁה עָשָׂר','אַרְבָּעָה עָשָׂר','חֲמִשָּׁה עָשָׂר','שִׁשָּׁה עָשָׂר','שִׁבְעָה עָשָׂר','שְׁמוֹנָה עָשָׂר','תִּשְׁעָה עָשָׂר'];
+const HEBREW_TENS=['','עֲשָׂרָה','עֶשְׂרִים','שְׁלוֹשִׁים','אַרְבָּעִים','חֲמִשִּׁים','שִׁשִּׁים','שִׁבְעִים','שְׁמוֹנִים','תִּשְׁעִים'];
+function hebrewNumberWords(n){
+  n=Math.round(Number(n));
+  if(!Number.isFinite(n))return '';
+  if(n<0)return 'מִינוּס '+hebrewNumberWords(-n);
+  if(n<20)return HEBREW_ONES[n];
+  if(n<100){const t=Math.floor(n/10),r=n%10;return HEBREW_TENS[t]+(r?' וְ'+HEBREW_ONES[r]:'')}
+  if(n<1000){const h=Math.floor(n/100),r=n%100;const hw=h===1?'מֵאָה':h===2?'מָאתַיִם':HEBREW_ONES[h].replace(/ָה$/,'')+' מֵאוֹת';return hw+(r?' וְ'+hebrewNumberWords(r):'')}
+  if(n<10000){const th=Math.floor(n/1000),r=n%1000;const tw=th===1?'אֶלֶף':th===2?'אַלְפַּיִם':HEBREW_ONES[th]+' אֲלָפִים';return tw+(r?' וְ'+hebrewNumberWords(r):'')}
+  return String(n).split('').map(d=>HEBREW_ONES[Number(d)]).join(' ');
+}
+function addHebrewNikud(text){
+  /* Numbers first: digits were read in English or with wrong gender. */
+  let result=String(text).replace(/ו-(?=\d)/g,'וְ').replace(/-/g,' ')
+    .replace(/(\d+)\s*\/\s*(\d+)/g,(m,a,b)=>b==='2'&&a==='1'?'חֵצִי':hebrewNumberWords(a)+' חִלּוּק '+hebrewNumberWords(b))
+    .replace(/\d+\.\d+/g,m=>{const [a,b]=m.split('.');return hebrewNumberWords(a)+' נְקֻדָּה '+b.split('').map(d=>HEBREW_ONES[Number(d)]).join(' ')})
+    .replace(/\d+/g,m=>hebrewNumberWords(m));
+  result=result.replace(/[\u05D0-\u05EA]+/g,word=>vocalizeHebrewToken(word));
+  return result;
+}
+const HEBREW_ONES_F=['אֶפֶס','אַחַת','שְׁתַּיִם','שָׁלוֹשׁ','אַרְבַּע','חָמֵשׁ','שֵׁשׁ','שֶׁבַע','שְׁמוֹנֶה','תֵּשַׁע','עֶשֶׂר'];
+function hebrewMathNumber(n){
+  n=Number(n);
+  if(Number.isInteger(n)&&n>=0&&n<=10)return HEBREW_ONES_F[n];
+  return hebrewNumberWords(n);
+}
+function prepareSpeechText(text){
+  let result=String(text||'')
+    .replace(/<[^>]*>/g,' ')
+    .replace(/[\u{1F000}-\u{1FAFF}\u2190-\u2BFF\uFE0F]/gu,' ')
+    .replace(/\s+/g,' ').trim();
+  if(currentLanguage==='he'&&/^[\d\s+\-−–×÷=?.]+$/.test(result)&&/\d/.test(result)){
+    return result.replace(/×/g,' כָּפוּל ').replace(/÷/g,' חִלּוּק ')
+      .replace(/[−–-]/g,' פָּחוֹת ').replace(/\+/g,' וְעוֹד ')
+      .replace(/=/g,' שָׁוֶה ').replace(/\?/g,'')
+      .replace(/\d+/g,m=>hebrewMathNumber(m))
+      .replace(/\s+/g,' ').trim()+'.';
+  }
+  const operators=currentLanguage==='he'
+    ?[[ /×/g,' כָּפוּל '],[/÷/g,' חִלּוּק '],[/[−–]/g,' פָּחוֹת '],[/\+/g,' וְעוֹד '],[/=/g,' שָׁוֶה '],[/\?/g,' ? ']]
+    :currentLanguage==='ru'
+    ?[[ /×/g,' умножить на '],[/÷/g,' разделить на '],[/[−–]/g,' минус '],[/\+/g,' плюс '],[/=/g,' равно ']]
+    :[[ /×/g,' times '],[/÷/g,' divided by '],[/[−–]/g,' minus '],[/\+/g,' plus '],[/=/g,' equals ']];
+  for(const [pattern,replacement] of operators)result=result.replace(pattern,replacement);
+  result=result.replace(/(\d)\s*-\s*(\d)/g,'$1 '+(currentLanguage==='he'?'פָּחוֹת':currentLanguage==='ru'?'минус':'minus')+' $2')
+    .replace(/%/g,currentLanguage==='he'?' אָחוּז ':currentLanguage==='ru'?' процентов ':' percent ')
+    .replace(/°/g,currentLanguage==='he'?' מַעֲלוֹת ':currentLanguage==='ru'?' градусов ':' degrees ')
+    .replace(/[_|•·\/\\"'“”‘’«»]/g,' ')
+    .replace(/[()\[\]{}:;]/g,', ')
+    .replace(/\s+/g,' ').trim();
+  if(currentLanguage==='he')result=addHebrewNikud(result);
+  return result;
+}
+let speechUtterance=null;
+let speechRunId=0;
+let speechDucked=false;
+let speechNativePluginCache=null;
+let speechUnlocked=false;
+let speechButton=null;
+function isNativeCapacitor(){
+  try{
+    return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
+  }catch(error){return false}
+}
+function speechLangTag(){
+  return currentLanguage==='he'?'he-IL':currentLanguage==='ru'?'ru-RU':'en-US';
+}
+/* Android WebView usually has no speechSynthesis at all, so inside the
+   Capacitor app read-aloud needs a native TTS plugin. Use it when present
+   (@capacitor-community/text-to-speech registers as "TextToSpeech");
+   on the web this returns null and the browser voice is used instead. */
+function nativeTtsPlugin(){
+  if(speechNativePluginCache)return speechNativePluginCache;
+  if(!isNativeCapacitor())return null;
+  try{
+    const cap=window.Capacitor;
+    for(const name of ['TextToSpeech','CapacitorTextToSpeech','NativeTextToSpeech']){
+      const fromPlugins=cap.Plugins&&cap.Plugins[name];
+      if(fromPlugins&&typeof fromPlugins.speak==='function'){speechNativePluginCache=fromPlugins;return fromPlugins}
+      if(typeof cap.isPluginAvailable==='function'&&cap.isPluginAvailable(name)
+        &&typeof cap.registerPlugin==='function'){
+        const plugin=cap.registerPlugin(name);
+        if(plugin&&typeof plugin.speak==='function'){speechNativePluginCache=plugin;return plugin}
+      }
+    }
+  }catch(error){console.error('Could not detect native text-to-speech plugin:',error)}
+  return null;
+}
+function hasWebSpeech(){
+  return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
+}
+function showSpeechUnavailable(){
+  const key=isNativeCapacitor()&&!nativeTtsPlugin()?'speechNativeNeeded':'speechUnavailable';
+  toast(tr(key),6500);
+}
+/* Narration has its OWN on/off + volume (S.speechOn / S.speechVol).
+   It must never follow the app music/sound settings (S.music / S.vol):
+   muting the app sounds leaves read-aloud working, and vice versa. */
+function speechOn(){return S.speechOn!==false}
+function speechVolume(){return Number.isFinite(S.speechVol)?Math.max(0,Math.min(1,S.speechVol)):0.9}
+function duckAppSoundForSpeech(){
+  if(speechDucked)return;
+  try{
+    if(typeof Snd!=='undefined'&&musicOn()){
+      Snd.setVol((S.vol==null?0.6:S.vol)*0.22);
+      speechDucked=true;
+    }
+  }catch(error){console.error('Could not lower app sound for read-aloud:',error)}
+}
+function restoreAppSoundAfterSpeech(){
+  if(!speechDucked)return;
+  speechDucked=false;
+  try{if(typeof Snd!=='undefined')Snd.setVol(S.vol==null?0.6:S.vol)}catch(error){console.error('Could not restore app sound after read-aloud:',error)}
+}
+function stopSpeech(){
+  speechRunId++;
+  speechUtterance=null;
+  if(speechButton)speechButton.classList.remove('speaking');
+  speechButton=null;
+  try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(error){console.error('Could not stop read-aloud:',error)}
+  try{
+    const plugin=nativeTtsPlugin();
+    if(plugin&&typeof plugin.stop==='function')Promise.resolve(plugin.stop()).catch(()=>{});
+  }catch(error){console.error('Could not stop native read-aloud:',error)}
+  document.querySelectorAll('.speak-button.speaking').forEach(button=>button.classList.remove('speaking'));
+  restoreAppSoundAfterSpeech();
+}
+/* Voice quality matters more than locality: the old code preferred
+   localService voices, which are usually the metallic built-in engines
+   (eSpeak / old SAPI voices). Remote Google and Microsoft "Natural"
+   voices sound far more human, so score voices and pick the best. */
+function speechVoiceScore(voice){
+  const lang=String(voice.lang||'').toLowerCase().replace('_','-');
+  const name=String(voice.name||'').toLowerCase();
+  const wanted=currentLanguage==='he'?['he-il','iw-il','he','iw']
+    :currentLanguage==='ru'?['ru-ru','ru']:['en-us','en-gb','en'];
+  let score=-1;
+  wanted.forEach((code,index)=>{
+    if(lang===code)score=Math.max(score,100-index*8);
+    else if(lang.startsWith(code+'-'))score=Math.max(score,92-index*8);
+  });
+  if(score<0)return -1;
+  const isGoogle=/google/.test(name);
+  const isNeural=/natural|neural/.test(name)&&/online|natural|neural/.test(name);
+  if(currentLanguage==='he'){
+    /* Chrome/Windows: Google Hebrew is by far the most natural.
+       Microsoft Asaf and other old SAPI voices are metallic and
+       mispronounce vocalized text, so they are effectively excluded
+       whenever any alternative exists (see pickSpeechVoice). */
+    if(isGoogle)score+=300;
+    if(/עברית|hebrew/.test(name))score+=60;
+    if(isNeural)score+=160;
+    if(/carmit|avri|hila/.test(name)&&!isGoogle)score+=70;
+    if(/microsoft/.test(name)&&!isNeural)score-=220;
+    if(/asaf/.test(name))score-=400;
+  }else{
+    if(isNeural)score+=140;
+    if(isGoogle)score+=120;
+    if(/online/.test(name))score+=55;
+    if(/premium|enhanced|wavenet|studio|journey/.test(name))score+=45;
+    if(/aria|jenny|guy|samantha|karen|daniel|svetlana|dmitry|milena|yuri/.test(name))score+=35;
+    if(/microsoft/.test(name)&&!isNeural)score-=60;
+  }
+  if(voice.default&&!isGoogle)score+=2;
+  if(voice.localService&&!/google|natural|neural|carmit|samantha|milena/.test(name))score-=70;
+  if(/espeak|festival|compact|robot/.test(name))score-=200;
+  if(/microsoft (david|zira|hedda)/.test(name))score-=200;
+  return score;
+}
+function isBannedSpeechVoice(voice){
+  const name=String(voice.name||'').toLowerCase();
+  return /asaf|espeak|festival|compact|microsoft (david|zira|hedda)/.test(name);
+}
+function pickSpeechVoice(){
+  if(!('speechSynthesis' in window))return null;
+  const voices=speechSynthesis.getVoices()||[];
+  const wantedPrefix=currentLanguage==='he'?['he','iw']:currentLanguage==='ru'?['ru']:['en'];
+  const candidates=voices.filter(voice=>wantedPrefix.some(code=>String(voice.lang||'').toLowerCase().replace('_','-').startsWith(code)));
+  const usable=candidates.some(voice=>!isBannedSpeechVoice(voice))
+    ?candidates.filter(voice=>!isBannedSpeechVoice(voice)):candidates;
+  let best=null,bestScore=-Infinity;
+  for(const voice of usable){
+    const score=speechVoiceScore(voice);
+    if(score>bestScore){bestScore=score;best=voice}
+  }
+  return best;
+}
+function hasPreferredSpeechVoice(){
+  if(!('speechSynthesis' in window))return false;
+  return (speechSynthesis.getVoices()||[]).some(voice=>{
+    const name=String(voice.name||'').toLowerCase();
+    return speechVoiceScore(voice)>=0&&(/google/.test(name)||/natural|neural/.test(name));
+  });
+}
+/* Short sentence-sized utterances keep natural prosody and avoid the
+   flat, metallic delivery (and cut-off bug) of one long utterance. */
+function speechChunks(text){
+  const sentences=(String(text).match(/[^.!?…:;]+[.!?…:;]*/g)||[String(text)])
+    .map(part=>part.trim()).filter(Boolean);
+  const chunks=[];
+  let current='';
+  const push=()=>{if(current){chunks.push(current);current=''}};
+  for(const sentence of sentences){
+    if(sentence.length>170){
+      push();
+      for(const piece of sentence.split(/,\s+/)){
+        if(piece.length>170){
+          push();
+          for(const word of piece.split(/\s+/)){
+            if(current&&(current+' '+word).length>170)push();
+            current=current?current+' '+word:word;
+          }
+          push();
+        }else{
+          if(current&&(current+', '+piece).length>170)push();
+          current=current?current+', '+piece:piece;
+        }
+      }
+      push();
+    }else if(current&&(current+' '+sentence).length>170){
+      push();current=sentence;
+    }else{
+      current=current?current+' '+sentence:sentence;
+    }
+  }
+  push();
+  return chunks.length?chunks:[String(text)];
+}
+function startSpeechQueue(spoken,button,run,retryWithoutVoice=false){
+  if(run!==speechRunId)return;
+  const chunks=speechChunks(spoken);
+  const voice=retryWithoutVoice?null:pickSpeechVoice();
+  let index=0;
+  let started=false;
+  let watchdog=null;
+  const clearWatchdog=()=>{if(watchdog){clearTimeout(watchdog);watchdog=null}};
+  const finish=()=>{
+    clearWatchdog();
+    if(run!==speechRunId)return;
+    speechUtterance=null;
+    button?.classList.remove('speaking');
+    if(speechButton===button)speechButton=null;
+    restoreAppSoundAfterSpeech();
+  };
+  const fail=()=>{
+    /* The engine accepted the utterance but never spoke (missing voice
+       data is the usual cause on Android). Retry once with the engine
+       default voice, then tell the user clearly instead of silence. */
+    clearWatchdog();
+    if(run!==speechRunId)return;
+    try{speechSynthesis.cancel()}catch(error){}
+    if(voice&&!retryWithoutVoice){startSpeechQueue(spoken,button,run,true);return}
+    finish();
+    toast(tr('speechNoVoice'),6500);
+  };
+  const speakNext=()=>{
+    if(run!==speechRunId)return;
+    if(index>=chunks.length){finish();return}
+    const chunkIndex=index;
+    const utterance=new SpeechSynthesisUtterance(chunks[index++]);
+    utterance.lang=(voice&&voice.lang)?voice.lang:speechLangTag();
+    if(voice)utterance.voice=voice;
+    /* Natural pitch (1.0) and near-natural rate: the old 1.05 pitch and
+       0.86 rate stretched the voice and made it sound metallic. */
+    utterance.rate=currentLanguage==='he'?0.94:0.96;
+    utterance.pitch=1;
+    utterance.volume=speechVolume();
+    speechUtterance=utterance;
+    utterance.onstart=()=>{started=true;clearWatchdog()};
+    utterance.onend=()=>{clearWatchdog();speakNext()};
+    utterance.onerror=event=>{
+      clearWatchdog();
+      const code=event&&event.error;
+      if(code==='interrupted'||code==='canceled'){finish();return}
+      if(chunkIndex===0&&!started&&['not-allowed','language-unavailable','voice-unavailable','synthesis-failed','synthesis-unavailable','audio-busy','network'].includes(code)){fail();return}
+      speakNext();
+    };
+    try{speechSynthesis.resume()}catch(error){}
+    speechSynthesis.speak(utterance);
+    if(chunkIndex===0&&!started){
+      clearWatchdog();
+      watchdog=setTimeout(()=>{if(run===speechRunId&&!started)fail()},4000);
+    }
+  };
+  speakNext();
+}
+async function startNativeSpeechQueue(spoken,button,run,plugin){
+  const chunks=speechChunks(spoken);
+  speechUtterance={native:true};
+  let lang=speechLangTag();
+  try{
+    if(typeof plugin.isLanguageSupported==='function'){
+      const variants=currentLanguage==='he'?['he-IL','iw-IL','he','iw']
+        :currentLanguage==='ru'?['ru-RU','ru']:['en-US','en'];
+      let supported=null;
+      for(const variant of variants){
+        try{
+          const result=await plugin.isLanguageSupported({lang:variant});
+          if(result===true||(result&&result.supported)){supported=variant;break}
+        }catch(error){/* try next variant */}
+      }
+      if(!supported){
+        if(run===speechRunId){finishNativeSpeech(button,run);toast(tr('speechNoVoice'),6500)}
+        return;
+      }
+      lang=supported;
+    }
+    for(const chunk of chunks){
+      if(run!==speechRunId)return;
+      await plugin.speak({
+        text:chunk,
+        lang,
+        rate:currentLanguage==='he'?0.94:0.96,
+        pitch:1,
+        volume:speechVolume(),
+        category:'ambient'
+      });
+    }
+    finishNativeSpeech(button,run);
+  }catch(error){
+    if(run!==speechRunId)return;
+    console.error('Native read-aloud failed:',error);
+    finishNativeSpeech(button,run);
+    if(hasWebSpeech())startSpeechQueue(spoken,button,run);
+    else toast(tr('speechFailed'),6500);
+  }
+}
+function finishNativeSpeech(button,run){
+  if(run!==speechRunId)return;
+  speechUtterance=null;
+  button?.classList.remove('speaking');
+  if(speechButton===button)speechButton=null;
+  restoreAppSoundAfterSpeech();
+}
+function speakText(text,button=null){
+  /* Tapping the speaking button again stops the narration. */
+  if(button&&button.classList.contains('speaking')){stopSpeech();return false}
+  if(!speechOn()||speechVolume()<=0){toast('🔇 '+tr('narrationOff'));return false}
+  const spoken=prepareSpeechText(text);
+  if(!spoken)return false;
+  /* Inside the Android app prefer the native TTS plugin: WebView there
+     usually has no speechSynthesis, and the native engine uses the
+     device voice the parent installed. */
+  const plugin=nativeTtsPlugin();
+  if(plugin){
+    stopSpeech();
+    const run=++speechRunId;
+    speechButton=button;
+    if(button)button.classList.add('speaking');
+    duckAppSoundForSpeech();
+    void startNativeSpeechQueue(spoken,button,run,plugin);
+    return true;
+  }
+  if(!hasWebSpeech()){
+    showSpeechUnavailable();
+    return false;
+  }
+  /* Unlock/resume synchronously inside the tap, then start. On Android
+     (browser or WebView) any delay before speak() can lose the user
+     gesture and the narration silently never starts, so there we never
+     wait for a preferred voice. */
+  try{speechSynthesis.resume();speechSynthesis.getVoices()}catch(error){}
+  stopSpeech();
+  const run=++speechRunId;
+  speechButton=button;
+  if(button)button.classList.add('speaking');
+  duckAppSoundForSpeech();
+  const isAndroid=isNativeCapacitor()||/Android/i.test(navigator.userAgent||'');
+  if(isAndroid){
+    startSpeechQueue(spoken,button,run);
+    return true;
+  }
+  /* Desktop voices often load asynchronously; speaking before they arrive
+     makes the browser fall back to its metallic default voice. Wait
+     briefly, retrying getVoices(), for a preferred voice. */
+  if(!(speechSynthesis.getVoices()||[]).length||!hasPreferredSpeechVoice()){
+    let started=false;
+    const startedAt=Date.now();
+    const start=()=>{
+      if(started||run!==speechRunId)return;
+      started=true;
+      startSpeechQueue(spoken,button,run);
+    };
+    const poll=()=>{
+      if(started||run!==speechRunId)return;
+      try{speechSynthesis.getVoices()}catch(error){}
+      if(hasPreferredSpeechVoice()||Date.now()-startedAt>=1400){start();return}
+      setTimeout(poll,200);
+    };
+    try{
+      if(typeof speechSynthesis.addEventListener==='function')speechSynthesis.addEventListener('voiceschanged',poll);
+      else speechSynthesis.onvoiceschanged=poll;
+    }catch(error){console.error('Could not wait for read-aloud voices:',error)}
+    poll();
+    return true;
+  }
+  startSpeechQueue(spoken,button,run);
+  return true;
+}
+function renderSpeechSettings(){
+  const toggle=$('#speechToggle');
+  if(toggle){
+    toggle.textContent=(speechOn()?'🔊 ':'🔇 ')+tr(speechOn()?'narrationOn':'narrationOff');
+    toggle.classList.toggle('on',speechOn());
+    toggle.setAttribute('aria-pressed',speechOn());
+  }
+  const slider=$('#speechVol');
+  if(slider)slider.value=Math.round(speechVolume()*100);
+}
+function toggleSpeech(){
+  S.speechOn=!speechOn();
+  if(!S.speechOn)stopSpeech();
+  sv();renderSpeechSettings();
+  toast((S.speechOn?'🔊 ':'🔇 ')+tr(S.speechOn?'narrationOn':'narrationOff'));
+}
+function setSpeechVol(value){
+  S.speechVol=Math.max(0,Math.min(1,Number(value)/100));
+  if(S.speechVol>0)S.speechOn=true;
+  if(S.speechVol<=0)stopSpeech();
+  sv();renderSpeechSettings();
+}
+function speakCurrentInstructions(button){
+  const nodes=[...document.querySelectorAll('#gameContent [data-speak]')];
+  const text=nodes.map(node=>node.textContent.trim()).filter(Boolean).join('. ');
+  if(text)speakText(text,button);
+}
+function speakButtonHtml(){
+  return `<button type="button" class="ghost speak-button" onclick="speakCurrentInstructions(this)" aria-label="${tr('listenInstructions')}">${tr('listenInstructions')}</button>`;
+}
+if(hasWebSpeech()){
+  try{
+    speechSynthesis.getVoices();
+    if(typeof speechSynthesis.addEventListener==='function')speechSynthesis.addEventListener('voiceschanged',()=>speechSynthesis.getVoices());
+    else speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+    /* Android Chrome often returns an empty voice list at first. */
+    [100,500,1500].forEach(delay=>setTimeout(()=>{try{speechSynthesis.getVoices()}catch(error){}},delay));
+  }catch(error){console.error('Could not load read-aloud voices:',error)}
+}
+/* Prime the speech engine on the very first tap anywhere, so voices are
+   loaded and the engine is unlocked before the child taps "Listen".
+   The priming utterance is silent; if that first tap is the Listen
+   button itself, speakText cancels it and speaks the real text. */
+function unlockSpeech(){
+  if(speechUnlocked||!hasWebSpeech())return;
+  speechUnlocked=true;
+  try{
+    speechSynthesis.resume();
+    speechSynthesis.getVoices();
+    if(speechOn()&&speechVolume()>0&&!speechUtterance){
+      const primer=new SpeechSynthesisUtterance('\u00a0');
+      primer.volume=0;
+      primer.onerror=()=>{};
+      speechSynthesis.speak(primer);
+    }
+  }catch(error){console.error('Could not unlock read-aloud:',error)}
+}
+['pointerdown','touchend','click','keydown'].forEach(eventName=>{
+  document.addEventListener(eventName,unlockSpeech,{once:true,passive:true,capture:true});
+});
+/* Replacing the game screen (next question, another game, back) stops narration. */
+try{
+  const gameContentObserver=new MutationObserver(()=>{if(speechUtterance)stopSpeech()});
+  const gameContentNode=document.querySelector('#gameContent');
+  if(gameContentNode)gameContentObserver.observe(gameContentNode,{childList:true});
+}catch(error){console.error('Could not watch game screen for read-aloud:',error)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSpeech()});
+
 let gameFeedbackAction=null;
-function showGameFeedback(message,actionLabel,action,success=false,customIcon=null,customTitle=null){
+function showGameFeedback(message,actionLabel,action,success=false,customIcon=null,customTitle=null,options={}){
   if(selectedMiniGame==='coloring')return;
   if(typeof action!=='function')throw new TypeError('Game feedback requires a follow-up action.');
+  stopSpeech();
   const phrase=tr(success?'done':'tryAgain').replace(/[!！.。]+$/,'').trim();
   const repeated=new RegExp(`^\\s*${phrase.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}[!！.。\\s]*`,'i');
   const cleaned=String(message).replace(repeated,'').replace(repeated,'').trim();
@@ -2103,6 +2776,20 @@ function showGameFeedback(message,actionLabel,action,success=false,customIcon=nu
   $('#gameFeedbackTitle').hidden=!customTitle;
   $('#gameFeedbackMessage').textContent=cleaned;
   $('#gameFeedbackMessage').hidden=!cleaned;
+  const starsBox=$('#gameFeedbackStars');
+  if(starsBox){
+    const showStars=success&&Number.isFinite(options.stars);
+    starsBox.hidden=!showStars;
+    starsBox.innerHTML=showStars?starsMarkup(options.stars):'';
+    if(showStars)starsBox.setAttribute('aria-label',tr('feedbackStars',{n:Math.max(1,Math.min(3,Math.round(options.stars)))}));
+  }
+  const confetti=$('#gameFeedbackConfetti');
+  if(confetti){
+    confetti.innerHTML=success&&options.celebration&&!prefersReducedMotion()
+      ?Array.from({length:22},(_,index)=>`<i style="left:${(index*37)%96}%;background:${['#7c4dff','#ffb703','#35c79a','#ff7eb6','#48b6f3'][index%5]};animation-delay:${(index%7)*0.07}s"></i>`).join('')
+      :'';
+  }
+  if(success&&options.celebration)playFeedbackSound('celebrate');
   const button=$('#gameFeedbackAction');
   button.textContent=!cleaned?tr(success?'done':'tryAgain'):actionLabel;
   gameFeedbackAction=action;
@@ -2292,7 +2979,18 @@ const Snd=(()=>{
       playing=false;clearInterval(timer);timer=null;
       try{if(ac&&ac.state==='running')ac.suspend()}catch(e){}
     },
-    setVol(v){if(master)master.gain.value=v}
+    setVol(v){if(master)master.gain.value=v},
+    sfx(kind){
+      init();
+      if(ac.state==='suspended')void ac.resume().catch(()=>{});
+      if(!out){out=ac.createGain();out.gain.value=1;out.connect(master)}
+      const t=ac.currentTime+0.01;
+      if(kind==='correct'){[659.25,783.99,1046.5].forEach((f,index)=>tone(f,t+index*0.09,0.22,'sine',0.14,0.006))}
+      else if(kind==='wrong'){tone(220,t,0.22,'sine',0.08,0.01);tone(196,t+0.14,0.26,'sine',0.07,0.01)}
+      else if(kind==='click'){noise(t,0.045,'highpass',2500,0.12);tone(1250,t,0.07,'triangle',0.1,0.002)}
+      else if(kind==='match'){[783.99,1046.5].forEach((f,index)=>tone(f,t+index*0.08,0.2,'sine',0.12,0.006))}
+      else if(kind==='celebrate'){[523.25,659.25,783.99,1046.5,1318.5].forEach((f,index)=>tone(f,t+index*0.1,0.3,'triangle',0.13,0.006))}
+    }
   };
 })();
 function musicOn(){return S.music!==false}
@@ -2326,6 +3024,7 @@ function renderSound(){
   const sel=musicOn()?(S.track||'auto'):'off';
   box.innerHTML=SOUND_OPTS.map(o=>`<button class="snd-opt ${o.id===sel?'on':''}" onclick="pickSound('${o.id}')">${o.icon} ${tr('sound'+o.id[0].toUpperCase()+o.id.slice(1))}</button>`).join('');
   const v=$('#vol');if(v)v.value=Math.round((S.vol==null?0.6:S.vol)*100);
+  renderSpeechSettings();
 }
 function pickSound(id){
   Snd.unlocked=true;                       /* a tap, so audio is allowed: play it right away as a preview */
@@ -2340,7 +3039,7 @@ function pickSound(id){
   const o=SOUND_OPTS.find(x=>x.id===id);
   toast(id==='off'?'🔇 '+tr('soundOff'):(id==='auto'?'🎲 '+tr('soundAuto'):'🎵 '+tr('sound'+id[0].toUpperCase()+id.slice(1))));
 }
-function setVol(v){S.vol=Math.max(0,Math.min(1,v/100));sv();Snd.setVol(S.vol)}
+function setVol(v){S.vol=Math.max(0,Math.min(1,v/100));sv();Snd.setVol(speechDucked?S.vol*0.22:S.vol)}
 /* browsers only allow sound after a tap: unlock on the first touch/click anywhere */
 ['pointerdown','touchend','click','keydown'].forEach(ev=>window.addEventListener(ev,function once(){
   if(Snd.unlocked)return;Snd.unlocked=true;applyMusic();
@@ -2398,6 +3097,7 @@ window.addEventListener('online',()=>{if(profileSyncReady)scheduleProfileSync(0)
 
 /* ---------- navigation ---------- */
 function go(id){
+  stopSpeech();
   if(id!=='welcome'){
     if(currentAuthUserId&&!currentChildId&&!['childPicker','childProfile'].includes(id))id='childPicker';
     else if(currentAuthUserId&&currentChildId&&!isValidChildAgeBand(S.childAgeBand)&&id!=='childProfile')id='childProfile';
@@ -3061,7 +3761,7 @@ function navItem(dir) {
 }
 
 /* ---------- mini games ---------- */
-let puzzleTiles=[],puzzleImage='',puzzleSelected=-1,puzzleImages=[],puzzleImageIndex=0;
+let puzzleTiles=[],puzzleImage='',puzzleSelected=-1,puzzleImages=[],puzzleImageIndex=0,puzzleMoves=0,puzzleInitialMisplaced=0;
 const PUZZLE_CATEGORIES=['animals','vehicles','food','dino','fairy','space','ocean','hero','sport','nature','dragon'];
 function puzzleGridSize(){
   return [0,3,4,5][childDifficultyLevel(S.childAgeBand)];
@@ -3091,7 +3791,8 @@ function startPuzzlePicture(){
   puzzleImage=puzzleImages[puzzleImageIndex];
   if(!puzzleImage)throw new Error(`Missing picture ${puzzleImageIndex+1} in puzzle activity ${selectedLevel}`);
   shufflePuzzleTiles();
-  puzzleSelected=-1;
+  puzzleSelected=-1;puzzleMoves=0;
+  puzzleInitialMisplaced=puzzleTiles.filter((tile,index)=>tile!==index).length;
   renderPuzzlePicture();
 }
 function puzzleActivityAdvanceLabel(){
@@ -3105,12 +3806,12 @@ function nextPuzzleActivity(){
   launchMiniGame('puzzle',selectedLevel+1);
 }
 function renderPuzzlePicture(){
-  $('#gameContent').innerHTML=`<h2 data-i18n="puzzle">🧩 ${tr('puzzle')}</h2><p>${tr('puzzlePictureProgress',{n:puzzleImageIndex+1,total:puzzleImages.length})}</p><p data-i18n="puzzlePrompt">${tr('puzzlePrompt')}</p><div id="puzzleBoard" class="game-board"></div><p id="puzzleStatus" class="play-status" aria-live="polite"></p><div id="puzzleActions" class="puzzle-actions"></div>`;
+  $('#gameContent').innerHTML=`<h2 data-i18n="puzzle" data-speak>🧩 ${tr('puzzle')}</h2><p>${tr('puzzlePictureProgress',{n:puzzleImageIndex+1,total:puzzleImages.length})}</p><p data-i18n="puzzlePrompt" data-speak>${tr('puzzlePrompt')}</p>${speakButtonHtml()}<div id="puzzleBoard" class="game-board"></div><p id="puzzleStatus" class="play-status" aria-live="polite"></p><div id="puzzleActions" class="puzzle-actions"></div>`;
   if(puzzleTiles.length!==puzzleGridSize()**2){shufflePuzzleTiles();puzzleSelected=-1}
   drawPuzzle();
   if(puzzleTiles.every((tile,index)=>tile===index))renderPuzzleSuccess();
 }
-function drawPuzzle(){
+function drawPuzzle(snappedIndices=[]){
   const board=$('#puzzleBoard');
   if(!board)return;
   const gridSize=puzzleGridSize();
@@ -3119,24 +3820,33 @@ function drawPuzzle(){
   const position=coordinate=>`${Number((coordinate*100/(gridSize-1)).toFixed(2))}%`;
   board.innerHTML=puzzleTiles.map((tile,index)=>{
     const row=Math.floor(tile/gridSize),col=tile%gridSize;
-    return `<button class="puzzle-piece${puzzleSelected===index?' selected':''}" aria-label="Puzzle piece ${tile+1}" aria-pressed="${puzzleSelected===index}" onclick="movePuzzlePiece(${index})" ${puzzleTiles.every((piece,position)=>piece===position)?'disabled':''} style="--puzzle-image:url('${puzzleImage}');--puzzle-position:${position(col)} ${position(row)}"></button>`;
+    const correctPlace=tile===index;
+    return `<button class="puzzle-piece${puzzleSelected===index?' selected':''}${correctPlace?' correct-place':''}${snappedIndices.includes(index)?' just-snapped':''}" aria-label="Puzzle piece ${tile+1}" aria-pressed="${puzzleSelected===index}" onclick="movePuzzlePiece(${index})" ${puzzleTiles.every((piece,position)=>piece===position)?'disabled':''} style="--puzzle-image:url('${puzzleImage}');--puzzle-position:${position(col)} ${position(row)}"></button>`;
   }).join('');
 }
 function movePuzzlePiece(index){
   if(puzzleTiles.every((tile,position)=>tile===position))return;
   if(puzzleSelected<0){puzzleSelected=index;drawPuzzle();$('#puzzleStatus').textContent=tr('puzzleSelection');return}
   if(puzzleSelected===index){puzzleSelected=-1;drawPuzzle();$('#puzzleStatus').textContent='';return}
+  const correctBefore=new Set(puzzleTiles.map((tile,position)=>tile===position?position:-1).filter(position=>position>=0));
   [puzzleTiles[index],puzzleTiles[puzzleSelected]]=[puzzleTiles[puzzleSelected],puzzleTiles[index]];
-  puzzleSelected=-1;
-  drawPuzzle();
-  if(puzzleTiles.every((tile,position)=>tile===position))renderPuzzleSuccess();
+  puzzleSelected=-1;puzzleMoves++;
+  const snapped=puzzleTiles.map((tile,position)=>tile===position&&!correctBefore.has(position)?position:-1).filter(position=>position>=0);
+  drawPuzzle(snapped);
+  if(snapped.length)playFeedbackSound('click');
+  if(puzzleTiles.every((tile,position)=>tile===position)){
+    playFeedbackSound('celebrate');
+    renderPuzzleSuccess();
+  }
 }
 function renderPuzzleSuccess(){
   const status=$('#puzzleStatus');
   if(!status)return;
   const hasNextPicture=puzzleImageIndex+1<puzzleImages.length;
   status.textContent=tr('puzzleComplete');
-  $('#puzzleActions').innerHTML=`<button class="alt" onclick="${hasNextPicture?'nextPuzzlePicture()':'nextPuzzleActivity()'}">${tr(hasNextPicture?'puzzleNextPicture':puzzleActivityAdvanceLabel())}</button><button class="ghost" onclick="replayPuzzlePicture()">${tr('puzzleReplay')}</button>`;
+  const minimumSwaps=Math.max(1,Math.ceil((puzzleInitialMisplaced||puzzleTiles.length)/2));
+  const stars=puzzleMoves?starsForAccuracy(minimumSwaps/Math.max(minimumSwaps,puzzleMoves)):3;
+  $('#puzzleActions').innerHTML=`<div class="level-celebration" role="status" aria-label="${tr('feedbackStars',{n:stars})}">🎉<span class="feedback-stars" aria-hidden="true">${starsMarkup(stars)}</span></div><button class="alt" onclick="${hasNextPicture?'nextPuzzlePicture()':'nextPuzzleActivity()'}">${tr(hasNextPicture?'puzzleNextPicture':puzzleActivityAdvanceLabel())}</button><button class="ghost" onclick="replayPuzzlePicture()">${tr('puzzleReplay')}</button>`;
 }
 function nextPuzzlePicture(){
   if(!puzzleTiles.every((tile,index)=>tile===index)||puzzleImageIndex+1>=puzzleImages.length)return;
@@ -3148,7 +3858,7 @@ function replayPuzzlePicture(){
   startPuzzlePicture();
 }
 
-let differenceFound=new Set(),differenceSpots=[],differenceLeft=[],differenceRight=[],differenceGoal=3;
+let differenceFound=new Set(),differenceSpots=[],differenceLeft=[],differenceRight=[],differenceGoal=3,differenceMistakes=0,differenceFeedbackPending=false;
 const DIFFERENCE_SCENES=['nature','animals','food','ocean','space','animals','vehicles','dino','fairy','sport','nature','dragon'];
 function differenceCountForAge(){return childDifficultyLevel(S.childAgeBand)+1}
 function startDifferences(){
@@ -3165,12 +3875,12 @@ function startDifferences(){
     if(replacement===spot%category.items.length)replacement=(replacement+1)%category.items.length;
     differenceRight[spot]=category.items[replacement];
   });
-  differenceFound=new Set();
+  differenceFound=new Set();differenceMistakes=0;differenceFeedbackPending=false;
   renderDifferences();
 }
 function renderDifferences(){
-  const board=images=>images.map((src,i)=>`<button class="difference-cell ${differenceFound.has(i)?'found':''}" onclick="findDifference(${i})" aria-label="Picture ${i+1}" ${differenceFound.has(i)?'aria-pressed="true"':''}><img src="${src}" alt=""></button>`).join('');
-  $('#gameContent').innerHTML=`<h2 data-i18n="differences">🔎 ${tr('differences')}</h2><p data-i18n="differencesPrompt">${tr('differencesPrompt')}</p><p id="differenceStatus" aria-live="polite">${differenceFound.size} / ${differenceGoal}</p><div class="difference-boards"><div><b>1</b><div class="difference-board">${board(differenceLeft)}</div></div><div><b>2</b><div class="difference-board">${board(differenceRight)}</div></div></div>`;
+  const board=images=>images.map((src,i)=>`<button class="difference-cell ${differenceFound.has(i)?'found':''}" onclick="findDifference(${i},this)" aria-label="Picture ${i+1}" ${differenceFound.has(i)?'aria-pressed="true"':''}><img src="${src}" alt=""></button>`).join('');
+  $('#gameContent').innerHTML=`<h2 data-i18n="differences" data-speak>🔎 ${tr('differences')}</h2><p data-i18n="differencesPrompt" data-speak>${tr('differencesPrompt')}</p>${speakButtonHtml()}<p id="differenceStatus" aria-live="polite">${differenceFound.size} / ${differenceGoal}</p><div class="difference-boards"><div><b>1</b><div class="difference-board">${board(differenceLeft)}</div></div><div><b>2</b><div class="difference-board">${board(differenceRight)}</div></div></div>`;
 }
 function nextDifferenceActivity(){
   if(differenceFound.size!==differenceGoal)return;
@@ -3178,13 +3888,22 @@ function nextDifferenceActivity(){
   if(nextLevel>=activityNames('differences',currentLanguage).length){renderGameLevels();return}
   launchMiniGame('differences',nextLevel);
 }
-function findDifference(index){
-  if(differenceFound.has(index)||differenceFound.size===differenceGoal)return;
-  if(!differenceSpots.includes(index)){showGameFeedback(tr('tryAgain'),tr('tryAgain'),()=>{});return;}
-  differenceFound.add(index);
+function findDifference(index,button=null){
+  if(differenceFeedbackPending||differenceFound.has(index)||differenceFound.size===differenceGoal)return;
+  if(!differenceSpots.includes(index)){
+    differenceMistakes++;differenceFeedbackPending=true;
+    button?.classList.add('answer-wrong');playFeedbackSound('wrong');
+    setTimeout(()=>{
+      differenceFeedbackPending=false;
+      if(button&&document.contains(button))showGameFeedback(tr('tryAgain'),tr('tryAgain'),()=>{});
+    },prefersReducedMotion()?120:520);
+    return;
+  }
+  differenceFound.add(index);playFeedbackSound('match');
   renderDifferences();
   if(differenceFound.size===differenceGoal){
-    showGameFeedback(tr('done'),gameActivityAdvanceLabel('differences'),()=>advanceGameActivity('differences'),true);
+    const stars=starsForAccuracy(differenceGoal/(differenceGoal+differenceMistakes));
+    showGameFeedback(tr('done'),gameActivityAdvanceLabel('differences'),()=>advanceGameActivity('differences'),true,null,null,{stars,celebration:true});
   }
 }
 
@@ -3317,7 +4036,7 @@ const ACTIVITY_NAMES={
 };
 let selectedMiniGame=null,selectedLevel=0,miniGameScene='menu',pendingPurchaseGame=null,coloringLaunch=false;
 const miniGameProgress=new Map();
-let memoryMismatchTimer=null;
+let memoryMismatchTimer=null,memoryPeekTimer=null,memoryPeeking=false,memoryMoves=0,memoryMismatches=0;
 let miniGameProgressSequence=0;
 function cloneMiniGameProgress(value){
   if(value instanceof Set)return new Set([...value].map(cloneMiniGameProgress));
@@ -3458,6 +4177,8 @@ function loadMiniGameProgress(){
 function clearMiniGameProgress(){
   miniGameProgress.clear();
   if(memoryMismatchTimer!==null){clearTimeout(memoryMismatchTimer);memoryMismatchTimer=null}
+  if(memoryPeekTimer!==null){clearTimeout(memoryPeekTimer);memoryPeekTimer=null}
+  memoryPeeking=false;
 }
 function latestMiniGameProgress(id,level){
   return [...miniGameProgress.values()].filter(progress=>progress.id===id&&(level===undefined||progress.level===level))
@@ -3491,15 +4212,15 @@ function miniGameProgressMatchesAge(id,state){
   return true;
 }
 function captureMiniGameState(id){
-  if(id==='puzzle')return {puzzleTiles,puzzleImage,puzzleSelected,puzzleImages,puzzleImageIndex};
+  if(id==='puzzle')return {puzzleTiles,puzzleImage,puzzleSelected,puzzleImages,puzzleImageIndex,puzzleMoves,puzzleInitialMisplaced};
   if(id==='differences')return {differenceFound,differenceSpots,differenceLeft,differenceRight,differenceGoal};
-  if(['logicQuest','math','words','storyMath','patterns','riddles','scienceQuest'].includes(id))return {genericAnswer,riddleQuestionIndex,questionHintCount,learningAnsweredQuestions:typeof learningAnsweredQuestions==='undefined'?new Set():learningAnsweredQuestions,difficultyLevel:['logicQuest','words','patterns'].includes(id)?childDifficultyLevel(S.childAgeBand):null};
+  if(['logicQuest','math','words','storyMath','patterns','riddles','scienceQuest'].includes(id))return {genericAnswer,riddleQuestionIndex,questionHintCount,learningAnsweredQuestions:typeof learningAnsweredQuestions==='undefined'?new Set():learningAnsweredQuestions,learningAccuracyStats:typeof learningAccuracyStats==='undefined'?null:learningAccuracyStats,difficultyLevel:['logicQuest','words','patterns'].includes(id)?childDifficultyLevel(S.childAgeBand):null};
   if(id==='letters'){
     const canvas=$('#traceCanvas');
     const traceImage=canvas?canvas.toDataURL('image/png'):null;
     return {traceLetterIndex,traceDistance,traceHasInk,traceLetterStyle,traceImage};
   }
-  if(id==='memory')return {memoryCards,memoryOpen,memoryMatched,memoryPairCount:memoryPairCountForAge()};
+  if(id==='memory')return {memoryCards,memoryOpen,memoryMatched,memoryPairCount:memoryPairCountForAge(),memoryMoves,memoryMismatches};
   if(id==='escapeRoom')return {escapeRoomIndex,escapeRoomSolved,escapeRoomStarEarned,escapeRoomAnswer,escapeRoomAnswerIndex,escapeRoomExplanation,escapeRoomPhase,escapeRoomCodeParts,escapeCodeInput,escapeCodeActiveIndex,escapeCodeFeedback,genericAnswer,questionHintCount,difficultyLevel:childDifficultyLevel(S.childAgeBand)};
   if(['physicsPaths','gridSokoban','codeBreaker','railwayControl'].includes(id))return {interactivePuzzle,selectedPathLevel,selectedBoxLevel,selectedRailwayLevel};
   if(id==='wordSearch')return {selectedWordSearchLevel,wordSearchPuzzle};
@@ -3508,6 +4229,7 @@ function captureMiniGameState(id){
 }
 function saveMiniGameProgress(){
   if(miniGameScene!=='play'||!selectedMiniGame||!$('#gameContent'))return;
+  if(selectedMiniGame==='memory'&&memoryPeeking)finishMemoryPeek();
   const state=captureMiniGameState(selectedMiniGame);
   if(!state)return;
   const stage=isAgeAdaptedStageGame(selectedMiniGame)?miniGameStageIndex(selectedMiniGame):undefined;
@@ -3523,16 +4245,17 @@ function saveMiniGameProgress(){
   if(feedback){closeM('gameFeedbackM');gameFeedbackAction=null}
 }
 function applyMiniGameProgressState(id,state){
-  if(id==='puzzle')({puzzleTiles,puzzleImage,puzzleSelected,puzzleImages,puzzleImageIndex}=state);
+  if(id==='puzzle'){({puzzleTiles,puzzleImage,puzzleSelected,puzzleImages,puzzleImageIndex}=state);puzzleMoves=state.puzzleMoves||0;puzzleInitialMisplaced=state.puzzleInitialMisplaced||0}
   else if(id==='differences')({differenceFound,differenceSpots,differenceLeft,differenceRight,differenceGoal}=state);
   else if(['logicQuest','math','words','storyMath','patterns','riddles','scienceQuest'].includes(id)){
     ({genericAnswer,riddleQuestionIndex,questionHintCount}=state);
     const restoredAnswers=state.learningAnsweredQuestions instanceof Set?state.learningAnsweredQuestions:new Set();
     if(typeof learningAnsweredQuestions!=='undefined')learningAnsweredQuestions=restoredAnswers;
     else globalThis.learningAnsweredQuestions=restoredAnswers;
+    if(state.learningAccuracyStats&&typeof learningAccuracyStats!=='undefined')learningAccuracyStats=state.learningAccuracyStats;
   }
   else if(id==='letters')({traceLetterIndex,traceDistance,traceHasInk}=state,traceLetterStyle=state.traceLetterStyle||'primary');
-  else if(id==='memory')({memoryCards,memoryOpen,memoryMatched}=state);
+  else if(id==='memory'){({memoryCards,memoryOpen,memoryMatched}=state);memoryMoves=state.memoryMoves||0;memoryMismatches=state.memoryMismatches||0;memoryPeeking=false}
   else if(id==='escapeRoom')({escapeRoomIndex,escapeRoomSolved,escapeRoomStarEarned,escapeRoomAnswer,escapeRoomAnswerIndex,escapeRoomExplanation,escapeRoomPhase,escapeRoomCodeParts,escapeCodeInput,escapeCodeActiveIndex,escapeCodeFeedback,genericAnswer,questionHintCount}=state);
   else if(['physicsPaths','gridSokoban','codeBreaker','railwayControl'].includes(id))({interactivePuzzle,selectedPathLevel,selectedBoxLevel,selectedRailwayLevel}=state);
   else if(id==='wordSearch')({selectedWordSearchLevel,wordSearchPuzzle}=state);
@@ -3592,7 +4315,8 @@ function renderMiniGames(){
 }
 function renderMiniGameCards(grid){
   if(!grid)return;
-  grid.innerHTML=MINI_GAMES.map(game=>`<button class="tile game-card" data-game="${game.id}" style="--game-accent:${game.accent};--game-soft:${game.soft}" onclick="selectMiniGame('${game.id}')"><span class="e">${game.icon}</span><b>${tr(game.name)}</b></button>`).join('');
+  grid.innerHTML=MINI_GAMES.map(game=>`<button class="tile game-card" data-game="${game.id}" style="--game-accent:${game.accent};--game-soft:${game.soft}" onclick="selectMiniGame('${game.id}')"><span class="e">${game.icon}</span><b>${tr(game.name)}</b></button>`).join('')
+    +`<button type="button" class="tile game-card coming-soon-card" aria-label="${tr('comingSoonGame')} - ${tr('comingSoon')}" onclick="toast(tr('comingSoonMessage'))"><span class="coming-soon-badge">${tr('comingSoon')}</span><span class="e" aria-hidden="true">🎁</span><b>${tr('comingSoonGame')}</b></button>`;
 }
 function selectMiniGame(id){
   if(!MINI_GAMES.some(game=>game.id===id))return;
@@ -3613,7 +4337,7 @@ function renderCodeBreakerIntro(){
   const cluesTwo=Array.from({length:pegs},(_,index)=>`<i class="${index<pegs-1?'exact':'present'}"></i>`).join('');
   const cluesSolved=Array(pegs).fill('<i class="exact"></i>').join('');
   $('#gameContent').classList.remove('railway-game');
-  $('#gameContent').innerHTML=`<section class="code-intro"><h2>🔐 ${tr('codeDemoTitle')}</h2><p>${tr('codeDemoIntro')}</p><div class="code-demo-video" role="img" aria-label="${tr('codeDemoVideoLabel')}">${scene('codeDemoGuessOne',sample,'', 'codeDemoChoose')}${scene('codeDemoGuessTwo',alternate,cluesOne,'codeDemoReadClues')}${scene('codeDemoGuessThree',sample,cluesSolved,'codeDemoSolve')}<span class="code-demo-play" aria-hidden="true">▶</span></div><h3>${tr('codeDemoRulesTitle')}</h3><ul><li>${tr('codeDemoRuleCode',{pegs})}</li><li>${tr('codeDemoRuleGuesses',{guesses:attempts})}</li><li>${tr('codeDemoRuleClues')}</li></ul><button class="alt" onclick="continueCodeBreakerIntro()">${tr('codeDemoGotIt')}</button><button class="ghost" onclick="go('games')">${tr('back')}</button></section>`;
+  $('#gameContent').innerHTML=`<section class="code-intro"><h2 data-speak>🔐 ${tr('codeDemoTitle')}</h2><p data-speak>${tr('codeDemoIntro')}</p><div class="code-demo-video" role="img" aria-label="${tr('codeDemoVideoLabel')}">${scene('codeDemoGuessOne',sample,'', 'codeDemoChoose')}${scene('codeDemoGuessTwo',alternate,cluesOne,'codeDemoReadClues')}${scene('codeDemoGuessThree',sample,cluesSolved,'codeDemoSolve')}<span class="code-demo-play" aria-hidden="true">▶</span></div><h3>${tr('codeDemoRulesTitle')}</h3><ul><li data-speak>${tr('codeDemoRuleCode',{pegs})}</li><li data-speak>${tr('codeDemoRuleGuesses',{guesses:attempts})}</li><li data-speak>${tr('codeDemoRuleClues')}</li></ul>${speakButtonHtml()}<button class="alt" onclick="continueCodeBreakerIntro()">${tr('codeDemoGotIt')}</button><button class="ghost" onclick="go('games')">${tr('back')}</button></section>`;
 }
 function continueCodeBreakerIntro(){
   miniGameScene='levels';renderGameLevels();go('gameStage');
@@ -3627,7 +4351,7 @@ function renderMiniGameIntro(){
   miniGameScene='gameIntro';
   $('#gameContent').classList.remove('railway-game');
   const frames=visuals.map((frame,index)=>`<div class="game-demo-frame${game.id==='escapeRoom'&&index===2?' escape-room-final':''}${game.id==='railwayControl'?' railway-demo-frame':''}"><b class="code-demo-video-title">${game.icon} ${tr(game.name)} · ${index+1}/3</b><div class="game-demo-board">${frame.map((token,tokenIndex)=>`<span class="game-demo-token" style="animation-delay:${tokenIndex*.15}s">${token}</span>`).join('')}</div><div class="game-demo-caption">${copy[index]}</div></div>`).join('');
-  $('#gameContent').innerHTML=`<section class="game-intro"><h2>${game.icon} ${tr(game.name)}</h2><p>${tr('gameDemoIntro')}</p><div class="game-demo-video" role="img" aria-label="${copy.slice(0,3).join(' ')}">${frames}<span class="game-demo-play" aria-hidden="true">▶</span></div><h3>${tr('gameDemoRulesTitle')}</h3><ul class="game-intro-rules"><li>${copy[3]}</li><li>${copy[4]}</li></ul><button class="alt" onclick="continueMiniGameIntro()">${tr('gameDemoGotIt')}</button><button class="ghost" onclick="go('games')">${tr('back')}</button></section>`;
+  $('#gameContent').innerHTML=`<section class="game-intro"><h2 data-speak>${game.icon} ${tr(game.name)}</h2><p data-speak>${tr('gameDemoIntro')}</p><div class="game-demo-video" role="img" aria-label="${copy.slice(0,3).join(' ')}">${frames}<span class="game-demo-play" aria-hidden="true">▶</span></div><h3>${tr('gameDemoRulesTitle')}</h3><ul class="game-intro-rules"><li data-speak>${copy[3]}</li><li data-speak>${copy[4]}</li></ul>${speakButtonHtml()}<button class="alt" onclick="continueMiniGameIntro()">${tr('gameDemoGotIt')}</button><button class="ghost" onclick="go('games')">${tr('back')}</button></section>`;
 }
 function continueMiniGameIntro(){
   if(miniGameScene!=='gameIntro'||!selectedMiniGame||selectedMiniGame==='coloring'||selectedMiniGame==='codeBreaker')throw new Error(`Cannot continue mini-game introduction: ${selectedMiniGame}`);
@@ -3639,7 +4363,7 @@ function renderGameLevels(){
   if(!game)return;
   miniGameScene='levels';
   if(game.id==='coloring'){
-    $('#gameContent').innerHTML=`<h2>${game.icon} ${tr(game.name)}</h2><h3>${tr('allColoringPages')}</h3><div class="grid coloring-category-grid">${CATS.map((cat,index)=>`<button class="tile" onclick="openCat(${index})"><span class="e">${cat.icon}</span><b>${categoryName(cat.id)}</b>${cat.vip&&!gameUnlocked('coloring')?'<span class="lock">🔒</span>':''}</button>`).join('')}</div><div class="coloring-level-actions"><button class="alt" onclick="launchFreeDrawFromStudio()" data-i18n="freeDrawButton">${tr('freeDrawButton')}</button><button class="alt" onclick="go('camera')">${tr('cameraColor')}</button><button class="ghost" onclick="go('games')">${tr('back')}</button></div>`;
+    $('#gameContent').innerHTML=`<h2>${game.icon} ${tr(game.name)}</h2><h3>${tr('allColoringPages')}</h3><div class="grid coloring-category-grid">${CATS.map((cat,index)=>cat.vip&&!gameUnlocked('coloring')?`<button class="tile locked-preview-tile" style="--game-accent:#ff7eb6;--game-soft:#ffeef6" aria-label="${categoryName(cat.id)} - ${tr('locked')}" onclick="openCat(${index})"><span class="locked-preview" aria-hidden="true"><span class="e">${cat.icon}</span><b>${categoryName(cat.id)}</b></span><span class="lock-overlay" aria-hidden="true"><span class="lock-icon">🔒</span><span class="lock-label">${tr('subscriptionTeaser')}</span></span></button>`:`<button class="tile" onclick="openCat(${index})"><span class="e">${cat.icon}</span><b>${categoryName(cat.id)}</b></button>`).join('')}</div><div class="coloring-level-actions"><button class="alt" onclick="launchFreeDrawFromStudio()" data-i18n="freeDrawButton">${tr('freeDrawButton')}</button><button class="alt" onclick="go('camera')">${tr('cameraColor')}</button><button class="ghost" onclick="go('games')">${tr('back')}</button></div>`;
     return;
   }
   const names=activityNames(game.id,currentLanguage);
@@ -3654,7 +4378,8 @@ function renderGameLevels(){
     const label=game.id==='scienceQuest'&&currentLanguage==='ru'&&i===7
       ?name.replace('Приспособление','Приспособле<wbr>ние')
       :name;
-    return `<button class="level-choice${titleClass} ${paid?'locked':''}" aria-label="${paid?'🔒 ':''}${name}" onclick="launchMiniGame('${game.id}',${i})">${paid?'🔒 ':''}${label}</button>`;
+    if(paid)return `<button class="level-choice${titleClass} locked" style="--game-accent:${game.accent};--game-soft:${game.soft}" aria-label="${name} - ${tr('locked')}" onclick="launchMiniGame('${game.id}',${i})"><span class="locked-preview" aria-hidden="true"><span class="locked-preview-icon">${game.icon}</span><span>${label}</span></span><span class="lock-overlay" aria-hidden="true"><span class="lock-icon">🔒</span><span class="lock-label">${tr('subscriptionTeaser')}</span></span></button>`;
+    return `<button class="level-choice${titleClass}" aria-label="${name}" onclick="launchMiniGame('${game.id}',${i})">${label}</button>`;
   }).join('')}</div><button class="ghost" onclick="go('games')">${tr('back')}</button>`;
 }
 const WORD_SEARCH_LEVELS=Array.from({length:AGE_ADAPTED_STAGE_COUNT},(_,stage)=>stage);
@@ -3707,7 +4432,7 @@ function launchMiniGame(id,level){
   if(restoreMiniGameProgress(id,level))return;
   selectedMiniGame=id;selectedLevel=level;miniGameScene='play';
   if(id==='letters')traceLetterIndex=0;
-  if(learningGameHasTenQuestions(id)){riddleQuestionIndex=0;learningAnsweredQuestions.clear()}
+  if(learningGameHasTenQuestions(id)){riddleQuestionIndex=0;learningAnsweredQuestions.clear();resetLearningAccuracyStats(`${id}:${level}`)}
   if(id==='magneticMaze'){startMagneticMaze(level,0,false);return}
   if(id==='physicsPaths'){selectedPathLevel=0;startInteractivePuzzle(id);return}
   if(id==='gridSokoban'){selectedBoxLevel=0;startInteractivePuzzle(id);return}
@@ -3795,7 +4520,7 @@ function startMagneticMaze(activity,stage=0,restoreProgress=true){
   const firstStep=route[1]-route[0],startX=route[0]%size,startY=Math.floor(route[0]/size);
   const magnetSide=firstStep===1?'east':firstStep===-1?'west':firstStep>0?'south':'north';
   const magnetSlot=firstStep===1||firstStep===-1?startY:startX;
-  magneticMaze={size,route,safePath,walls,holes,start:route[0],goal:route[route.length-1],ball:route[0],magnetSide,magnetSlot,status:'',finished:false,won:false,difficultyLevel};
+  magneticMaze={size,route,safePath,walls,holes,start:route[0],goal:route[route.length-1],ball:route[0],magnetSide,magnetSlot,status:'',finished:false,won:false,difficultyLevel,moves:0};
   renderMagneticMaze();
   go('gameStage');
 }
@@ -3818,18 +4543,28 @@ function magneticMazeDirection(direction){
   if(!selected)return;
   magneticMazeMagnet(selected.side,selected.slot);
 }
-function activateMagnet(){
-  const puzzle=magneticMaze;
-  if(!puzzle||puzzle.finished)return;
+function magneticMazeNextStep(puzzle){
   const ballX=puzzle.ball%puzzle.size,ballY=Math.floor(puzzle.ball/puzzle.size);
   const magnet={north:{x:puzzle.magnetSlot,y:-1},south:{x:puzzle.magnetSlot,y:puzzle.size},west:{x:-1,y:puzzle.magnetSlot},east:{x:puzzle.size,y:puzzle.magnetSlot}}[puzzle.magnetSide];
   const dx=Math.sign(magnet.x-ballX),dy=Math.sign(magnet.y-ballY);
   const x=ballX+dx,y=ballY+dy;
-  if(x<0||x>=puzzle.size||y<0||y>=puzzle.size){puzzle.status=tr('magneticEdge');renderMagneticMaze();return}
-  const next=y*puzzle.size+x;
-  if(puzzle.holes.has(next)){puzzle.ball=next;puzzle.finished=true;puzzle.won=false;puzzle.status=tr('magneticFall');renderMagneticMaze();return}
-  if(puzzle.walls.has(next)){puzzle.status=tr('magneticBlocked');renderMagneticMaze();return}
-  puzzle.ball=next;puzzle.status='';
+  const inside=x>=0&&x<puzzle.size&&y>=0&&y<puzzle.size;
+  const next=inside?y*puzzle.size+x:-1;
+  return {ballX,ballY,dx,dy,x,y,inside,next,
+    blocked:!inside||puzzle.walls.has(next)||puzzle.holes.has(next),
+    goal:inside&&next===puzzle.goal};
+}
+function activateMagnet(){
+  const puzzle=magneticMaze;
+  if(!puzzle||puzzle.finished)return;
+  stopSpeech();
+  puzzle.moves=(puzzle.moves||0)+1;
+  const step=magneticMazeNextStep(puzzle);
+  if(!step.inside){puzzle.status=tr('magneticEdge');playFeedbackSound('wrong');renderMagneticMaze();return}
+  if(puzzle.holes.has(step.next)){puzzle.ball=step.next;puzzle.finished=true;puzzle.won=false;puzzle.status=tr('magneticFall');playFeedbackSound('wrong');renderMagneticMaze();return}
+  if(puzzle.walls.has(step.next)){puzzle.status=tr('magneticBlocked');playFeedbackSound('wrong');renderMagneticMaze();return}
+  puzzle.ball=step.next;puzzle.status='';
+  playFeedbackSound('click');
   if(puzzle.ball===puzzle.goal){
     puzzle.finished=true;puzzle.won=true;
     puzzle.newStar=awardInteractivePuzzleStar();
@@ -3837,11 +4572,17 @@ function activateMagnet(){
   renderMagneticMaze();
 }
 function magneticMazeMovePreview(puzzle){
-  const ballX=puzzle.ball%puzzle.size,ballY=Math.floor(puzzle.ball/puzzle.size);
-  const magnet={north:{x:puzzle.magnetSlot,y:-1},south:{x:puzzle.magnetSlot,y:puzzle.size},west:{x:-1,y:puzzle.magnetSlot},east:{x:puzzle.size,y:puzzle.magnetSlot}}[puzzle.magnetSide];
-  const dx=Math.sign(magnet.x-ballX);
-  const dy=Math.sign(magnet.y-ballY);
+  const {dx,dy}=magneticMazeNextStep(puzzle);
   return ({'0,-1':'↑','1,-1':'↗','1,0':'→','1,1':'↘','0,1':'↓','-1,1':'↙','-1,0':'←','-1,-1':'↖'})[`${dx},${dy}`];
+}
+function magneticTrajectorySvg(puzzle){
+  if(puzzle.finished)return '';
+  const step=magneticMazeNextStep(puzzle);
+  const center=value=>(value+0.5)/puzzle.size*100;
+  const targetX=Math.max(2,Math.min(98,center(step.x)));
+  const targetY=Math.max(2,Math.min(98,center(step.y)));
+  const kind=step.goal?' goal':step.blocked?' blocked':'';
+  return `<svg class="trajectory-preview" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line class="magnet-trajectory${kind}" x1="${center(step.ballX)}" y1="${center(step.ballY)}" x2="${targetX}" y2="${targetY}"></line><circle cx="${targetX}" cy="${targetY}" r="2.4" fill="${step.goal?'#00a878':step.blocked?'#e63946':'#7c4dff'}"></circle></svg>`;
 }
 function renderMagneticMaze(){
   const puzzle=magneticMaze;
@@ -3861,10 +4602,13 @@ function renderMagneticMaze(){
     return `<button class="magnet-direction ${position}${selected?' selected':''}" onclick="magneticMazeDirection('${direction}')" aria-label="${tr(label)}" aria-pressed="${selected}" ${puzzle.finished?'disabled':''}>${arrow}</button>`;
   }).join('');
   const won=puzzle.finished&&puzzle.won,completed=puzzle.newStar?` ${tr('starEarned')}`:'';
-  $('#gameContent').innerHTML=`<h2>${tr('magneticMaze')} - ${activityNames('magneticMaze',currentLanguage)[selectedLevel]}</h2>${renderAgeAdaptedStageBanner('magneticMaze')}<details class="magnetic-howto"><summary>${tr('magneticHowToTitle')}</summary><ol><li>${tr('magneticHowTo1')}</li><li>${tr('magneticHowTo2')}</li><li>${tr('magneticHowTo3')}</li></ol></details><div class="magnet-maze"><div class="magnet-maze-board" style="--magnet-size:${puzzle.size}" aria-label="${tr('magneticMaze')}">${cells}</div><div class="magnetic-legend"><span>🔵 ${tr('magneticBall')}</span><span>🧱 ${tr('magneticWall')}</span><span>🕳️ ${tr('magneticHole')}</span><span>🏁 ${tr('magneticGoal')}</span></div><div class="magnet-direction-grid" role="group" aria-label="${tr('magneticChooseDirection')}">${directions}</div><div class="magnetic-preview" aria-live="polite">${tr('magneticMovePreview')} <strong>${puzzle.finished?'–':magneticMazeMovePreview(puzzle)}</strong></div><div class="magnet-controls"><button class="alt" onclick="activateMagnet()" ${puzzle.finished?'disabled':''}>${tr('magneticActivate')}</button></div><p class="magnet-maze-status" aria-live="polite">${puzzle.status}</p></div><button class="ghost" onclick="renderGameLevels()">${tr('back')}</button>`;
-  if(puzzle.finished&&won){
+  $('#gameContent').innerHTML=`<h2 data-speak>${tr('magneticMaze')} - ${activityNames('magneticMaze',currentLanguage)[selectedLevel]}</h2>${renderAgeAdaptedStageBanner('magneticMaze')}<details class="magnetic-howto"><summary>${tr('magneticHowToTitle')}</summary><ol><li data-speak>${tr('magneticHowTo1')}</li><li data-speak>${tr('magneticHowTo2')}</li><li data-speak>${tr('magneticHowTo3')}</li></ol></details>${speakButtonHtml()}<div class="magnet-maze"><div class="magnet-board-wrap"><div class="magnet-maze-board" style="--magnet-size:${puzzle.size}" aria-label="${tr('magneticMaze')}">${cells}</div>${magneticTrajectorySvg(puzzle)}</div><div class="magnetic-legend"><span>🔵 ${tr('magneticBall')}</span><span>🧱 ${tr('magneticWall')}</span><span>🕳️ ${tr('magneticHole')}</span><span>🏁 ${tr('magneticGoal')}</span></div><div class="magnet-direction-grid" role="group" aria-label="${tr('magneticChooseDirection')}">${directions}</div><div class="magnetic-preview" aria-live="polite">${tr('magneticMovePreview')} <strong>${puzzle.finished?'–':magneticMazeMovePreview(puzzle)}</strong></div><div class="magnet-controls"><button class="alt" onclick="activateMagnet()" ${puzzle.finished?'disabled':''}>${tr('magneticActivate')}</button></div><p class="magnet-maze-status" data-speak aria-live="polite">${puzzle.status}</p></div><button class="ghost" onclick="renderGameLevels()">${tr('back')}</button>`;
+  if(puzzle.finished&&won&&!puzzle.celebrationShown){
+    puzzle.celebrationShown=true;
+    const optimal=Math.max(1,(puzzle.route?.length||2)-1);
+    const stars=starsForAccuracy(optimal/Math.max(optimal,puzzle.moves||optimal));
     showGameFeedback(`${tr('magneticComplete')}${completed} ${miniGameStageProgress('magneticMaze')}`,
-      miniGameStageContinueLabel('magneticMaze'),()=>advanceAgeAdaptedStage('magneticMaze'),true);
+      miniGameStageContinueLabel('magneticMaze'),()=>advanceAgeAdaptedStage('magneticMaze'),true,null,null,{stars,celebration:true});
   }else if(puzzle.finished){
     showGameFeedback(tr('magneticFall'),tr('magneticRestart'),()=>startMagneticMaze(selectedLevel,selectedMagneticStage));
   }
@@ -4213,6 +4957,7 @@ function setupSokobanPuzzle(){
   interactivePuzzle.size=size;interactivePuzzle.player=player;interactivePuzzle.box=box;interactivePuzzle.goal=goal;
   interactivePuzzle.walls=walls;interactivePuzzle.difficultyLevel=difficultyLevel;
   interactivePuzzle.pushes=0;
+  interactivePuzzle.initialBoxDistance=Math.abs(box.x-goal.x)+Math.abs(box.y-goal.y);
 }
 function sokobanHasSolution(size,player,box,goal,walls){
   const position=(x,y)=>y*size+x,blocked=(x,y)=>x<=0||x>=size-1||y<=0||y>=size-1||walls.has(`${x},${y}`);
@@ -4251,6 +4996,24 @@ function interactiveGamePrompt(id){
     :id==='codeBreaker'?tr(keys[id],{pegs:interactivePuzzle.secret.length})
     :id==='railwayControl'&&interactivePuzzle.trainCount===1?tr('railwayInstructionSingle')
     :tr(keys[id]);
+}
+function railwayTrajectorySvg(puzzle){
+  if(puzzle.moving||puzzle.finished||!puzzle.trackTiles)return '';
+  const allPiecesConnected=puzzle.trackTiles.every(tile=>tile.rotation===0);
+  const polylines=puzzle.routes.map(route=>{
+    let path=null;
+    if(allPiecesConnected)path=route.path;
+    else{
+      const connected=findConnectedRailwayPath(route.path[1],route.path.at(-2),puzzle);
+      if(connected)path=[route.source,...connected,route.target];
+    }
+    if(!path||path.length<2)return '';
+    const points=path.map(point=>`${(point.x+0.5)*100},${(point.y+0.5)*100}`).join(' ');
+    const color=RAILWAY_COLOR_VALUES[RAILWAY_COLORS.indexOf(route.color)]||'#7c4dff';
+    return `<polyline points="${points}" stroke="${color}"></polyline>`;
+  }).join('');
+  if(!polylines)return '';
+  return `<svg class="trajectory-preview rail-trajectory-preview" viewBox="0 0 ${puzzle.columns*100} ${puzzle.rows*100}" preserveAspectRatio="none" aria-hidden="true">${polylines}</svg>`;
 }
 function renderInteractivePuzzle(){
   if(!interactivePuzzle)return;
@@ -4331,20 +5094,22 @@ function renderInteractivePuzzle(){
       return `<div class="rail-cell">${rails}${depotIcon}${targetIcon}${trainIcon}</div>`;
     }).join('');
     const single=interactivePuzzle.trainCount===1;
-    board=`<p>${tr(single?'railwayNetworkSingle':'railwayNetworkInstruction')}</p>${interactivePuzzle.feedback?`<p class="rail-feedback-top" role="status" aria-live="assertive">${interactivePuzzle.feedback}</p>`:''}<div class="rail-board-scroll"><div class="rail-board" style="--rail-cols:${interactivePuzzle.columns};--rail-rows:${interactivePuzzle.rows}" aria-label="${tr('railwayControl')}">${cells}</div></div><p class="rail-route-status" aria-live="polite">${interactivePuzzle.moving?tr(single?'railwayMovingSingle':'railwayMoving'):tr(single?'railwayReadySingle':'railwayReady')}</p><div class="rail-controls"><button class="alt rail-go-button" onclick="advanceRailwayTrains()" ${interactivePuzzle.finished||interactivePuzzle.moving?'disabled':''}>${tr(single?'railwayLaunchSingle':'railwayLaunch')}</button></div>`;
+    board=`<p data-speak>${tr(single?'railwayNetworkSingle':'railwayNetworkInstruction')}</p>${interactivePuzzle.feedback?`<p class="rail-feedback-top" role="status" aria-live="assertive">${interactivePuzzle.feedback}</p>`:''}<div class="rail-board-scroll"><div class="rail-board-wrap"><div class="rail-board" style="--rail-cols:${interactivePuzzle.columns};--rail-rows:${interactivePuzzle.rows}" aria-label="${tr('railwayControl')}">${cells}</div>${railwayTrajectorySvg(interactivePuzzle)}</div></div><p class="rail-route-status" aria-live="polite">${interactivePuzzle.moving?tr(single?'railwayMovingSingle':'railwayMoving'):tr(single?'railwayReadySingle':'railwayReady')}</p><div class="rail-controls"><button class="alt rail-go-button" onclick="advanceRailwayTrains()" ${interactivePuzzle.finished||interactivePuzzle.moving?'disabled':''}>${tr(single?'railwayLaunchSingle':'railwayLaunch')}</button></div>`;
   }
-  const hint=interactivePuzzle.hint?`<p class="learning-hint" aria-live="polite">${tr(interactivePuzzle.hint)}</p>`:'<p class="learning-hint" aria-live="polite"></p>';
+  const hint=interactivePuzzle.hint?`<p class="learning-hint" data-speak aria-live="polite">${tr(interactivePuzzle.hint)}</p>`:'<p class="learning-hint" aria-live="polite"></p>';
   const feedback=id==='railwayControl'?'':interactivePuzzle.feedback?`<p class="play-status">${interactivePuzzle.feedback}</p>`:'<p class="play-status"></p>';
   const continueLabel=isAgeAdaptedStageGame(id)?miniGameStageContinueLabel(id):tr('next');
   $('#gameContent').classList.toggle('railway-game',id==='railwayControl');
-  $('#gameContent').innerHTML=`<h2>${tr(MINI_GAMES.find(game=>game.id===id).name)}</h2>${renderAgeAdaptedStageBanner(id)}<p>${interactiveGamePrompt(id)}</p><section class="interactive-puzzle${id==='railwayControl'?' railway-puzzle':''}">${board}${hint}<div class="puzzle-controls"><button class="ghost" onclick="showInteractiveHint()">${tr('hintButton')}</button></div>${feedback}</section><button class="ghost" onclick="backFromGame()" data-i18n="back">${tr('back')}</button>`;
+  $('#gameContent').innerHTML=`<h2 data-speak>${tr(MINI_GAMES.find(game=>game.id===id).name)}</h2>${renderAgeAdaptedStageBanner(id)}<p data-speak>${interactiveGamePrompt(id)}</p><section class="interactive-puzzle${id==='railwayControl'?' railway-puzzle':''}">${board}${hint}<div class="puzzle-controls">${speakButtonHtml()}<button class="ghost" onclick="showInteractiveHint()">${tr('hintButton')}</button></div>${feedback}</section><button class="ghost" onclick="backFromGame()" data-i18n="back">${tr('back')}</button>`;
   const newRailScroll=$('#gameContent .rail-board-scroll');
   if(newRailScroll)newRailScroll.scrollLeft=railScrollLeft;
   if(stage)stage.scrollTop=stageScrollTop;
-  if(interactivePuzzle.won){
+  if(interactivePuzzle.won&&!interactivePuzzle.celebrationShown){
+    interactivePuzzle.celebrationShown=true;
     const stageProgress=isAgeAdaptedStageGame(id)?` ${miniGameStageProgress(id)}`:'';
     showGameFeedback(`${tr('correct')} ${interactivePuzzle.newStar?tr('starEarned'):''} ${tr(interactivePuzzle.successKey)}${stageProgress}`,
-      continueLabel,continueInteractivePuzzle,true);
+      continueLabel,continueInteractivePuzzle,true,null,null,
+      {stars:interactivePuzzle.celebrationStars??undefined,celebration:true});
   }else if(interactivePuzzle.finished){
     showGameFeedback(interactivePuzzle.feedback,tr('puzzleRetry'),()=>startInteractivePuzzle(id));
   }
@@ -4356,6 +5121,13 @@ function showInteractiveHint(){
 }
 function completeInteractivePuzzle(successKey){
   interactivePuzzle.finished=true;interactivePuzzle.won=true;interactivePuzzle.successKey=successKey;
+  const puzzle=interactivePuzzle;
+  let accuracy=null;
+  if(puzzle.id==='physicsPaths'&&puzzle.maxTurns)accuracy=1-puzzle.turns/(puzzle.maxTurns*1.4);
+  else if(puzzle.id==='gridSokoban'&&puzzle.initialBoxDistance)accuracy=puzzle.initialBoxDistance/Math.max(puzzle.initialBoxDistance,puzzle.pushes||puzzle.initialBoxDistance);
+  else if(puzzle.id==='codeBreaker'&&puzzle.maxGuesses)accuracy=1-(puzzle.guesses.length-1)/puzzle.maxGuesses;
+  else if(puzzle.id==='railwayControl'&&puzzle.trackTiles?.length)accuracy=puzzle.trackTiles.length/Math.max(puzzle.trackTiles.length,puzzle.routeTurns||puzzle.trackTiles.length);
+  puzzle.celebrationStars=accuracy===null?null:starsForAccuracy(accuracy);
   interactivePuzzle.newStar=awardInteractivePuzzleStar();renderInteractivePuzzle();
 }
 function rotatePathTile(index){
@@ -4420,7 +5192,7 @@ const ESCAPE_KEY_ROOMS=[
   {objects:['🐉','🔥','💎','🥚','🪨','🕯️','🦇','🧰'],target:3,window:'🌋',wall:'#6b4c58',floor:'#755546',clues:{en:['Something precious is carefully guarded in the dragon’s cave.','It has not hatched yet.','Look for a smooth oval shape tucked somewhere warm.','A young dragon is waiting inside its shell.','Find the speckled treasure that may soon crack open.'],he:['דבר יקר נשמר בקפידה במערת הדרקון.','הוא עדיין לא בקע.','חפשו צורה סגלגלה וחלקה שמונחת במקום חמים.','דרקון צעיר מחכה בתוך הקליפה שלו.','מצאו את האוצר המנוקד שעשוי להיסדק בקרוב.'],ru:['В пещере дракона бережно охраняют нечто ценное.','Оно ещё не вылупилось.','Ищи гладкую овальную вещь в тёплом месте.','Внутри скорлупы ждёт маленький дракон.','Найди пятнистое сокровище, которое скоро может треснуть.']}},
   {objects:['📅','⏳','🕰️','🌀','🧭','⚙️','🚪','📜'],target:1,window:'🌀',wall:'#b8add7',floor:'#897a9c',clues:{en:['A keepsake slipped out of its place during the time jump.','It measures something that never stands still.','Look for an object with two glass chambers.','Tiny grains fall from one side to the other.','Find the timer that marks time with falling sand.'],he:['מזכרת נשמטה ממקומה בזמן הקפיצה בזמן.','היא מודדת דבר שאינו עוצר לרגע.','חפשו חפץ עם שני חלקי זכוכית.','גרגרים קטנים נופלים מחלק אחד לאחר.','מצאו את כלי המדידה שבו החול זורם ומסמן את הזמן.'],ru:['Во время прыжка во времени с места выпала памятная вещь.','Она измеряет то, что никогда не останавливается.','Ищи предмет с двумя стеклянными камерами.','Мелкие крупинки пересыпаются из одной части в другую.','Найди прибор, который отсчитывает время падающим песком.']}}
 ];
-let escapeRoomIndex=0,escapeRoomSolved=false,escapeRoomStarEarned=false,escapeRoomAnswer='',escapeRoomAnswerIndex=-1,escapeRoomExplanation='',escapeRoomPhase='stations',escapeRoomCodeParts=[],escapeCodeInput=[],escapeCodeActiveIndex=0,escapeCodeFeedback='';
+let escapeRoomIndex=0,escapeRoomMistakes=0,escapeCelebrationShown=false,escapeRoomSolved=false,escapeRoomStarEarned=false,escapeRoomAnswer='',escapeRoomAnswerIndex=-1,escapeRoomExplanation='',escapeRoomPhase='stations',escapeRoomCodeParts=[],escapeCodeInput=[],escapeCodeActiveIndex=0,escapeCodeFeedback='';
 const ESCAPE_ROOM_CODE_COLORS={
   yellow:{label:'escapeColorYellow',icon:'🟡'},green:{label:'escapeColorGreen',icon:'🟢'},
   red:{label:'escapeColorRed',icon:'🔴'},gray:{label:'escapeColorGray',icon:'⚪'},
@@ -4503,7 +5275,7 @@ function createEscapeRoomPuzzle(language=currentLanguage,activityIndex=selectedL
   return {prompt,answer,explanation,codeValue,options:rotated,answerIndex:rotated.indexOf(answer)};
 }
 function startEscapeRoom(){
-  escapeRoomIndex=0;
+  escapeRoomIndex=0;escapeRoomMistakes=0;escapeCelebrationShown=false;
   escapeRoomSolved=false;
   escapeRoomStarEarned=false;
   escapeRoomPhase='stations';
@@ -4538,7 +5310,7 @@ function renderEscapeRoom(){
   questionHintCount=0;
   const progress=Array.from({length:stationCount},(_,index)=>`<span class="${index<escapeRoomIndex?'done':''}">${index+1}</span>`).join('');
   const progressLabel=tr('escapeRoomProgress',{n:escapeRoomIndex+1,total:stationCount,room:activity});
-  $('#gameContent').innerHTML=`<h2>${tr('escapeRooms')}</h2><h3>${activity}</h3><div class="escape-scene" aria-hidden="true"><div class="scene-window">🌙</div><div class="scene-shelf">📚 🧪</div><div class="scene-door">🚪🔒</div><div class="scene-desk">🔍 📦 🕯️</div></div><div class="escape-progress" aria-label="${progressLabel}">${progress}</div><section class="escape-room"><b>${progressLabel}</b><p>${tr('escapePrompt')}</p><div id="learningQuestion" class="escape-riddle">${puzzle.prompt}</div><div class="answer-grid">${puzzle.options.map((option,index)=>`<button data-answer-index="${index}" onclick="answerEscapeRoom(this)">${option}</button>`).join('')}</div><div class="learning-tools"><button class="ghost" onclick="revealLearningHint()" data-i18n="hintButton">${tr('hintButton')}</button></div><p id="learningHint" class="learning-hint" aria-live="polite"></p><p id="learningFeedback" class="play-status" aria-live="polite"></p></section><button class="ghost" onclick="backFromGame()" data-i18n="back">${tr('back')}</button>`;
+  $('#gameContent').innerHTML=`<h2>${tr('escapeRooms')}</h2><h3>${activity}</h3><div class="escape-scene" aria-hidden="true"><div class="scene-window">🌙</div><div class="scene-shelf">📚 🧪</div><div class="scene-door">🚪🔒</div><div class="scene-desk">🔍 📦 🕯️</div></div><div class="escape-progress" aria-label="${progressLabel}">${progress}</div><section class="escape-room"><b>${progressLabel}</b><p data-speak>${tr('escapePrompt')}</p><div id="learningQuestion" data-speak class="escape-riddle">${puzzle.prompt}</div><div class="answer-grid">${puzzle.options.map((option,index)=>`<button data-answer-index="${index}" onclick="answerEscapeRoom(this)">${option}</button>`).join('')}</div><div class="learning-tools">${speakButtonHtml()}<button class="ghost" onclick="revealLearningHint()" data-i18n="hintButton">${tr('hintButton')}</button></div><p id="learningHint" class="learning-hint" data-speak aria-live="polite"></p><p id="learningFeedback" class="play-status" aria-live="polite"></p></section><button class="ghost" onclick="backFromGame()" data-i18n="back">${tr('back')}</button>`;
   if(escapeRoomSolved)renderEscapeRoomSuccess();
 }
 function renderEscapeCodeLock(){
@@ -4587,6 +5359,7 @@ function checkEscapeCode(){
     renderEscapeRoom();
     return;
   }
+  escapeRoomMistakes++;
   escapeCodeFeedback=tr('escapeCodeWrong');
   renderEscapeCodeLock();
 }
@@ -4602,7 +5375,11 @@ function enterEscapeCode(){
 function renderEscapeComplete(){
   const code=escapeRoomCodeParts.map(escapeRoomCodeToken).join(' · ');
   $('#gameContent').innerHTML=`<section class="escape-room escape-complete"><h2>🔓 ${tr('escapeExitOpen')}</h2><p>${tr('escapeComplete')}</p><div class="escape-code-result" dir="auto">${code}</div><button class="ghost" onclick="backFromGame()" data-i18n="back">${tr('back')}</button></section>`;
-  showGameFeedback(tr('escapeComplete'),gameActivityAdvanceLabel('escapeRoom'),()=>advanceGameActivity('escapeRoom'),true);
+  if(escapeCelebrationShown)return;
+  escapeCelebrationShown=true;
+  const stations=escapeRoomStationCount();
+  const stars=starsForAccuracy(stations/(stations+escapeRoomMistakes));
+  showGameFeedback(tr('escapeComplete'),gameActivityAdvanceLabel('escapeRoom'),()=>advanceGameActivity('escapeRoom'),true,null,null,{stars,celebration:true});
 }
 function awardEscapeRoomStar(){
   if(!Array.isArray(S.completedEscapeRooms))S.completedEscapeRooms=[];
@@ -4639,6 +5416,7 @@ function answerEscapeRoom(button){
   const buttons=document.querySelectorAll('#gameContent .answer-grid button');
   buttons.forEach(item=>item.disabled=true);
   if(Number(button.dataset.answerIndex)!==escapeRoomAnswerIndex){
+    escapeRoomMistakes++;button.classList.add('answer-wrong');playFeedbackSound('wrong');
     revealLearningHint();
     showGameFeedback(tr('tryAgain'),tr('tryAgain'),retryLearningAnswer);
     return;
@@ -4926,7 +5704,7 @@ function createWordSearchPuzzle(activity,level){
   for(const row of grid)for(let column=0;column<row.length;column++){
     if(!row[column])row[column]=alphabet[Math.floor(Math.random()*alphabet.length)];
   }
-  return {size:config.size,grid,words:shuffledItems(placed),selected:[],found:new Set(),status:'',difficultyLevel};
+  return {size:config.size,grid,words:shuffledItems(placed),selected:[],found:new Set(),status:'',difficultyLevel,mistakes:0};
 }
 function renderWordSearchGame(){
   const puzzle=wordSearchPuzzle,foundCells=new Set(),promptKey=`wordSearchPrompt${['Simple','Medium','Complex'][puzzle.difficultyLevel-1]}`;
@@ -4938,10 +5716,12 @@ function renderWordSearchGame(){
   }).join('');
   const words=puzzle.words.map(item=>`<li class="${puzzle.found.has(item.word)?'found':''}">${item.word}</li>`).join('');
   const complete=puzzle.found.size===puzzle.words.length;
-  $('#gameContent').innerHTML=`<h2>${tr('wordSearch')} - ${activityNames('wordSearch',currentLanguage)[selectedLevel]}</h2>${renderAgeAdaptedStageBanner('wordSearch')}<p>${tr('wordSearchGrid',{size:puzzle.size,cols:puzzle.size,words:puzzle.words.length})}</p><p data-i18n="${promptKey}">${tr(promptKey)}</p><ul class="word-search-words">${words}</ul><div class="word-search-board" style="--word-grid-size:${puzzle.size}" aria-label="${tr('wordSearch')}">${cells}</div><p class="play-status" aria-live="polite">${complete?tr('wordSearchComplete'):puzzle.status||progress}</p><div class="puzzle-controls"><button class="ghost" onclick="clearWordSearchSelection()" data-i18n="wordSearchClear">${tr('wordSearchClear')}</button></div>`;
-  if(complete){
+  $('#gameContent').innerHTML=`<h2 data-speak>${tr('wordSearch')} - ${activityNames('wordSearch',currentLanguage)[selectedLevel]}</h2>${renderAgeAdaptedStageBanner('wordSearch')}<p>${tr('wordSearchGrid',{size:puzzle.size,cols:puzzle.size,words:puzzle.words.length})}</p><p data-i18n="${promptKey}" data-speak>${tr(promptKey)}</p>${speakButtonHtml()}<ul class="word-search-words">${words}</ul><div class="word-search-board" style="--word-grid-size:${puzzle.size}" aria-label="${tr('wordSearch')}">${cells}</div><p class="play-status" aria-live="polite">${complete?tr('wordSearchComplete'):puzzle.status||progress}</p><div class="puzzle-controls"><button class="ghost" onclick="clearWordSearchSelection()" data-i18n="wordSearchClear">${tr('wordSearchClear')}</button></div>`;
+  if(complete&&!puzzle.celebrationShown){
+    puzzle.celebrationShown=true;
+    const stars=starsForAccuracy(puzzle.words.length/(puzzle.words.length+(puzzle.mistakes||0)));
     showGameFeedback(`${tr('wordSearchComplete')} ${miniGameStageProgress('wordSearch')}`,
-      miniGameStageContinueLabel('wordSearch'),()=>advanceAgeAdaptedStage('wordSearch'),true);
+      miniGameStageContinueLabel('wordSearch'),()=>advanceAgeAdaptedStage('wordSearch'),true,null,null,{stars,celebration:true});
   }else if(puzzle.status===tr('wordSearchTryAgain')){
     showGameFeedback(tr('tryAgain'),tr('tryAgain'),clearWordSearchSelection);
   }
@@ -4965,7 +5745,7 @@ function selectWordSearchCell(index){
       if(puzzle.found.has(item.word))return false;
       return item.word.startsWith(spelling);
     });
-    if(!canContinue){puzzle.selected=[];puzzle.status=tr('wordSearchTryAgain')}
+    if(!canContinue){puzzle.selected=[];puzzle.mistakes=(puzzle.mistakes||0)+1;puzzle.status=tr('wordSearchTryAgain');playFeedbackSound('wrong')}
     else puzzle.status=tr('wordSearchFound',{found:puzzle.found.size,total:puzzle.words.length});
   }
   renderWordSearchGame();
@@ -6112,6 +6892,10 @@ function createRiddle(level){
 }
 let genericAnswer=null,memoryCards=[],memoryOpen=[],memoryMatched=new Set(),traceHasInk=false,riddleQuestionIndex=0,questionHintCount=0;
 let learningAnsweredQuestions=new Set();
+let learningAccuracyStats={key:'',firstTryCorrect:0,wrongAttempts:0,wrongQuestions:new Set(),countedCorrect:new Set()};
+function resetLearningAccuracyStats(key=''){
+  learningAccuracyStats={key,firstTryCorrect:0,wrongAttempts:0,wrongQuestions:new Set(),countedCorrect:new Set()};
+}
 function assertValidLearningQuestion(id,question,answer,options){
   const plainQuestion=String(question??'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
   const choices=Array.isArray(options)?options.map(option=>String(option)): [];
@@ -6170,7 +6954,7 @@ function playLearningGame(id,level){
   const previousButton=learningGameHasTenQuestions(id)&&riddleQuestionIndex>0
     ?`<button class="ghost" onclick="previousLearningQuestion()" data-i18n="previousQuestion">${tr('previousQuestion')}</button>`:'';
   const activityTitle=id==='math'?` - ${activityNames('math',currentLanguage)[level]}`:'';
-  $('#gameContent').innerHTML=`<h2 data-i18n="${game.name}">${game.icon} ${tr(game.name)}${activityTitle}</h2><p>${questionLabel}</p><p data-i18n="${promptKey}">${prompt}</p><div id="learningQuestion" class="${questionClass}" dir="${questionDirection}" style="font-size:${['storyMath','scienceQuest','logicQuest','riddles'].includes(id)?'18':'32'}px">${questionHtml}</div><div class="answer-grid">${options.map(option=>`<button${id==='math'?' class="math-answer" dir="ltr"':''} data-answer="${encodeURIComponent(option)}" onclick="answerLearningGame(this)">${option}</button>`).join('')}</div><div class="learning-tools">${previousButton}<button class="ghost" onclick="revealLearningHint()" data-i18n="hintButton">${tr('hintButton')}</button></div><p id="learningHint" class="learning-hint" aria-live="polite"></p><p id="learningFeedback" class="play-status" aria-live="polite"></p>`;
+  $('#gameContent').innerHTML=`<h2 data-i18n="${game.name}">${game.icon} ${tr(game.name)}${activityTitle}</h2><p>${questionLabel}</p><p data-i18n="${promptKey}" data-speak>${prompt}</p><div id="learningQuestion" data-speak class="${questionClass}" dir="${questionDirection}" style="font-size:${['storyMath','scienceQuest','logicQuest','riddles'].includes(id)?'18':'32'}px">${questionHtml}</div><div class="answer-grid">${options.map(option=>`<button${id==='math'?' class="math-answer" dir="ltr"':''} data-answer="${encodeURIComponent(option)}" onclick="answerLearningGame(this)">${option}</button>`).join('')}</div><div class="learning-tools">${previousButton}${speakButtonHtml()}<button class="ghost" onclick="revealLearningHint()" data-i18n="hintButton">${tr('hintButton')}</button></div><p id="learningHint" class="learning-hint" data-speak aria-live="polite"></p><p id="learningFeedback" class="play-status" aria-live="polite"></p>`;
 }
 function revealLearningHint(){
   const question=$('#learningQuestion'),feedback=$('#learningHint');
@@ -6233,30 +7017,55 @@ function makeChoices(answer,min,max){
   return [...values].sort(()=>Math.random()-.5);
 }
 function answerLearningGame(button){
+  stopSpeech();
   clearLearningHint();
   const answer=decodeURIComponent(button.dataset.answer);
   document.querySelectorAll('.answer-grid button').forEach(item=>item.disabled=true);
   const correct=answer===genericAnswer;
   const questionKey=`${selectedMiniGame}:${selectedLevel}:${riddleQuestionIndex}`;
+  const activityKey=`${selectedMiniGame}:${selectedLevel}`;
+  if(learningAccuracyStats.key!==activityKey)resetLearningAccuracyStats(activityKey);
+  const animatedFeedback=['math','words'].includes(selectedMiniGame);
+  const delay=prefersReducedMotion()?120:680;
   if(correct&&!learningAnsweredQuestions.has(questionKey)){
     learningAnsweredQuestions.add(questionKey);
     queueProfileStarReward(1,newProfileRewardId());
   }
   if(!correct){
+    learningAccuracyStats.wrongAttempts++;
+    learningAccuracyStats.wrongQuestions.add(questionKey);
     revealLearningHint();
-    showGameFeedback(tr('tryAgain'),tr('tryAgain'),retryLearningAnswer);
+    if(animatedFeedback){
+      button.classList.add('answer-wrong');
+      playFeedbackSound('wrong');
+      setTimeout(()=>{if(document.contains(button))showGameFeedback(tr('tryAgain'),tr('tryAgain'),retryLearningAnswer)},delay);
+    }else showGameFeedback(tr('tryAgain'),tr('tryAgain'),retryLearningAnswer);
     return;
   }
-  if(learningGameHasTenQuestions(selectedMiniGame)){
-    if(riddleQuestionIndex===9){
-      const completionKey=selectedMiniGame==='riddles'?'riddleComplete':selectedMiniGame==='scienceQuest'?'scienceComplete':'learningComplete';
-      showGameFeedback(`${tr('correct')} ${tr('starEarned')} ${tr(completionKey)}`,gameActivityAdvanceLabel(),()=>advanceGameActivity(),true);
+  if(!learningAccuracyStats.countedCorrect.has(questionKey)){
+    learningAccuracyStats.countedCorrect.add(questionKey);
+    if(!learningAccuracyStats.wrongQuestions.has(questionKey))learningAccuracyStats.firstTryCorrect++;
+  }
+  const finishCorrect=()=>{
+    if(learningGameHasTenQuestions(selectedMiniGame)){
+      if(riddleQuestionIndex===9){
+        const completionKey=selectedMiniGame==='riddles'?'riddleComplete':selectedMiniGame==='scienceQuest'?'scienceComplete':'learningComplete';
+        const stars=starsForAccuracy(learningAccuracyStats.firstTryCorrect/10);
+        showGameFeedback(`${tr('correct')} ${tr('starEarned')} ${tr(completionKey)}`,gameActivityAdvanceLabel(),()=>advanceGameActivity(),true,null,null,{stars,celebration:true});
+        return;
+      }
+      showGameFeedback(`${tr('correct')} ${tr('starEarned')}`,tr('next'),nextRiddleQuestion,true);
       return;
     }
-    showGameFeedback(`${tr('correct')} ${tr('starEarned')}`,tr('next'),nextRiddleQuestion,true);
-    return;
-  }
-  showGameFeedback(`${tr('correct')} ${tr('starEarned')}`,gameActivityAdvanceLabel(),()=>advanceGameActivity(),true);
+    const stars=starsForAccuracy(learningAccuracyStats.firstTryCorrect/Math.max(1,learningAccuracyStats.countedCorrect.size));
+    showGameFeedback(`${tr('correct')} ${tr('starEarned')}`,gameActivityAdvanceLabel(),()=>advanceGameActivity(),true,null,null,{stars,celebration:true});
+  };
+  if(animatedFeedback){
+    button.classList.add('answer-correct');
+    $('#learningQuestion')?.classList.add('question-celebrate');
+    playFeedbackSound('correct');
+    setTimeout(()=>{if(document.contains(button))finishCorrect()},delay);
+  }else finishCorrect();
 }
 function nextRiddleQuestion(){
   if(!learningGameHasTenQuestions(selectedMiniGame)||riddleQuestionIndex>=9)return;
@@ -6271,7 +7080,7 @@ function previousLearningQuestion(){
 function retryLearningAnswer(){
   const buttons=document.querySelectorAll('#gameContent .answer-grid button');
   if(!buttons.length)return;
-  buttons.forEach(button=>{if(!button.hidden)button.disabled=false});
+  buttons.forEach(button=>{button.classList.remove('answer-wrong');if(!button.hidden)button.disabled=false});
   $('#learningFeedback').textContent='';
   [...buttons].find(button=>!button.hidden)?.focus();
 }
@@ -6290,22 +7099,47 @@ const MEMORY_ICON_SETS=[
   ['🐠','🪼','🦈','🦐','🐚','🦑']
 ];
 function memoryPairCountForAge(){return [0,3,4,6][childDifficultyLevel(S.childAgeBand)]}
+function finishMemoryPeek(){
+  if(memoryPeekTimer!==null){clearTimeout(memoryPeekTimer);memoryPeekTimer=null}
+  if(!memoryPeeking)return;
+  memoryPeeking=false;
+  memoryCards.forEach((_,index)=>{
+    if(memoryMatched.has(index)||memoryOpen.includes(index))return;
+    const card=$(`#memory${index}`);
+    if(card){card.textContent='⭐';card.classList.remove('peek','open');card.disabled=false}
+  });
+  const status=$('#memoryStatus');
+  if(status&&status.textContent===tr('memoryPeek'))status.textContent='';
+}
 function renderMemory(){
   const icons=MEMORY_ICON_SETS[selectedLevel].slice(0,memoryPairCountForAge());
   if(memoryMismatchTimer!==null){clearTimeout(memoryMismatchTimer);memoryMismatchTimer=null}
+  if(memoryPeekTimer!==null){clearTimeout(memoryPeekTimer);memoryPeekTimer=null}
   memoryCards=[...icons,...icons].sort(()=>Math.random()-.5);
-  memoryOpen=[];memoryMatched=new Set();miniGameScene='play';go('gameStage');
-  $('#gameContent').innerHTML=`<h2 data-i18n="memory">🃏 ${tr('memory')}</h2><p data-i18n="matchPrompt">${tr('matchPrompt')}</p><div class="grid memory-grid">${memoryCards.map((_,i)=>`<button id="memory${i}" class="tile memory-card" onclick="flipMemoryCard(${i})" aria-label="Memory card ${i+1}">⭐</button>`).join('')}</div><p id="memoryStatus" aria-live="polite"></p>`;
+  memoryOpen=[];memoryMatched=new Set();memoryMoves=0;memoryMismatches=0;memoryPeeking=true;miniGameScene='play';go('gameStage');
+  $('#gameContent').innerHTML=`<h2 data-i18n="memory" data-speak>🃏 ${tr('memory')}</h2><p data-i18n="matchPrompt" data-speak>${tr('matchPrompt')}</p>${speakButtonHtml()}<div class="grid memory-grid">${memoryCards.map((icon,i)=>`<button id="memory${i}" class="tile memory-card peek open" onclick="flipMemoryCard(${i})" aria-label="Memory card ${i+1}" disabled>${icon}</button>`).join('')}</div><p id="memoryStatus" aria-live="polite">${tr('memoryPeek')}</p>`;
+  memoryPeekTimer=setTimeout(finishMemoryPeek,1400+icons.length*220);
 }
 function flipMemoryCard(index){
-  if(memoryMatched.has(index)||memoryOpen.includes(index)||memoryOpen.length===2)return;
+  if(memoryPeeking||memoryMatched.has(index)||memoryOpen.includes(index)||memoryOpen.length===2)return;
   memoryOpen.push(index);const card=$(`#memory${index}`);card.textContent=memoryCards[index];card.classList.add('open');
   if(memoryOpen.length===2){
+    memoryMoves++;
     const [a,b]=memoryOpen;
     if(memoryCards[a]===memoryCards[b]){
       memoryMatched.add(a);memoryMatched.add(b);memoryOpen=[];$(`#memory${a}`)?.classList.add('matched');$(`#memory${b}`)?.classList.add('matched');
-      if(memoryMatched.size===memoryCards.length)showGameFeedback(tr('memoryComplete'),gameActivityAdvanceLabel('memory'),()=>advanceGameActivity('memory'),true);
-    }else scheduleMemoryMismatch();
+      playFeedbackSound('match');
+      if(memoryMatched.size===memoryCards.length){
+        const pairs=memoryCards.length/2;
+        const stars=starsForAccuracy(pairs/Math.max(pairs,memoryMoves));
+        setTimeout(()=>{if(selectedMiniGame==='memory'&&miniGameScene==='play')showGameFeedback(tr('memoryComplete'),gameActivityAdvanceLabel('memory'),()=>advanceGameActivity('memory'),true,null,null,{stars,celebration:true})},prefersReducedMotion()?80:420);
+      }
+    }else{
+      memoryMismatches++;
+      $(`#memory${a}`)?.classList.add('memory-wrong');$(`#memory${b}`)?.classList.add('memory-wrong');
+      playFeedbackSound('wrong');
+      scheduleMemoryMismatch();
+    }
   }
 }
 function scheduleMemoryMismatch(){
@@ -6314,8 +7148,8 @@ function scheduleMemoryMismatch(){
   memoryMismatchTimer=setTimeout(()=>{
     memoryMismatchTimer=null;
     const first=$(`#memory${a}`),second=$(`#memory${b}`);
-    if(first){first.textContent='⭐';first.classList.remove('open')}
-    if(second){second.textContent='⭐';second.classList.remove('open')}
+    if(first){first.textContent='⭐';first.classList.remove('open','memory-wrong')}
+    if(second){second.textContent='⭐';second.classList.remove('open','memory-wrong')}
     memoryOpen=[];
   },750);
 }
@@ -6335,7 +7169,7 @@ function renderLetterTrace(level){
   const letters=traceLetterGroups(currentLanguage,traceLetterStyle)[level],letter=letters[traceLetterIndex];
   if(!letter)throw new Error(`Missing letter ${traceLetterIndex+1} in activity ${level+1}`);
   traceHasInk=false;traceDistance=0;go('gameStage');
-  $('#gameContent').innerHTML=`<h2 data-i18n="letters">✍️ ${tr('letters')}</h2><p>${tr('traceProgress',{n:traceLetterIndex+1,total:letters.length})}</p><p data-i18n="tracePrompt">${tr('tracePrompt')}</p><p id="traceStatus" aria-live="polite"></p><div class="trace-wrap"><canvas id="traceCanvas" class="trace-canvas" width="320" height="320" aria-label="${tr('traceLetter')}: ${letter}"></canvas><canvas id="traceGuide" class="trace-guide" width="320" height="320" aria-hidden="true"></canvas></div><button class="ghost" onclick="clearTrace()" data-i18n="clear">${tr('clear')}</button> <button class="alt" onclick="finishTrace()" data-i18n="check">${tr('check')}</button>`;
+  $('#gameContent').innerHTML=`<h2 data-i18n="letters" data-speak>✍️ ${tr('letters')}</h2><p>${tr('traceProgress',{n:traceLetterIndex+1,total:letters.length})}</p><p data-i18n="tracePrompt" data-speak>${tr('tracePrompt')}</p>${speakButtonHtml()}<p id="traceStatus" aria-live="polite"></p><div class="trace-wrap"><canvas id="traceCanvas" class="trace-canvas" width="320" height="320" aria-label="${tr('traceLetter')}: ${letter}"></canvas><canvas id="traceGuide" class="trace-guide" width="320" height="320" aria-hidden="true"></canvas></div><button class="ghost" onclick="clearTrace()" data-i18n="clear">${tr('clear')}</button> <button class="alt" onclick="finishTrace()" data-i18n="check">${tr('check')}</button>`;
   const canvas=$('#traceCanvas'),context=canvas.getContext('2d',{willReadFrequently:true});let drawing=false;
   const guide=$('#traceGuide').getContext('2d',{willReadFrequently:true});
   if(!context||!guide)throw new Error('Could not prepare the letter tracing canvas.');
@@ -6905,7 +7739,7 @@ function faceMaskFromHints(hints,sc){
   const m=new Uint8Array(P);let any=false;
   for(const b of hints){
     if(!b||!(b.width>0)||!(b.height>0))continue;
-    const cx=(b.x+b.width/2)*sc,cy=(b.y+b.height*0.45)*sc,rx=b.width*sc*0.72,ry=b.height*sc*0.82;
+    const cx=(b.x+b.width/2)*sc,cy=(b.y+b.height*0.45)*sc,rx=b.width*sc*0.62,ry=b.height*sc*0.72;
     for(let y=Math.max(0,Math.floor(cy-ry));y<Math.min(N,Math.ceil(cy+ry));y++)
       for(let x=Math.max(0,Math.floor(cx-rx));x<Math.min(N,Math.ceil(cx+rx));x++){
         const dx=(x-cx)/rx,dy=(y-cy)/ry;if(dx*dx+dy*dy<=1){m[y*N+x]=1;any=true}
@@ -6955,10 +7789,15 @@ function faceMaskFromSkin(R,G,B){
   return dilate(erode(dilate(m,5),5),4);
 }
 function fineFaceLines(R,G,B,Y,FM){
-  const smooth=bilateral(R,G,B,Y,3,2.5,24)[3],local=Float32Array.from(smooth);
-  blurPlane(local,12);
-  for(let i=0;i<P;i++)if(FM[i])smooth[i]=Math.max(0,Math.min(255,128+(smooth[i]-local[i])*3.7));
-  const blurred=gauss(smooth,1.3),gx=new Float32Array(P),gy=new Float32Array(P);
+  /* Calm face pass: a coloring page needs the head outline, hairline, eyes, nose
+     and mouth as a few bold strokes - not every shading change on the skin.
+     Strong smoothing + mild local contrast + only the strongest edges. */
+  const sm4=bilateral(R,G,B,Y,3,3,42),smooth=sm4[3];
+  for(let i=0;i<P;i++)smooth[i]+=0.5*(sm4[0][i]-sm4[1][i]); /* lips vs skin is a colour step */
+  const local=Float32Array.from(smooth);
+  blurPlane(local,16);
+  for(let i=0;i<P;i++)if(FM[i])smooth[i]=Math.max(0,Math.min(255,128+(smooth[i]-local[i])*2.2));
+  const blurred=gauss(smooth,2.0),gx=new Float32Array(P),gy=new Float32Array(P);
   const magnitude=new Float32Array(P),nms=new Float32Array(P);
   let maxMagnitude=0;
   for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){
@@ -6983,9 +7822,9 @@ function fineFaceLines(R,G,B,Y,FM){
   for(let i=0;i<P;i++)if(FM[i]&&nms[i]>=2){hist[Math.min(255,nms[i]|0)]++;edgeCount++}
   if(!edgeCount)return new Uint8Array(P);
   let seen=0,high=12;
-  for(let k=255;k>=2;k--){seen+=hist[k];if(seen>=edgeCount*0.22){high=Math.max(7,k);break}}
-  high=Math.min(high,maxMagnitude*0.7);
-  const low=high*0.38,edges=new Uint8Array(P),queue=new Int32Array(P);
+  for(let k=255;k>=2;k--){seen+=hist[k];if(seen>=edgeCount*0.16){high=Math.max(9,k);break}}
+  high=Math.min(high,maxMagnitude*0.7,16); /* cap: strong hair/eyes must not price out the mouth/nose */
+  const low=high*0.5,edges=new Uint8Array(P),queue=new Int32Array(P);
   let head=0,tail=0;
   for(let i=0;i<P;i++)if(FM[i]&&nms[i]>=high){edges[i]=1;queue[tail++]=i}
   while(head<tail){
@@ -6998,8 +7837,13 @@ function fineFaceLines(R,G,B,Y,FM){
     }
   }
   const components=labelComps(dilate(edges,1));
-  for(let i=0;i<P;i++)if(edges[i]&&components.size[components.comp[i]]<30)edges[i]=0;
-  return edges;
+  const nc=components.size.length,bx0=new Int32Array(nc).fill(N),bx1=new Int32Array(nc),by0=new Int32Array(nc).fill(N),by1=new Int32Array(nc);
+  for(let i=0;i<P;i++)if(edges[i]){const c=components.comp[i],x=i%N,y=(i/N)|0;
+    if(x<bx0[c])bx0[c]=x;if(x>bx1[c])bx1[c]=x;if(y<by0[c])by0[c]=y;if(y>by1[c])by1[c]=y}
+  for(let i=0;i<P;i++)if(edges[i]){const c=components.comp[i];
+    if(components.size[c]<45||(bx1[c]-bx0[c]<12&&by1[c]-by0[c]<12))edges[i]=0}
+  /* bold main contours: thicken the surviving strokes by one pixel */
+  return dilate(edges,1);
 }
 function photoToLines(input,hints){
   try{
@@ -7060,6 +7904,7 @@ function photoToLines(input,hints){
     const sigR=(live?32:24)+(veryNoisy?14:noisy?7:0);
     let sm=bilateral(R,G,B,Y,3,2.5,sigR);
     sm=bilateral(sm[0],sm[1],sm[2],sm[3],3,2.5,sigR);
+    if(rawSkinFM)sm=bilateral(sm[0],sm[1],sm[2],sm[3],3,3,sigR+12); /* portrait: flatten skin/hair texture harder */
     if(veryNoisy)sm=bilateral(sm[0],sm[1],sm[2],sm[3],2,2,sigR);
     const [sR,sG,sB,sY]=sm;
     const gy=gauss(sY,1.1),g2=gauss(sY,2.6);
@@ -7082,21 +7927,23 @@ function photoToLines(input,hints){
       if(!FM&&rawSkinFM){
         const centerFM=centeredFaceMask();FM=new Uint8Array(P);
         for(let i=0;i<P;i++)if(centerFM[i]&&rawSkinFM[i])FM[i]=1;
-        FM=dilate(FM,18);
+        FM=dilate(FM,10);
       }
-      if(FM)fineLn=fineFaceLines(R,G,B,Y,FM);
+      if(FM)fineLn=fineFaceLines(sR,sG,sB,sY,FM);
     }catch(e){console.error('face pass failed',e);FM=null;fineLn=null}
     const build=(K,minArea,edgeKeep,edgeLen,modeR)=>{
       /* 1) colour regions: few, big, smooth-bordered */
       const key=modeFilter(kmeansLabels(sR,sG,sB,K),K,modeR,2);
       const comp=mergeSmall(labelComps(key),minArea,-1).comp;
       const ln=new Uint8Array(P);
+      const strongStep=(i,j)=>Math.abs(sY[i]-sY[j])+0.6*Math.abs(cRG[i]-cRG[j])+0.6*Math.abs(cBY[i]-cBY[j])>=24;
       for(let y=0;y<N;y++)for(let x=0;x<N;x++){
         const i=y*N+x,a=comp[i];
-        if(x<N-1&&comp[i+1]!==a){ln[i]=1;ln[i+1]=1}
-        if(y<N-1&&comp[i+N]!==a){ln[i]=1;ln[i+N]=1}
+        if(x<N-1&&comp[i+1]!==a&&!(FM&&FM[i]&&FM[i+1]&&!strongStep(i,i+1))){ln[i]=1;ln[i+1]=1}
+        if(y<N-1&&comp[i+N]!==a&&!(FM&&FM[i]&&FM[i+N]&&!strongStep(i,i+N))){ln[i]=1;ln[i+N]=1}
       }
-      /* Keep broad face-tone boundaries so smooth areas inside the face stay fillable separately. */
+      /* Inside the face only strong steps (hairline/lips/glasses) become borders;
+         skin-shading cluster borders are dropped - they fragmented the face. */
       /* 2) strong, long feature strokes (eyes, brows, mouth, outlines) */
       const fe=new Uint8Array(P);
       zeroCross(D,edgeKeep,noisy?3.4:2.5,fe);
@@ -7112,7 +7959,7 @@ function photoToLines(input,hints){
       const core=erode(ln,2);for(let i=0;i<P;i++)if(core[i])ln[i]=0;
       const clean=smoothMask(dilate(ln,1),0.42);
       const lc=labelComps(Int32Array.from(clean));
-      for(let i=0;i<P;i++)if(clean[i]&&lc.size[lc.comp[i]]<12&&!(FM&&FM[i]))clean[i]=0;
+      for(let i=0;i<P;i++)if(clean[i]&&lc.size[lc.comp[i]]<(FM&&FM[i]?36:12))clean[i]=0;
       return sealRegions(clean,40);
     };
     const stats=r=>{
@@ -7128,7 +7975,7 @@ function photoToLines(input,hints){
     for(let k=0;k<presets.length;k++){
       const q=presets[k];r=build(q[0],q[1],q[2],q[3],q[4]);
       const st=stats(r);
-      if(st.regions<=(FM?75:50)&&st.cover<=(FM?0.25:0.22)&&st.blob<=0.02)break;
+      if(st.regions<=(FM?58:50)&&st.cover<=(FM?0.21:0.22)&&st.blob<=0.02)break;
     }
     { /* nearly empty result: retry with more detail */
       const st=stats(r);
