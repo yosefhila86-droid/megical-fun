@@ -597,13 +597,6 @@ html.a11y-reduced-motion *,html.a11y-reduced-motion *:before,html.a11y-reduced-m
   <button class="alt" onclick="requestParentDashboard()" data-i18n="askParent">Ask a parent</button>
 </div></div>
 
-<div class="modal" id="gamePurchaseM"><div class="box">
-  <div style="font-size:40px">🎮</div><h3 data-i18n="purchaseOptionsTitle">Purchase options and access</h3>
-  <p id="purchaseOptionsNotice" aria-live="polite"></p>
-  <div id="purchaseGameList" class="level-grid"></div>
-  <button class="ghost" onclick="closeM('gamePurchaseM')" data-i18n="cancel">Cancel</button>
-</div></div>
-
 <div class="modal" id="accessibilityM" role="dialog" aria-modal="true" aria-labelledby="accessibilityTitle"><div class="box">
   <div style="font-size:42px" aria-hidden="true">♿</div><h2 id="accessibilityTitle" data-i18n="accessibilityTitle">Accessibility</h2>
   <div class="a11y-options">
@@ -617,8 +610,8 @@ html.a11y-reduced-motion *,html.a11y-reduced-motion *:before,html.a11y-reduced-m
 <div class="modal" id="vipM"><div class="box">
   <div style="font-size:48px">👑</div><h3 data-i18n="purchaseManagement">Purchase management</h3>
   <p id="shopText"></p>
-  <button id="purchaseGameButton" class="alt" onclick="purchaseUnavailable()" data-i18n="purchase">Purchase</button>
-  <button id="purchaseAllButton" class="ghost" onclick="purchaseAllUnavailable()" data-i18n="unlockAll">Subscribe to all games - $14.90/month</button>
+  <p id="subscriptionTrialText"></p>
+  <button id="purchaseAllButton" class="alt" onclick="purchaseAllUnavailable()" data-i18n="unlockAll">Subscribe to all games</button>
   <p id="purchaseMessage" data-i18n="paymentPending">Payments are not set up yet. No charge will be made.</p>
   <button class="ghost" onclick="closeM('vipM')" data-i18n="cancel">Cancel</button>
 </div></div>
@@ -870,9 +863,9 @@ function createEscapeRiddlesLegacy(language,activity){
     return {prompt,explanation,options:ordered,answer:ordered.indexOf(answers[index])};
   });
 }
-Object.assign(TEXT.en,{locked:'🔒 $1.90/month',purchase:'Subscribe to this game - $1.90/month',unlockAll:'Subscribe to all 17 games - $14.90/month',shopGame:'Monthly subscription: {game} for $1.90/month, or all 17 games for $14.90/month.'});
-Object.assign(TEXT.he,{locked:'🔒 $1.90 לחודש',purchase:'מנוי למשחק הזה - $1.90 לחודש',unlockAll:'מנוי לכל 17 המשחקים - $14.90 לחודש',shopGame:'תשלום חודשי: {game} ב-$1.90 לחודש, או כל 17 המשחקים ב-$14.90 לחודש.'});
-Object.assign(TEXT.ru,{locked:'🔒 $1.90 в месяц',purchase:'Подписка на эту игру - $1.90 в месяц',unlockAll:'Подписка на все 17 игр - $14.90 в месяц',shopGame:'Ежемесячная подписка: игра «{game}» за $1.90 в месяц или все 17 игр за $14.90 в месяц.'});
+Object.assign(TEXT.en,{locked:'🔒 Subscription required',purchase:'Subscribe to all games',unlockAll:'Subscribe to all games',shopGame:'Subscribe to all games.'});
+Object.assign(TEXT.he,{locked:'🔒 נדרש מינוי',purchase:'מנוי לכל המשחקים',unlockAll:'מנוי לכל המשחקים',shopGame:'מנוי לכל המשחקים.'});
+Object.assign(TEXT.ru,{locked:'🔒 Требуется подписка',purchase:'Подписка на все игры',unlockAll:'Подписка на все игры',shopGame:'Подписка на все игры.'});
 Object.assign(TEXT.en,{
   physicsPaths:'Physics & Paths',gridSokoban:'Grid Push',codeBreaker:'Code Breaker',
   pathInstruction:'Rotate the track pieces to connect the green start to the finish. You have {n} turns.',
@@ -987,9 +980,9 @@ Object.assign(TEXT.ru,{
   railwayDerail:'Поезд проехал конец пути. Начни заново и направь его на станцию.',
   railwayHint:'Следи за цветом поезда и станцией над или под стрелкой. Переключай путь, когда поезд нужного цвета окажется у стрелки, а затем верни её в прямое положение для следующего поезда.',
 });
-Object.assign(TEXT.en,{unlockAll:'Subscribe to all 17 games - $14.90/month',shopGame:'Monthly subscription: {game} for $1.90/month, or all 17 games for $14.90/month.'});
-Object.assign(TEXT.he,{unlockAll:'מנוי לכל 17 המשחקים - $14.90 לחודש',shopGame:'תשלום חודשי: {game} ב-$1.90 לחודש, או כל 17 המשחקים ב-$14.90 לחודש.'});
-Object.assign(TEXT.ru,{unlockAll:'Подписка на все 17 игр - $14.90 в месяц',shopGame:'Ежемесячная подписка: игра «{game}» за $1.90 в месяц или все 17 игр за $14.90 в месяц.'});
+Object.assign(TEXT.en,{unlockAll:'Subscribe to all games',shopGame:'Subscribe to all games.'});
+Object.assign(TEXT.he,{unlockAll:'מנוי לכל המשחקים',shopGame:'מנוי לכל המשחקים.'});
+Object.assign(TEXT.ru,{unlockAll:'Подписка на все игры',shopGame:'Подписка на все игры.'});
 Object.assign(TEXT.en,{miniGames:'🎮 17 Mini Games'});
 Object.assign(TEXT.he,{miniGames:'🎮 17 משחקי מיני'});
 Object.assign(TEXT.ru,{miniGames:'🎮 17 мини-игр'});
@@ -1183,7 +1176,6 @@ function setLanguage(language){
   if($('#games').classList.contains('on'))renderMiniGames();
   if($('#profile').classList.contains('on'))renderProfile();
   if($('#parentM').classList.contains('on'))renderParentDashboard();
-  if($('#gamePurchaseM').classList.contains('on'))renderParentPurchaseOptions();
   if(typeof BILLING_ENABLED!=='undefined'&&BILLING_ENABLED&&$('#vipM').classList.contains('on'))loadBillingPrices();
   if($('#drawIdea')&&miniGameScene==='play')$('#drawIdea').textContent=DRAWING_IDEAS[currentLanguage][selectedLevel%DRAWING_IDEAS[currentLanguage].length];
   if($('#paint').classList.contains('on')){renderPalette();refreshTools()}
@@ -1935,7 +1927,7 @@ function retryOfflineAction(){
 }
 function offlineGoHome(){
   offlineRetryAction=null;$('#offlineM').classList.remove('on');
-  for(const id of ['vipM','gamePurchaseM','parentM'])closeM(id);
+  for(const id of ['vipM','parentM'])closeM(id);
   if(curScreen==='welcome')closeAuthFlow();
   else go('games');
 }
@@ -5663,23 +5655,9 @@ function saveDailyLimit(value){
   toast(tr('timeLimitSaved'));
 }
 function openParentPurchaseOptions(){
-  renderParentPurchaseOptions();
-  $('#gamePurchaseM').classList.add('on');
-}
-function renderParentPurchaseOptions(){
-  const allUnlocked=MINI_GAMES.every(game=>gameUnlocked(game.id));
-  $('#purchaseOptionsNotice').textContent=tr(S.vip?'vipAccessNotice':allUnlocked?'purchaseOptionsAll':'purchaseOptionsSome');
-  $('#purchaseGameList').innerHTML=MINI_GAMES.filter(game=>!gameUnlocked(game.id))
-    .map(game=>`<button class="level-choice" onclick="selectParentPurchaseGame('${game.id}')">${game.icon} ${tr(game.name)}</button>`)
-    .join('');
-}
-function selectParentPurchaseGame(id){
-  const game=MINI_GAMES.find(item=>item.id===id);
-  if(!game){console.error('Rejected unknown game purchase selection:',id);return}
-  if(gameUnlocked(id)){toast(tr('purchaseGameAlreadyUnlocked'));return}
-  pendingPurchaseGame=id;
-  $('#shopText').textContent=tr('shopGame',{game:tr(game.name)});
-  closeM('gamePurchaseM');
+  closeM('parentM');
+  $('#shopText').textContent=billingText('selection');
+  $('#subscriptionTrialText').textContent=billingText('trial');
   $('#vipM').classList.add('on');
   if(BILLING_ENABLED)loadBillingPrices();
 }
@@ -5897,36 +5875,39 @@ const BILLING_PRODUCTS={
 };
 const BILLING_TEXT={
   en:{restore:'Restore purchases',manage:'Manage subscriptions',status:'Subscriptions are verified with Google Play.',
-    selection:'Select a subscription for {game} or all games.',
+    selection:'Subscribe to all games.',
+    trial:'3-day free trial. After that, monthly billing at the local price shown by Google Play. Cancel anytime.',
     loading:'Checking prices in Google Play…',signIn:'Sign in with a registered account before subscribing.',
     unavailable:'Google Play purchases are unavailable. Try again on Android.',error:'Could not verify purchases. Check your connection and try again.',
     restored:'Purchases checked.',pending:'Payment is pending. Access starts after Google confirms it.',
     purchased:'Purchase verified.',changed:'Price or subscription status changed. Please check and try again.',
     monthly:'{price} per month',single:'Subscribe to this game: {price} per month',
     all:'Subscribe to all games: {price} per month',
-    terms:'Renews monthly until canceled. The subscription can be used with this app account on up to 5 devices. Manage or cancel in Google Play. A switch from one game may charge a prorated difference immediately. If you have multiple game subscriptions, manage them first; access already paid for remains until expiry.',
+    terms:'Renews monthly until canceled. Manage or cancel in Google Play. Paid access remains until the end of the current billing period.',
     mismatch:'Your app account has subscriptions not found in this Google Play account. Switch to the Google Play account used for the purchase and restore.',
     multiple:'Cancel renewal of the other game subscriptions in Google Play before upgrading. Paid access remains until each subscription expires.'},
   he:{restore:'שחזור רכישות',manage:'ניהול מינויים',status:'המינויים מאומתים מול Google Play.',
-    selection:'בחרו מינוי למשחק {game} או לכל המשחקים.',
+    selection:'מינוי לכל המשחקים.',
+    trial:'3 ימי ניסיון חינם. לאחר מכן חיוב חודשי במחיר המקומי שמוצג על ידי Google Play. אפשר לבטל בכל עת.',
     loading:'בודקים מחירים ב-Google Play…',signIn:'יש להירשם או להתחבר לחשבון לפני רכישה.',
     unavailable:'הרכישות אינן זמינות. נסו שוב באפליקציית Android.',error:'לא ניתן לאמת את הרכישות. בדקו את החיבור ונסו שוב.',
     restored:'בדיקת הרכישות הסתיימה.',pending:'התשלום ממתין לאישור. הגישה תיפתח אחרי אישור Google.',
     purchased:'הרכישה אומתה.',changed:'המחיר או מצב המינוי השתנו. בדקו ונסו שוב.',
     monthly:'{price} לחודש',single:'מינוי למשחק הזה: {price} לחודש',
     all:'מינוי לכל המשחקים: {price} לחודש',
-    terms:'המינוי מתחדש מדי חודש עד לביטול דרך Google Play. ניתן להשתמש במינוי באותו חשבון אפליקציה בעד 5 מכשירים. מעבר ממינוי למשחק אחד עשוי לחייב מיד את ההפרש היחסי. אם יש כמה מינויים למשחקים, יש לנהל אותם תחילה; הגישה ששולמה נשארת עד תום התקופה.',
+    terms:'המינוי מתחדש מדי חודש עד לביטול דרך Google Play. ניתן לנהל או לבטל את המינוי ב-Google Play. הגישה ששולמה נשמרת עד סוף התקופה הנוכחית.',
     mismatch:'בחשבון האפליקציה יש מינויים שלא נמצאו בחשבון Google Play הנוכחי. עברו לחשבון שביצע את הרכישה ושחזרו.',
     multiple:'לפני השדרוג יש לבטל את החידוש של שאר המינויים למשחקים ב-Google Play. הגישה ששולמה תישאר עד סוף כל תקופה.'},
   ru:{restore:'Восстановить покупки',manage:'Управлять подписками',status:'Подписки проверяются через Google Play.',
-    selection:'Выберите подписку на игру «{game}» или на все игры.',
+    selection:'Подписка на все игры.',
+    trial:'3 дня бесплатного пробного периода. Затем ежемесячная оплата по местной цене Google Play. Отменить можно в любое время.',
     loading:'Проверяем цены в Google Play…',signIn:'Перед покупкой войдите в зарегистрированный аккаунт.',
     unavailable:'Покупки Google Play недоступны. Попробуйте в приложении Android.',error:'Не удалось проверить покупки. Проверьте подключение и повторите.',
     restored:'Покупки проверены.',pending:'Платёж ожидает подтверждения Google; доступ откроется после подтверждения.',
     purchased:'Покупка подтверждена.',changed:'Цена или состояние подписки изменились. Проверьте и повторите.',
     monthly:'{price} в месяц',single:'Подписка на эту игру: {price} в месяц',
     all:'Подписка на все игры: {price} в месяц',
-    terms:'Подписка продлевается ежемесячно до отмены в Google Play. Подпиской можно пользоваться с этим аккаунтом приложения максимум на 5 устройствах. При переходе с одной игры разница может быть списана сразу. Если у вас несколько подписок, сначала управляйте ими; оплаченный доступ сохраняется до конца периода.',
+    terms:'Подписка продлевается ежемесячно до отмены в Google Play. Управлять и отменять подписку можно в Google Play. Оплаченный доступ сохраняется до конца текущего периода.',
     mismatch:'В аккаунте приложения есть подписки, которых нет в текущем аккаунте Google Play. Переключитесь на исходный аккаунт и восстановите покупки.',
     multiple:'Перед переходом отключите продление остальных подписок на игры в Google Play. Оплаченный доступ сохранится до конца периода.'}
 };
@@ -5957,7 +5938,6 @@ function clearBillingAccess(){
 }
 function repaintBilling(){
   if($('#parentM').classList.contains('on'))renderParentDashboard();
-  if($('#gamePurchaseM').classList.contains('on'))renderParentPurchaseOptions();
   if($('#gameStage').classList.contains('on')&&miniGameScene==='levels')renderGameLevels();
 }
 async function callBillingServer(body,userId){
@@ -6022,32 +6002,44 @@ async function managePurchases(){
   try{await plugins.BillingPurchase.manageSubscriptions()}catch(error){console.error('Subscription management failed:',error);toast(billingText('unavailable'))}
 }
 async function loadBillingPrices(){
-  const plugins=billingPlugins(),gameId=pendingPurchaseGame;
-  billingPrices={};$('#purchaseGameButton').disabled=true;$('#purchaseAllButton').disabled=true;
-  const game=MINI_GAMES.find(item=>item.id===gameId);
-  $('#shopText').textContent=billingText('selection',{game:game?tr(game.name):''});
-  $('#purchaseGameButton').textContent=billingText('loading');$('#purchaseAllButton').textContent=billingText('loading');
+  const plugins=billingPlugins();
+  billingPrices={};$('#purchaseAllButton').disabled=true;
+  $('#shopText').textContent=billingText('selection');
+  $('#subscriptionTrialText').textContent=billingText('trial');
+  $('#purchaseAllButton').textContent=billingText('loading');
   $('#purchaseMessage').textContent=billingText('loading');
   if(typeof isOffline==='function'&&isOffline()){$('#purchaseMessage').textContent=billingText('error');return}
   if(!currentAuthUserId){$('#purchaseMessage').textContent=billingText('signIn');return}
   if(!plugins||!plugins.BillingCatalog||!plugins.BillingPurchase){$('#purchaseMessage').textContent=billingText('unavailable');return}
-  const ids=[BILLING_PRODUCTS[gameId],'all_games_monthly'].filter(Boolean);
+  const ids=['all_games_monthly'];
   try{
     const result=await plugins.BillingCatalog.querySubscriptions({productIds:ids});
-    if(gameId!==pendingPurchaseGame||!$('#vipM').classList.contains('on'))return;
+    if(!$('#vipM').classList.contains('on'))return;
     for(const product of result.products){
-      const offers=product.offers.filter(offer=>offer.basePlanId==='monthly'&&offer.offerId==null
-        &&offer.pricingPhases.length===1&&offer.pricingPhases[0].billingPeriod==='P1M'
-        &&offer.pricingPhases[0].recurrenceMode===1);
+      if(product.productId!=='all_games_monthly')continue;
+      const trialOffers=product.offers.filter(offer=>{
+        const phases=offer.pricingPhases;
+        return offer.basePlanId==='monthly'&&phases.length>=2
+          &&phases[0].billingPeriod==='P3D'
+          &&phases[phases.length-1].billingPeriod==='P1M'
+          &&phases[phases.length-1].recurrenceMode===1;
+      });
+      const offers=trialOffers.length?trialOffers:product.offers.filter(offer=>{
+        const phases=offer.pricingPhases;
+        return offer.basePlanId==='monthly'&&phases.length===1
+          &&phases[0].billingPeriod==='P1M'&&phases[0].recurrenceMode===1;
+      });
       if(offers.length===1){
-        const phase=offers[0].pricingPhases[0];
+        const phase=offers[0].pricingPhases[offers[0].pricingPhases.length-1];
         if(typeof phase.formattedPrice==='string'&&typeof phase.currencyCode==='string'
-          &&Number.isSafeInteger(phase.priceAmountMicros)&&phase.priceAmountMicros>=0)billingPrices[product.productId]=phase;
+          &&Number.isSafeInteger(phase.priceAmountMicros)&&phase.priceAmountMicros>=0){
+          billingPrices[product.productId]=phase;
+          billingPrices[product.productId].hasFreeTrial=trialOffers.length===1;
+        }
       }
     }
-    const gamePrice=billingPrices[BILLING_PRODUCTS[gameId]],allPrice=billingPrices.all_games_monthly;
-    $('#purchaseGameButton').disabled=!gamePrice;$('#purchaseAllButton').disabled=!allPrice;
-    $('#purchaseGameButton').textContent=gamePrice?billingText('single',{price:gamePrice.formattedPrice}):billingText('unavailable');
+    const allPrice=billingPrices.all_games_monthly;
+    $('#purchaseAllButton').disabled=!allPrice;
     $('#purchaseAllButton').textContent=allPrice?billingText('all',{price:allPrice.formattedPrice}):billingText('unavailable');
     $('#purchaseMessage').textContent=billingText('terms');
   }catch(error){console.error('Could not load Google Play prices:',error);$('#purchaseMessage').textContent=billingText('unavailable')}
@@ -6055,7 +6047,7 @@ async function loadBillingPrices(){
 async function startSubscription(gameId){
   if(billingBusy)return;
   if(typeof showOfflineForAction==='function'&&showOfflineForAction(()=>startSubscription(gameId)))return;
-  const userId=currentAuthUserId,plugins=billingPlugins(),productId=gameId===null?'all_games_monthly':BILLING_PRODUCTS[gameId];
+  const userId=currentAuthUserId,plugins=billingPlugins(),productId='all_games_monthly';
   if(!userId||!supabaseClient){toast(billingText('signIn'));return}
   if(!plugins||!plugins.BillingPurchase||!billingPrices[productId]){toast(billingText('unavailable'));return}
   if(!await restorePurchases(true))return;
@@ -6117,8 +6109,8 @@ function gateOk(){
   pendingParentAction=null;
   closeM('gate');
   if(action==='dashboard'){openParentDashboard();return}
-  const game=MINI_GAMES.find(item=>item.id===pendingPurchaseGame);
-  $('#shopText').textContent=tr('shopGame',{game:game?tr(game.name):tr('coloring')});
+  $('#shopText').textContent=billingText('selection');
+  $('#subscriptionTrialText').textContent=billingText('trial');
   $('#vipM').classList.add('on');
   if(BILLING_ENABLED)loadBillingPrices();
 }
@@ -7163,9 +7155,9 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
 Object.assign(TEXT.en,{download:'⬇️ Save to device',colorPalette:'Color palette',deviceSaveSuccess:'✅ Drawing saved to Pictures / Magical Fun.',deviceSaveStarted:'⬇️ Drawing download started.',deviceSaveFailed:'Could not save the drawing. Please try again.',hintBtn:'💡 Hint',hintNone:'Everything is colored! 🎉',hintYes:'Try coloring the flashing part!',shareFail:'Add some color first!',dailyTitle:'Daily bonus!',dailyDay:'Day {n} in a row',dailyBtn:'Collect ⭐'});
 Object.assign(TEXT.he,{download:'⬇️ שמירה למכשיר',colorPalette:'פלטת צבעים',deviceSaveSuccess:'✅ הציור נשמר בתיקיית תמונות / Magical Fun.',deviceSaveStarted:'⬇️ הורדת הציור התחילה.',deviceSaveFailed:'שמירת הציור נכשלה. נסו שוב.',hintBtn:'💡 רמז',hintNone:'הכול צבוע! 🎉',hintYes:'נסו לצבוע את החלק המהבהב!',shareFail:'קודם צבעו קצת!',dailyTitle:'בונוס יומי!',dailyDay:'יום {n} ברצף',dailyBtn:'קבלו ⭐'});
 Object.assign(TEXT.ru,{download:'⬇️ Сохранить на устройство',colorPalette:'Палитра цветов',deviceSaveSuccess:'✅ Рисунок сохранён в папку «Изображения / Magical Fun».',deviceSaveStarted:'⬇️ Загрузка рисунка началась.',deviceSaveFailed:'Не удалось сохранить рисунок. Попробуй ещё раз.',hintBtn:'💡 Подсказка',hintNone:'Всё раскрашено! 🎉',hintYes:'Раскрасьте мигающую часть!',shareFail:'Сначала раскрасьте!',dailyTitle:'Бонус дня!',dailyDay:'Дней подряд: {n}',dailyBtn:'Забрать ⭐'});
-Object.assign(TEXT.en,{miniGames:'🎮 19 Mini Games',unlockAll:'Subscribe to all 19 games - $14.90/month',shopGame:'Monthly subscription: {game} for $1.90/month, or all 19 games for $14.90/month.',wordSearchFinishActivity:'Back to activities',magneticMaze:'Magnetic Maze',magneticInstruction:'Place a magnet around the edge, choose attract or repel, then activate it to move the steel ball. Avoid walls and holes, and reach the finish.',magneticStagesInstruction:'Each activity has 5 stages at the difficulty selected for the child’s age. Complete a stage to unlock the next.',magneticStageLabel:'Stage {n} · {difficulty}',magneticDifficulty1:'Easy',magneticDifficulty2:'Easy+',magneticDifficulty3:'Medium',magneticDifficulty4:'Tricky',magneticDifficulty5:'Hard',magneticDifficulty6:'Expert',magneticAttract:'Attract',magneticRepel:'Repel',magneticActivate:'Activate magnet',magneticBackToActivities:'Back to activities',magneticBackToStages:'Back to stages',magneticNextStage:'Next stage',magneticComplete:'Brilliant! You reached the finish.',magneticRestart:'Try again',magneticTurns:'Moves: {n}',magneticEdge:'The ball cannot roll off the board. Try another magnet.',magneticBlocked:'A wall blocks the ball. Choose another magnet.',magneticFall:'Oh no! The ball fell into a hole. Try the maze again.',magneticBall:'Steel ball',magneticGoal:'Finish',magneticHole:'Hole',magneticWall:'Wall',magneticNorth:'North edge',magneticEast:'East edge',magneticSouth:'South edge',magneticWest:'West edge',magneticPlace:'Place magnet on {side}, position {n}'});
-Object.assign(TEXT.he,{miniGames:'🎮 19 משחקי מיני',unlockAll:'מנוי לכל 19 המשחקים - $14.90 לחודש',shopGame:'תשלום חודשי: {game} ב-$1.90 לחודש, או כל 19 המשחקים ב-$14.90 לחודש.',wordSearchFinishActivity:'חזרה לפעילויות',magneticMaze:'מבוך מגנטי',magneticInstruction:'בחרו מיקום למגנט מסביב ללוח, בחרו משיכה או דחייה והפעילו אותו כדי להזיז את כדור המתכת. הימנעו מקירות ומבורות והגיעו לסיום.',magneticStagesInstruction:'בכל פעילות יש חמישה שלבים בדרגת הקושי שנבחרה לפי גיל הילד. השלימו שלב כדי לפתוח את הבא.',magneticStageLabel:'שלב {n} · {difficulty}',magneticDifficulty1:'קל',magneticDifficulty2:'קל+',magneticDifficulty3:'בינוני',magneticDifficulty4:'מאתגר',magneticDifficulty5:'קשה',magneticDifficulty6:'מומחים',magneticAttract:'משיכה',magneticRepel:'דחייה',magneticActivate:'הפעלת המגנט',magneticBackToActivities:'חזרה לפעילויות',magneticBackToStages:'חזרה לשלבים',magneticNextStage:'לשלב הבא',magneticComplete:'כל הכבוד! הגעתם לנקודת הסיום.',magneticRestart:'נסו שוב',magneticTurns:'צעדים: {n}',magneticEdge:'הכדור לא יכול לצאת מהלוח. נסו מגנט אחר.',magneticBlocked:'הכדור נתקל בקיר. בחרו מגנט אחר.',magneticFall:'אוי לא! הכדור נפל לבור. נסו שוב את המבוך.',magneticBall:'כדור מתכת',magneticGoal:'נקודת סיום',magneticHole:'בור',magneticWall:'קיר',magneticNorth:'הצד הצפוני',magneticEast:'הצד המזרחי',magneticSouth:'הצד הדרומי',magneticWest:'הצד המערבי',magneticPlace:'הנחת מגנט: {side}, מיקום {n}'});
-Object.assign(TEXT.ru,{miniGames:'🎮 19 мини-игр',unlockAll:'Подписка на все 19 игр - $14.90 в месяц',shopGame:'Ежемесячная подписка: игра «{game}» за $1.90 в месяц или все 19 игр за $14.90 в месяц.',wordSearchFinishActivity:'К заданиям',magneticMaze:'Магнитный лабиринт',magneticInstruction:'Выбери место для магнита у края поля, выбери притяжение или отталкивание и включи магнит, чтобы переместить стальной шарик. Избегай стен и ям и доберись до финиша.',magneticStagesInstruction:'В каждом задании пять этапов на уровне сложности, выбранном по возрасту ребёнка. Пройди этап, чтобы открыть следующий.',magneticStageLabel:'Этап {n} · {difficulty}',magneticDifficulty1:'Лёгкий',magneticDifficulty2:'Лёгкий+',magneticDifficulty3:'Средний',magneticDifficulty4:'Сложный',magneticDifficulty5:'Трудный',magneticDifficulty6:'Эксперт',magneticAttract:'Притянуть',magneticRepel:'Оттолкнуть',magneticActivate:'Включить магнит',magneticBackToActivities:'К заданиям',magneticBackToStages:'К этапам',magneticNextStage:'Следующий этап',magneticComplete:'Отлично! Ты добрался до финиша.',magneticRestart:'Попробовать ещё',magneticTurns:'Ходы: {n}',magneticEdge:'Шарик не может выкатиться за поле. Попробуй другой магнит.',magneticBlocked:'Шарик упёрся в стену. Выбери другой магнит.',magneticFall:'Ой! Шарик упал в яму. Попробуй лабиринт ещё раз.',magneticBall:'Стальной шарик',magneticGoal:'Финиш',magneticHole:'Яма',magneticWall:'Стена',magneticNorth:'Северный край',magneticEast:'Восточный край',magneticSouth:'Южный край',magneticWest:'Западный край',magneticPlace:'Поставить магнит: {side}, позиция {n}'});
+Object.assign(TEXT.en,{miniGames:'🎮 19 Mini Games',unlockAll:'Subscribe to all games',shopGame:'Subscribe to all games.',wordSearchFinishActivity:'Back to activities',magneticMaze:'Magnetic Maze',magneticInstruction:'Place a magnet around the edge, choose attract or repel, then activate it to move the steel ball. Avoid walls and holes, and reach the finish.',magneticStagesInstruction:'Each activity has 5 stages at the difficulty selected for the child’s age. Complete a stage to unlock the next.',magneticStageLabel:'Stage {n} · {difficulty}',magneticDifficulty1:'Easy',magneticDifficulty2:'Easy+',magneticDifficulty3:'Medium',magneticDifficulty4:'Tricky',magneticDifficulty5:'Hard',magneticDifficulty6:'Expert',magneticAttract:'Attract',magneticRepel:'Repel',magneticActivate:'Activate magnet',magneticBackToActivities:'Back to activities',magneticBackToStages:'Back to stages',magneticNextStage:'Next stage',magneticComplete:'Brilliant! You reached the finish.',magneticRestart:'Try again',magneticTurns:'Moves: {n}',magneticEdge:'The ball cannot roll off the board. Try another magnet.',magneticBlocked:'A wall blocks the ball. Choose another magnet.',magneticFall:'Oh no! The ball fell into a hole. Try the maze again.',magneticBall:'Steel ball',magneticGoal:'Finish',magneticHole:'Hole',magneticWall:'Wall',magneticNorth:'North edge',magneticEast:'East edge',magneticSouth:'South edge',magneticWest:'West edge',magneticPlace:'Place magnet on {side}, position {n}'});
+Object.assign(TEXT.he,{miniGames:'🎮 19 משחקי מיני',unlockAll:'מנוי לכל המשחקים',shopGame:'מנוי לכל המשחקים.',wordSearchFinishActivity:'חזרה לפעילויות',magneticMaze:'מבוך מגנטי',magneticInstruction:'בחרו מיקום למגנט מסביב ללוח, בחרו משיכה או דחייה והפעילו אותו כדי להזיז את כדור המתכת. הימנעו מקירות ומבורות והגיעו לסיום.',magneticStagesInstruction:'בכל פעילות יש חמישה שלבים בדרגת הקושי שנבחרה לפי גיל הילד. השלימו שלב כדי לפתוח את הבא.',magneticStageLabel:'שלב {n} · {difficulty}',magneticDifficulty1:'קל',magneticDifficulty2:'קל+',magneticDifficulty3:'בינוני',magneticDifficulty4:'מאתגר',magneticDifficulty5:'קשה',magneticDifficulty6:'מומחים',magneticAttract:'משיכה',magneticRepel:'דחייה',magneticActivate:'הפעלת המגנט',magneticBackToActivities:'חזרה לפעילויות',magneticBackToStages:'חזרה לשלבים',magneticNextStage:'לשלב הבא',magneticComplete:'כל הכבוד! הגעתם לנקודת הסיום.',magneticRestart:'נסו שוב',magneticTurns:'צעדים: {n}',magneticEdge:'הכדור לא יכול לצאת מהלוח. נסו מגנט אחר.',magneticBlocked:'הכדור נתקל בקיר. בחרו מגנט אחר.',magneticFall:'אוי לא! הכדור נפל לבור. נסו שוב את המבוך.',magneticBall:'כדור מתכת',magneticGoal:'נקודת סיום',magneticHole:'בור',magneticWall:'קיר',magneticNorth:'הצד הצפוני',magneticEast:'הצד המזרחי',magneticSouth:'הצד הדרומי',magneticWest:'הצד המערבי',magneticPlace:'הנחת מגנט: {side}, מיקום {n}'});
+Object.assign(TEXT.ru,{miniGames:'🎮 19 мини-игр',unlockAll:'Подписка на все игры',shopGame:'Подписка на все игры.',wordSearchFinishActivity:'К заданиям',magneticMaze:'Магнитный лабиринт',magneticInstruction:'Выбери место для магнита у края поля, выбери притяжение или отталкивание и включи магнит, чтобы переместить стальной шарик. Избегай стен и ям и доберись до финиша.',magneticStagesInstruction:'В каждом задании пять этапов на уровне сложности, выбранном по возрасту ребёнка. Пройди этап, чтобы открыть следующий.',magneticStageLabel:'Этап {n} · {difficulty}',magneticDifficulty1:'Лёгкий',magneticDifficulty2:'Лёгкий+',magneticDifficulty3:'Средний',magneticDifficulty4:'Сложный',magneticDifficulty5:'Трудный',magneticDifficulty6:'Эксперт',magneticAttract:'Притянуть',magneticRepel:'Оттолкнуть',magneticActivate:'Включить магнит',magneticBackToActivities:'К заданиям',magneticBackToStages:'К этапам',magneticNextStage:'Следующий этап',magneticComplete:'Отлично! Ты добрался до финиша.',magneticRestart:'Попробовать ещё',magneticTurns:'Ходы: {n}',magneticEdge:'Шарик не может выкатиться за поле. Попробуй другой магнит.',magneticBlocked:'Шарик упёрся в стену. Выбери другой магнит.',magneticFall:'Ой! Шарик упал в яму. Попробуй лабиринт ещё раз.',magneticBall:'Стальной шарик',magneticGoal:'Финиш',magneticHole:'Яма',magneticWall:'Стена',magneticNorth:'Северный край',magneticEast:'Восточный край',magneticSouth:'Южный край',magneticWest:'Западный край',magneticPlace:'Поставить магнит: {side}, позиция {n}'});
 Object.assign(TEXT.en,{activityStageLabel:'Stage {n} of {total}',activityStageProgress:'Stage {n} of {total} complete.',nextActivityStage:'Next stage',pathLevelsIntro:'Complete five stages at the difficulty selected for the child’s age.',boxLevelsIntro:'Complete five stages at the difficulty selected for the child’s age.',railwayLevelsIntro:'Complete five stages at the difficulty selected for the child’s age.',pathLevelLabel:'Stage {n} · {board} · {tiles} track pieces',boxLevelLabel:'Stage {n} · {board}',railwayLevelLabel:'Stage {n} · {trains} trains · {switches} switches',wordSearchPrompt:'Find each word from left to right, top to bottom, or diagonally down. Tap its letters in order, then complete all five stages.',wordSearchLevel:'Stage {n} of 5',wordSearchLevels:['Search 1','Search 2','Search 3','Search 4','Search 5'],magneticStagesInstruction:'Each activity has 5 stages at the difficulty selected for the child’s age. Complete a stage to unlock the next.'});
 Object.assign(TEXT.he,{activityStageLabel:'שלב {n} מתוך {total}',activityStageProgress:'השלמתם שלב {n} מתוך {total}.',nextActivityStage:'לשלב הבא',pathLevelsIntro:'השלימו חמישה שלבים בדרגת הקושי שנבחרה לפי גיל הילד.',boxLevelsIntro:'השלימו חמישה שלבים בדרגת הקושי שנבחרה לפי גיל הילד.',railwayLevelsIntro:'השלימו חמישה שלבים בדרגת הקושי שנבחרה לפי גיל הילד.',pathLevelLabel:'שלב {n} · {board} · {tiles} חלקי מסלול',boxLevelLabel:'שלב {n} · {board}',railwayLevelLabel:'שלב {n} · {trains} רכבות · {switches} מתגים',wordSearchPrompt:'מצאו כל מילה מימין לשמאל, מלמעלה למטה או באלכסון כלפי מטה. לחצו על האותיות לפי הסדר והשלימו את כל חמשת השלבים.',wordSearchLevel:'שלב {n} מתוך 5',wordSearchLevels:['חיפוש 1','חיפוש 2','חיפוש 3','חיפוש 4','חיפוש 5'],magneticStagesInstruction:'בכל פעילות יש חמישה שלבים באותה דרגת קושי שנבחרה לפי גיל הילד. השלימו שלב כדי לפתוח את הבא.'});
 Object.assign(TEXT.ru,{activityStageLabel:'Этап {n} из {total}',activityStageProgress:'Этап {n} из {total} пройден.',nextActivityStage:'Следующий этап',pathLevelsIntro:'Пройди пять этапов на уровне сложности, выбранном по возрасту ребёнка.',boxLevelsIntro:'Пройди пять этапов на уровне сложности, выбранном по возрасту ребёнка.',railwayLevelsIntro:'Пройди пять этапов на уровне сложности, выбранном по возрасту ребёнка.',pathLevelLabel:'Этап {n} · {board} · деталей пути: {tiles}',boxLevelLabel:'Этап {n} · {board}',railwayLevelLabel:'Этап {n} · поездов: {trains} · стрелок: {switches}',wordSearchPrompt:'Ищи каждое слово слева направо, сверху вниз или по диагонали вниз. Нажимай буквы по порядку и пройди все пять этапов.',wordSearchLevel:'Этап {n} из 5',wordSearchLevels:['Поиск 1','Поиск 2','Поиск 3','Поиск 4','Поиск 5'],magneticStagesInstruction:'В каждом задании пять этапов на уровне сложности, выбранном по возрасту ребёнка. Пройди этап, чтобы открыть следующий.'});
