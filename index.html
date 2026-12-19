@@ -548,7 +548,7 @@ nav button.on{background:var(--brand-soft);color:var(--brand-dark)}
 /* --- Learning games: question card + large answers --- */
 .learning-question{
   max-width:520px;margin:16px auto;padding:24px 18px;min-height:60px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  display:block;text-align:center;
   background:rgba(255,255,255,.94);color:var(--ink);
   border:2px solid var(--brand-border);border-radius:24px;
   box-shadow:var(--shadow-card);font-weight:800;line-height:1.45;overflow-wrap:anywhere;
@@ -563,14 +563,14 @@ nav button.on{background:var(--brand-soft);color:var(--brand-dark)}
 .answer-grid button:active{transform:translateY(3px);box-shadow:0 1px 0 #d9ccff;
   background:var(--accent-soft);border-color:var(--accent)}
 /* Math: expression always LTR/isolated; surrounding text follows its language */
-.learning-question.math-textual{align-items:flex-start;text-align:start}
-.learning-question.math-pure{align-items:center;text-align:center}
+.learning-question.math-textual{text-align:start;font-size:clamp(18px,6vw,24px)!important}
+.learning-question.math-pure{text-align:center;white-space:nowrap;overflow:hidden;font-size:clamp(20px,9vw,32px)!important}
 /* Word Builder: scrambled letters and the letter hint are separate lines,
    each bidi-isolated, so in Hebrew the hint (first letter, blanks, last
    letter) never merges into the scrambled word on the same flex row. */
 .word-scramble,.word-hint{display:block;unicode-bidi:isolate}
 .word-hint{margin-top:10px;font-size:.6em;opacity:.75;letter-spacing:.08em}
-.math-expression{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.math-expression{display:inline-block;max-width:100%;direction:ltr;unicode-bidi:isolate;white-space:nowrap;vertical-align:baseline}
 .answer-grid button.math-answer{direction:ltr;unicode-bidi:isolate}
 /* --- Unified status / hint (paint hint excluded: dense grid) --- */
 .play-status,#memoryStatus,#differenceStatus,#traceStatus{
@@ -2277,7 +2277,7 @@ Object.assign(HEBREW_NIKUD,{
 'בחרו':'בַּחֲרוּ','חשבו':'חַשְׁבוּ','הסתכלו':'הִסְתַּכְּלוּ','היטב':'הֵיטֵב','הקראה':'הַקְרָאָה','הוראות':'הוֹרָאוֹת','להאזין':'לְהַאֲזִין','שמעו':'שִׁמְעוּ','גררו':'גָּרְרוּ','הזיזו':'הָזִיזוּ','הקישו':'הַקִּישׁוּ','סמנו':'סַמְּנוּ','מלאו':'מַלְּאוּ','השלם':'הַשְׁלֵם','נסה':'נַסֵּה','שוב':'שׁוּב','כל':'כָּל','הכבוד':'הַכָּבוֹד','מצוין':'מְצֻיָּן','נהדר':'נֶהְדָּר','יפה':'יָפֶה','עבודה':'עֲבוֹדָה','טובה':'טוֹבָה','הצלחה':'הַצְלָחָה','בהצלחה':'בְּהַצְלָחָה','מוכנים':'מוּכָנִים','מתחילים':'מַתְחִילִים','סיימתם':'סִיַּמְתֶּם','ניצחתם':'נִצַּחְתֶּם','כוכבים':'כּוֹכָבִים','ניקוד':'נִקּוּד','נקודות':'נְקֻדּוֹת','רמה':'רָמָה','רמות':'רָמוֹת','קל':'קַל','בינוני':'בֵּינוֹנִי','מאתגר':'מְאַתְגֵּר','מהירות':'מְהִירוּת','דיוק':'דִּיּוּק','זיכרון':'זִכָּרוֹן','ריכוז':'רִכּוּז','חשיבה':'חֲשִׁיבָה','לוגיקה':'לוֹגִיקָה','מדע':'מַדָּע','טבע':'טֶבַע','חיות':'חַיּוֹת','צמחים':'צְמָחִים','גוף':'גּוּף','בריאות':'בְּרִיאוּת','מזון':'מָזוֹן','מים':'מַיִם','אש':'אֵשׁ','אדמה':'אֲדָמָה','רוח':'רוּחַ','שמיים':'שָׁמַיִם','ארץ':'אֶרֶץ','עולם':'עוֹלָם','יקום':'יְקוּם','כוכב':'כּוֹכָב','לכת':'לֶכֶת','מסלול':'מַסְלוּל','סיבוב':'סִבּוּב','תנועה':'תְּנוּעָה','כוח':'כֹּחַ','משיכה':'מְשִׁיכָה','דחיפה':'דְּחִיפָה','מהירות':'מְהִירוּת','כיוון':'כִּוּוּן','מרחק':'מֶרְחָק','גובה':'גֹּבַהּ','אורך':'אֹרֶךְ','רוחב':'רֹחַב','משקל':'מִשְׁקָל','טמפרטורה':'טֶמְפֵּרָטוּרָה','מעלות':'מַעֲלוֹת','חום':'חֹם','קור':'קֹר','אור':'אוֹר','חושך':'חֹשֶׁךְ','צל':'צֵל','קול':'קוֹל','רעש':'רַעַשׁ','שקט':'שֶׁקֶט'
 });
 
-Object.assign(HEBREW_NIKUD,{'מספרים':'מִסְפָּרִים','ומספרים':'וּמִסְפָּרִים','צפו':'צְפוּ','הדגמה':'הַדְגָּמָה','בהדגמה':'בַּהַדְגָּמָה','מונפשת':'מֻנְפֶּשֶׁת','המונפשת':'הַמֻּנְפֶּשֶׁת','ללמוד':'לִלְמוֹד','כללים':'כְּלָלִים','הכללים':'הַכְּלָלִים','מופיע':'מוֹפִיעַ','שמופיע':'שֶׁמּוֹפִיעַ','שעונה':'שֶׁעוֹנֶה','עליו':'עָלָיו','פעילות':'פְּעִילוּת','לבחירת':'לִבְחִירַת','הבנתי':'הֵבַנְתִּי','איך':'אֵיךְ','משחקים':'מְשַׂחֲקִים'});
+Object.assign(HEBREW_NIKUD,{'מספרים':'מִסְפָּרִים','ומספרים':'וּמִסְפָּרִים','צפו':'צְפוּ','הדגמה':'הַדְגָּמָה','בהדגמה':'בַּהַדְגָּמָה','מונפשת':'מֻנְפֶּשֶׁת','המונפשת':'הַמֻּנְפֶּשֶׁת','ללמוד':'לִלְמוֹד','כללים':'כְּלָלִים','הכללים':'הַכְּלָלִים','מופיע':'מוֹפִיעַ','שמופיע':'שֶׁמּוֹפִיעַ','שעונה':'שֶׁעוֹנֶה','עליו':'עָלָיו','פעילות':'פְּעִילוּת','לבחירת':'לִבְחִירַת','הבנתי':'הֵבַנְתִּי','איך':'אֵיךְ','משחקים':'מְשַׂחֲקִים','דו':'דּוּ','ספרתי':'סִפְרָתִי','ספרתית':'סִפְרָתִית'});
 Object.assign(HEBREW_NIKUD,{'רוצה':'רוֹצֶה','רוצים':'רוֹצִים','שותה':'שׁוֹתֶה','שותים':'שׁוֹתִים','מגיעה':'מַגִּיעָה','מושך':'מוֹשֵׁךְ','דבר':'דָּבָר','התפוחים':'הַתַּפּוּחִים','העוגיות':'הָעוּגִיּוֹת','הבלונים':'הַבַּלּוֹנִים','בא':'בָּא','רץ':'רָץ','קופץ':'קוֹפֵץ','אוכל':'אוֹכֵל','ישן':'יָשֵׁן','קורא':'קוֹרֵא','כותב':'כּוֹתֵב','מצייר':'מְצַיֵּר','שר':'שָׁר','רוקד':'רוֹקֵד','משחק':'מְשַׂחֵק','לומד':'לוֹמֵד','עושה':'עוֹשֶׂה','רואה':'רוֹאֶה','שומע':'שׁוֹמֵעַ','אוהב':'אוֹהֵב','יודע':'יוֹדֵעַ','חושב':'חוֹשֵׁב','אומר':'אוֹמֵר','שואל':'שׁוֹאֵל','עונה':'עוֹנֶה','נותן':'נוֹתֵן','לוקח':'לוֹקֵחַ','פותח':'פּוֹתֵחַ','סוגר':'סוֹגֵר','עובד':'עוֹבֵד','גר':'גָּר','נוסע':'נוֹסֵעַ','טס':'טָס','שוחה':'שׂוֹחֶה','מטפס':'מְטַפֵּס','מחפש':'מְחַפֵּשׂ','מוצא':'מוֹצֵא','בונה':'בּוֹנֶה','שובר':'שׁוֹבֵר','מתקן':'מְתַקֵּן','עוזרת':'עוֹזֶרֶת','אוכלת':'אוֹכֶלֶת','הולכת':'הוֹלֶכֶת','באה':'בָּאָה','רואה':'רוֹאֶה','גדולה':'גְּדוֹלָה','קטן':'קָטָן','ארוך':'אָרוֹךְ','קצר':'קָצָר','גבוה':'גָּבוֹהַּ','נמוך':'נָמוּךְ','רחב':'רָחָב','צר':'צַר','עבה':'עָבֶה','דק':'דַּק','כבד':'כָּבֵד','קל':'קַל','חזק':'חָזָק','חלש':'חַלָּשׁ','מהיר':'מָהִיר','איטי':'אִטִּי','נקי':'נָקִי','מלוכלך':'מְלֻכְלָךְ','רטוב':'רָטוֹב','יבש':'יָבֵשׁ','מלא':'מָלֵא','ריק':'רֵיק','פתוח':'פָּתוּחַ','סגור':'סָגוּר','ראשון':'רִאשׁוֹן','אחרון':'אַחֲרוֹן','הבא':'הַבָּא','קודם':'קוֹדֶם','אחר כך':'אַחַר כָּךְ','בוקר':'בֹּקֶר','צהריים':'צָהֳרַיִם','ערב':'עֶרֶב','לילה':'לַיְלָה','מחר':'מָחָר','אתמול':'אֶתְמוֹל','שבוע':'שָׁבוּעַ','חודש':'חֹדֶשׁ','שנה':'שָׁנָה','דקה':'דַּקָּה','שעה':'שָׁעָה','שנייה':'שְׁנִיָּה'});
 function vocalizeHebrewToken(word){
   if(/[\u05B0-\u05BD\u05BF-\u05C7]/.test(word))return word;
@@ -2308,17 +2308,22 @@ function hebrewNumberWords(n){
   if(n<0)return 'מִינוּס '+hebrewNumberWords(-n);
   if(n<20)return HEBREW_ONES[n];
   if(n<100){const t=Math.floor(n/10),r=n%10;return HEBREW_TENS[t]+(r?' וְ'+HEBREW_ONES[r]:'')}
-  if(n<1000){const h=Math.floor(n/100),r=n%100;const hw=h===1?'מֵאָה':h===2?'מָאתַיִם':HEBREW_ONES[h].replace(/ָה$/,'')+' מֵאוֹת';return hw+(r?' וְ'+hebrewNumberWords(r):'')}
+  if(n<1000){const h=Math.floor(n/100),r=n%100;const hw=h===1?'מֵאָה':h===2?'מָאתַיִם':['','','','שְׁלוֹשׁ','אַרְבַּע','חֲמֵשׁ','שֵׁשׁ','שֶׁבַע','שְׁמוֹנֶה','תֵּשַׁע'][h]+' מֵאוֹת';return hw+(r?' וְ'+hebrewNumberWords(r):'')}
   if(n<10000){const th=Math.floor(n/1000),r=n%1000;const tw=th===1?'אֶלֶף':th===2?'אַלְפַּיִם':HEBREW_ONES[th]+' אֲלָפִים';return tw+(r?' וְ'+hebrewNumberWords(r):'')}
   return String(n).split('').map(d=>HEBREW_ONES[Number(d)]).join(' ');
 }
 function addHebrewNikud(text){
   /* Numbers first: digits were read in English or with wrong gender. */
-  let result=String(text).replace(/ו-(?=\d)/g,'וְ').replace(/-/g,' ')
-    .replace(/(\d+)\s*\/\s*(\d+)/g,(m,a,b)=>b==='2'&&a==='1'?'חֵצִי':hebrewNumberWords(a)+' חִלּוּק '+hebrewNumberWords(b))
+  let result=String(text).replace(/ו-(?=\d)/g,'וְ')
+    .replace(/([בהלמשכ])-(?=\d)/g,(m,prefix)=>({'ב':'בִּ','ה':'הַ','ל':'לִ','מ':'מִ','ש':'שֶׁ','כ':'כִּ'})[prefix])
+    .replace(/-/g,' ')
+    .replace(/(\d+)\s*\/\s*(\d+)/g,(m,a,b)=>({'1/2':'חֵצִי','1/4':'רֶבַע','3/4':'שְׁלוֹשָׁה רְבָעִים','1/3':'שְׁלִישׁ','2/3':'שְׁנֵי שְׁלִישִׁים'})[a+'/'+b]||hebrewNumberWords(a)+' חִלּוּק '+hebrewNumberWords(b))
     .replace(/\d+\.\d+/g,m=>{const [a,b]=m.split('.');return hebrewNumberWords(a)+' נְקֻדָּה '+b.split('').map(d=>HEBREW_ONES[Number(d)]).join(' ')})
     .replace(/\d+/g,m=>hebrewNumberWords(m));
-  result=result.replace(/[\u05D0-\u05EA]+/g,word=>vocalizeHebrewToken(word));
+  /* Token regex must include nikud marks: matching letters only split
+     already-vocalized words (number words, פָּחוֹת) into fragments and
+     re-vocalized the tail, corrupting e.g. שְׁנֵים into שְׁנֵיָם. */
+  result=result.replace(/[\u05D0-\u05EA][\u05B0-\u05BD\u05BF-\u05C7\u05D0-\u05EA]*/g,word=>vocalizeHebrewToken(word));
   return result;
 }
 const HEBREW_ONES_F=['אֶפֶס','אַחַת','שְׁתַּיִם','שָׁלוֹשׁ','אַרְבַּע','חָמֵשׁ','שֵׁשׁ','שֶׁבַע','שְׁמוֹנֶה','תֵּשַׁע','עֶשֶׂר'];
@@ -2343,6 +2348,9 @@ function prepareSpeechText(text){
      the old digit-digit rule missed those and the hyphen was stripped. */
   const MINUS_VARIANTS='\\-\\u2010\\u2011\\u2012\\u2013\\u2014\\u2212\\uFE58\\uFE63\\uFF0D';
   const mathContext=/[=+×÷]|כמה|חשב|תרגיל|פחות|how much|calculate|minus|сколько|вычисл|минус/i.test(result);
+  const rangeWord=currentLanguage==='he'?' עַד ':currentLanguage==='ru'?' до ':' to ';
+  if(!mathContext)result=result.replace(/(\d)\s*[\u2013\u2014]\s*(\d)/g,'$1'+rangeWord+'$2');
+  result=result.replace(/(גיל|age|возраст)(\s*)(\d+)\s*[-\u2013\u2014]\s*(\d+)/gi,'$1$2$3'+rangeWord+'$4');
   result=result
     /* operand <minus> operand, incl. ? and parentheses: 12-5, ? − 5, 12 – ?
        En/em dashes between numbers are ranges (גיל 6–7) unless the text
@@ -2355,12 +2363,22 @@ function prepareSpeechText(text){
     .replace(new RegExp('\\s['+MINUS_VARIANTS+']\\s','g'),match=>mathContext?' − ':match)
     .replace(/\s+/g,' ').trim();
   if(currentLanguage==='he'&&/^[\d\s+\-−–×÷=?.]+$/.test(result)&&/\d/.test(result)){
-    return result.replace(/×/g,' כָּפוּל ').replace(/÷/g,' חִלּוּק ')
+    return result
+      .replace(/(^|[=(,+×÷])\s*−\s*(?=\d)/g,'$1 מִינוּס ')
+      .replace(/\d+[.,]\d+/g,m=>{const [a,b]=m.split(/[.,]/);return hebrewMathNumber(a)+' נְקֻדָּה '+b.split('').map(d=>HEBREW_ONES_F[Number(d)]).join(' ')})
+      .replace(/×/g,' כָּפוּל ').replace(/÷/g,' חִלּוּק ')
       .replace(/[−–-]/g,' פָּחוֹת ').replace(/\+/g,' וְעוֹד ')
-      .replace(/=/g,' שָׁוֶה ').replace(/\?/g,'')
+      .replace(/=\s*\?\s*$/,' שָׁוֶה ').replace(/=/g,' שָׁוֶה ').replace(/\?/g,' מָה ')
       .replace(/\d+/g,m=>hebrewMathNumber(m))
       .replace(/\s+/g,' ').trim()+'.';
   }
+  if(currentLanguage==='he')result=result.replace(/(^|[=(,:+×÷])\s*−\s*(?=\d)/g,'$1 מִינוּס ').replace(/\?(?=\s*[+\-−×÷=])/g,' מָה ');
+  else if(currentLanguage==='ru')result=result.replace(/\?(?=\s*[+\-−×÷=])/g,' что ');
+  else result=result.replace(/\?(?=\s*[+\-−×÷=])/g,' what ');
+  /* Fractions: keep digit/digit for Hebrew (converted in addHebrewNikud);
+     speak them as words in English/Russian instead of "slash". */
+  if(currentLanguage==='en')result=result.replace(/(\d+)\s*\/\s*(\d+)/g,(m,a,b)=>a==='1'&&b==='2'?'one half':a==='1'&&b==='4'?'one quarter':a==='3'&&b==='4'?'three quarters':a+' over '+b);
+  else if(currentLanguage==='ru')result=result.replace(/(\d+)\s*\/\s*(\d+)/g,(m,a,b)=>a==='1'&&b==='2'?'одна вторая':a==='1'&&b==='4'?'одна четвёртая':a==='3'&&b==='4'?'три четвёртых':a+' разделить на '+b);
   const operators=currentLanguage==='he'
     ?[[ /×/g,' כָּפוּל '],[/÷/g,' חִלּוּק '],[/[−]/g,' פָּחוֹת '],[/\+/g,' וְעוֹד '],[/=/g,' שָׁוֶה '],[/\?/g,' ? ']]
     :currentLanguage==='ru'
@@ -2371,7 +2389,8 @@ function prepareSpeechText(text){
     .replace(/[\u2010-\u2014\uFE58\uFE63\uFF0D]/g,' ') /* leftover dashes are ranges/pauses, not minus */
     .replace(/%/g,currentLanguage==='he'?' אָחוּז ':currentLanguage==='ru'?' процентов ':' percent ')
     .replace(/°/g,currentLanguage==='he'?' מַעֲלוֹת ':currentLanguage==='ru'?' градусов ':' degrees ')
-    .replace(/[_|•·\/\\"'“”‘’«»]/g,' ')
+    .replace(/[_|•·\\"'“”‘’«»]/g,' ')
+    .replace(/\//g,(m,offset,str)=>/\d/.test(str[offset-1]||'')&&/\d/.test(str[offset+1]||'')?m:' ')
     .replace(/[()\[\]{}:;]/g,', ')
     .replace(/\s+/g,' ').trim();
   if(currentLanguage==='he')result=addHebrewNikud(result);
@@ -6960,6 +6979,26 @@ function formatMathQuestion(question){
   // Process text nodes only, preserving any HTML already in the question.
   return String(question).split(/(<[^>]+>)/g).map(part=>part.startsWith('<')?part:wrapText(part)).join('');
 }
+function fitMathExpression(){
+  const container=document.querySelector('#learningQuestion');
+  if(!container)return;
+  const style=getComputedStyle(container);
+  const available=container.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+  if(!(available>0))return;
+  container.querySelectorAll('.math-expression').forEach(expr=>{
+    expr.style.fontSize='';
+    const width=expr.scrollWidth;
+    if(width>available){
+      const current=parseFloat(getComputedStyle(expr).fontSize)||32;
+      expr.style.fontSize=Math.max(14,Math.floor(current*available/width))+'px';
+    }
+  });
+  if(container.classList.contains('math-pure')&&container.scrollWidth>container.clientWidth){
+    const current=parseFloat(getComputedStyle(container).fontSize)||32;
+    container.style.fontSize=Math.max(14,Math.floor(current*container.clientWidth/container.scrollWidth))+'px';
+  }
+}
+window.addEventListener('resize',()=>{if(document.querySelector('#learningQuestion .math-expression'))fitMathExpression()});
 function mathQuestionLayout(question){
   const plain=String(question).replace(/<[^>]*>/g,' ');
   const hasHebrew=/[\u0590-\u05FF]/.test(plain);
@@ -6984,6 +7023,7 @@ function playLearningGame(id,level){
     ?`<button class="ghost" onclick="previousLearningQuestion()" data-i18n="previousQuestion">${tr('previousQuestion')}</button>`:'';
   const activityTitle=id==='math'?` - ${activityNames('math',currentLanguage)[level]}`:'';
   $('#gameContent').innerHTML=`<h2 data-i18n="${game.name}">${game.icon} ${tr(game.name)}${activityTitle}</h2><p>${questionLabel}</p><p data-i18n="${promptKey}" data-speak>${prompt}</p><div id="learningQuestion" data-speak class="${questionClass}" dir="${questionDirection}" style="font-size:${['storyMath','scienceQuest','logicQuest','riddles'].includes(id)?'18':'32'}px">${questionHtml}</div><div class="answer-grid">${options.map(option=>`<button${id==='math'?' class="math-answer" dir="ltr"':''} data-answer="${encodeURIComponent(option)}" onclick="answerLearningGame(this)">${option}</button>`).join('')}</div><div class="learning-tools">${previousButton}${speakButtonHtml()}<button class="ghost" onclick="revealLearningHint()" data-i18n="hintButton">${tr('hintButton')}</button></div><p id="learningHint" class="learning-hint" data-speak aria-live="polite"></p><p id="learningFeedback" class="play-status" aria-live="polite"></p>`;
+  if(id==='math')requestAnimationFrame(fitMathExpression);
 }
 function revealLearningHint(){
   const question=$('#learningQuestion'),feedback=$('#learningHint');
