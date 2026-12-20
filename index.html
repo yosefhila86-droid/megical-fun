@@ -702,6 +702,14 @@ canvas,.paint-canvas-wrap,#cvWrap{touch-action:none}
 .sw{width:44px;height:44px;flex-basis:44px}
 .paint-color-swatches .sw{flex-basis:44px}
 .paint-color-swatches{min-height:54px;padding:6px 3px}
+/* Palette rows scroll sideways: the global button{touch-action:pan-y}
+   scroll fix must not block a horizontal drag that starts on a swatch.
+   pan-x pan-y lets the browser pick the gesture direction, so the row
+   glides sideways and the palette can still scroll down to "My colors".
+   Hide the row scrollbar so it cannot eat height or flicker mid-drag. */
+.paint-color-swatches,.paint-color-swatches .sw{touch-action:pan-x pan-y}
+.paint-color-swatches{scrollbar-width:none}
+.paint-color-swatches::-webkit-scrollbar{display:none}
 #paint>.paint-palette{
   max-height:152px;
   box-shadow:0 -10px 28px rgba(59,42,102,.16);
@@ -919,7 +927,7 @@ details.magnetic-howto ol{margin:2px 0 10px;line-height:1.6}
 }
 
 
-/* ===== Locked-activity teaser + coming-soon card (2026-12-19) =====
+/* ===== Locked-activity teaser (2026-12-19) =====
    Paid activities show a blurred preview of the activity name/icon
    under a lock overlay; tapping still goes through the existing
    launchMiniGame -> requestGamePurchase -> parental-gate flow.
@@ -952,22 +960,31 @@ details.magnetic-howto ol{margin:2px 0 10px;line-height:1.6}
 }
 .tile.locked-preview-tile .locked-preview{gap:8px}
 .tile.locked-preview-tile .locked-preview .e{font-size:42px}
-/* Coming-soon teaser card: same P1 game-card shape, gold/dashed identity */
-.game-card.coming-soon-card{
-  --game-accent:#f59e0b;--game-soft:#fff3cf;
-  border-style:dashed;cursor:pointer;
-}
-.game-card.coming-soon-card .e{
-  background:linear-gradient(160deg,#fff,#ffe9a8);color:#b45309;font-weight:900;
-}
-.coming-soon-badge{
-  position:absolute;top:10px;inset-inline-end:10px;z-index:1;
-  padding:3px 10px;border-radius:999px;background:#f59e0b;color:#fff;
+/* New-game teaser (Magic Passport): badge on its card + small banner.
+   Temporary launch teaser; remove these rules with the teaser block. */
+.game-card.new-game-card{position:relative;overflow:hidden}
+.new-game-badge{
+  position:absolute;top:10px;inset-inline-start:10px;z-index:1;
+  padding:3px 10px;border-radius:999px;background:#e84393;color:#fff;
   font-size:12px;font-weight:900;line-height:1.3;
-  box-shadow:0 3px 8px rgba(180,83,9,.35);transform:rotate(6deg);
+  box-shadow:0 3px 8px rgba(232,67,147,.4);transform:rotate(-6deg);
 }
-.game-card.coming-soon-card{position:relative;overflow:hidden}
-@media(prefers-reduced-motion:reduce){.coming-soon-badge{transform:none}}
+@media(prefers-reduced-motion:reduce){.new-game-badge{transform:none}}
+.new-game-banner{
+  display:flex;align-items:center;gap:6px;width:100%;max-width:560px;
+  margin:0 auto 12px;padding:8px 8px 8px 16px;box-sizing:border-box;
+  border:2px solid #0e9594;border-radius:999px;color:#3b2a66;
+  background:linear-gradient(135deg,#e2fbfb,#ffeef6);
+}
+[dir="rtl"] .new-game-banner{padding:8px 16px 8px 8px}
+.new-game-banner-main{
+  flex:1;background:none;border:0;padding:2px 0;cursor:pointer;box-shadow:none;
+  font-size:15px;font-weight:800;color:#3b2a66;text-align:start;line-height:1.3;
+}
+.new-game-banner-close{
+  flex:0 0 auto;width:28px;height:28px;border:0;border-radius:50%;color:#3b2a66;
+  background:rgba(255,255,255,.75);cursor:pointer;font-size:14px;line-height:1;
+}
 
 /* ===== Gameplay feedback + read-aloud (2026-12-19) ===== */
 @keyframes answer-bounce{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-10px) scale(1.06)}65%{transform:translateY(2px) scale(.99)}100%{transform:translateY(0) scale(1)}}
@@ -1100,10 +1117,16 @@ details.magnetic-howto ol{margin:2px 0 10px;line-height:1.6}
   <button id="saveChildProfileButton" class="alt" style="width:100%;max-width:420px" onclick="saveChildProfile()" data-i18n="continue">Continue</button>
 </div>
 
+<div id="dailyMissionScreen" class="screen center">
+  <div id="dailyMissionScreenContent" style="width:100%;max-width:560px;margin:auto"></div>
+</div>
+
 <div id="games" class="screen">
   <div class="game-menu">
     <h2 data-i18n="miniGames">🎮 Mini Games</h2>
     <p data-i18n="chooseGame">Choose a game to play!</p>
+    <div id="dailyMissionCard"></div>
+    <div id="newGameBanner"></div>
     <div class="grid" id="miniGameGrid"></div>
   </div>
 </div>
@@ -1270,9 +1293,9 @@ details.magnetic-howto ol{margin:2px 0 10px;line-height:1.6}
 "use strict";
 const $=s=>document.querySelector(s),N=512,P=N*N;
 const TEXT={
-  en:{language:'Language',tagline:'Games, coloring and creativity!',home:'Home',games:'Games',camera:'Camera',profile:'Profile',miniGames:'🎮 17 Mini Games',chooseGame:'Pick a game. Every game has 6 free activities and more to unlock!',back:'← Back',chooseLevel:'Choose an activity',free:'FREE',locked:'🔒 $2.99',parentsOnly:'Parents only',continue:'Continue',cancel:'Cancel',purchase:'Unlock this game - $2.99',unlockAll:'Unlock all 17 games - $29.99',paymentPending:'Payments are not set up yet. No charge will be made.',shopGame:'Unlock {game} for $2.99, or unlock all 17 games for $29.99.',paymentUnavailable:'Purchases are not available yet. No payment was taken.',freeLimit:'Six free activities are included in every game.',level:'Activity {n}',playAgain:'Try another activity',next:'Next',check:'Check',clear:'Clear',download:'Download',coloring:'Coloring Studio',puzzle:'Picture Puzzle',quiz:'Picture & Color Quiz',differences:'Find the Differences',drawing:'Free Drawing',memory:'Memory Match',math:'Math & Numbers',words:'Word Builder',letters:'Letter Tracing',counting:'Count It',patterns:'Pattern Quest',shapes:'Shape Match',animals:'Animal Homes',start:'Start',score:'Score',correct:'Correct!',tryAgain:'Try again!',done:'Great job!',question:'Question {n} of 6',pickAnswer:'Choose the correct answer',tracePrompt:'Trace the letter with your finger or mouse',traceLetter:'Trace this letter',matchPrompt:'Find the matching pairs',countPrompt:'How many do you see?',patternPrompt:'What comes next?',shapePrompt:'Find the requested shape',animalPrompt:'Which home belongs to this animal?',wordPrompt:'Pick the correctly spelled word',mathPrompt:'Solve the math problem',differencesPrompt:'Find all three differences',drawingPrompt:'Draw with colors, erase, or clear',puzzlePrompt:'Slide the pieces into place',memoryComplete:'You found all the pairs!',traceDone:'Letter traced!',colorPrompt:'Choose a picture to color',cameraColor:'📸 Color a photo',levelLocked:'This activity is part of the full game. Ask a parent to see the purchase options.',wordApple:'APPLE',wordTrain:'TRAIN',wordHouse:'HOUSE',wordFlower:'FLOWER',wordRabbit:'RABBIT',wordRainbow:'RAINBOW',homeForest:'Forest',homeOcean:'Ocean',homeNest:'Nest',homeFarm:'Farm',shapeCircle:'Circle',shapeSquare:'Square',shapeTriangle:'Triangle',shapeStar:'Star',screen:'Screen time and purchases should be supervised by a parent or guardian.'},
-  he:{language:'שפה',tagline:'משחקים, צביעה ויצירה!',home:'בית',games:'משחקים',camera:'מצלמה',profile:'פרופיל',miniGames:'🎮 17 משחקי מיני',chooseGame:'בחרו משחק. בכל משחק 6 פעילויות בחינם ועוד פעילויות לפתיחה!',back:'חזרה ←',chooseLevel:'בחרו פעילות',free:'חינם',locked:'🔒 $2.99',parentsOnly:'להורים בלבד',continue:'המשך',cancel:'ביטול',purchase:'פתיחת המשחק - $2.99',unlockAll:'פתיחת כל 17 המשחקים - $29.99',paymentPending:'התשלומים עדיין לא הוגדרו. לא יתבצע חיוב.',shopGame:'פתיחת {game} ב-$2.99, או פתיחת כל 17 המשחקים ב-$29.99.',paymentUnavailable:'הרכישות עדיין אינן זמינות. לא בוצע חיוב.',freeLimit:'בכל משחק כלולות שש פעילויות בחינם.',level:'פעילות {n}',playAgain:'נסו פעילות נוספת',next:'הבא',check:'בדיקה',clear:'ניקוי',download:'הורדה',coloring:'סטודיו לצביעה',puzzle:'פאזל תמונה',quiz:'חידון תמונות וצבעים',differences:'מצאו את ההבדלים',drawing:'ציור חופשי',memory:'משחק זיכרון',math:'חשבון ומספרים',words:'בוני מילים',letters:'תרגול אותיות',counting:'סופרים ביחד',patterns:'מה בא אחר כך?',shapes:'התאמת צורות',animals:'בתי גידול',start:'התחלה',score:'ניקוד',correct:'נכון!',tryAgain:'נסו שוב!',done:'כל הכבוד!',question:'שאלה {n} מתוך 6',pickAnswer:'בחרו את התשובה הנכונה',tracePrompt:'עקבו אחרי האות עם האצבע או העכבר',traceLetter:'עקבו אחרי האות',matchPrompt:'מצאו את כל הזוגות',countPrompt:'כמה פריטים אתם רואים?',patternPrompt:'מה מגיע אחר כך?',shapePrompt:'מצאו את הצורה המבוקשת',animalPrompt:'איזה בית מתאים לחיה?',wordPrompt:'בחרו את המילה שאויתה נכון',mathPrompt:'פתרו את התרגיל',differencesPrompt:'מצאו את שלושת ההבדלים',drawingPrompt:'ציירו בצבעים, מחקו או נקו את הדף',puzzlePrompt:'הזיזו את החלקים למקום הנכון',memoryComplete:'מצאתם את כל הזוגות!',traceDone:'האות הושלמה!',colorPrompt:'בחרו תמונה לצביעה',cameraColor:'📸 צביעה מתמונה',levelLocked:'הפעילות הזו כלולה במשחק המלא. בקשו מהורה להציג את אפשרויות הרכישה.',wordApple:'תפוח',wordTrain:'רכבת',wordHouse:'בית',wordFlower:'פרח',wordRabbit:'ארנב',wordRainbow:'קשת',homeForest:'יער',homeOcean:'ים',homeNest:'קן',homeFarm:'חווה',shapeCircle:'עיגול',shapeSquare:'ריבוע',shapeTriangle:'משולש',shapeStar:'כוכב',screen:'יש להשתמש באפליקציה ולבצע רכישות בהשגחת הורה.'},
-  ru:{language:'Язык',tagline:'Игры, раскраски и творчество!',home:'Домой',games:'Игры',camera:'Камера',profile:'Профиль',miniGames:'🎮 17 мини-игр',chooseGame:'Выберите игру. В каждой игре 6 бесплатных занятий и другие для разблокировки!',back:'← Назад',chooseLevel:'Выберите занятие',free:'БЕСПЛАТНО',locked:'🔒 $2.99',parentsOnly:'Только для родителей',continue:'Продолжить',cancel:'Отмена',purchase:'Открыть игру - $2.99',unlockAll:'Открыть все 17 игр - $29.99',paymentPending:'Оплата пока не настроена. Списания не будет.',shopGame:'Открыть игру «{game}» за $2.99 или все 17 игр за $29.99.',paymentUnavailable:'Покупки пока недоступны. Оплата не произведена.',freeLimit:'В каждой игре доступны шесть бесплатных занятий.',level:'Занятие {n}',playAgain:'Попробовать ещё',next:'Далее',check:'Проверить',clear:'Очистить',download:'Скачать',coloring:'Студия раскрасок',puzzle:'Картинный пазл',quiz:'Викторина: картинки и цвета',differences:'Найди отличия',drawing:'Свободное рисование',memory:'Найди пары',math:'Математика и числа',words:'Составь слово',letters:'Обводка букв',counting:'Счёт',patterns:'Продолжи узор',shapes:'Подбор фигур',animals:'Домики животных',start:'Начать',score:'Счёт',correct:'Верно!',tryAgain:'Попробуй ещё!',done:'Отлично!',question:'Вопрос {n} из 6',pickAnswer:'Выбери правильный ответ',tracePrompt:'Обведи букву пальцем или мышью',traceLetter:'Обведи эту букву',matchPrompt:'Найди все пары',countPrompt:'Сколько предметов ты видишь?',patternPrompt:'Что будет дальше?',shapePrompt:'Найди нужную фигуру',animalPrompt:'Где живёт это животное?',wordPrompt:'Выбери правильно написанное слово',mathPrompt:'Реши пример',differencesPrompt:'Найди все три отличия',drawingPrompt:'Рисуй, стирай или очисти лист',puzzlePrompt:'Передвинь детали на места',memoryComplete:'Все пары найдены!',traceDone:'Буква готова!',colorPrompt:'Выбери картинку для раскрашивания',cameraColor:'📸 Раскрасить фото',levelLocked:'Это занятие входит в полную версию. Попроси родителей посмотреть варианты покупки.',wordApple:'ЯБЛОКО',wordTrain:'ПОЕЗД',wordHouse:'ДОМ',wordFlower:'ЦВЕТОК',wordRabbit:'КРОЛИК',wordRainbow:'РАДУГА',homeForest:'Лес',homeOcean:'Океан',homeNest:'Гнездо',homeFarm:'Ферма',shapeCircle:'Круг',shapeSquare:'Квадрат',shapeTriangle:'Треугольник',shapeStar:'Звезда',screen:'Используй приложение и совершай покупки только с родителями.'}
+  en:{language:'Language',tagline:'Games, coloring and creativity!',home:'Home',games:'Games',camera:'Camera',profile:'Profile',miniGames:'🎮 20 Mini Games',chooseGame:'Pick a game. Every game has 6 free activities and more to unlock!',back:'← Back',chooseLevel:'Choose an activity',free:'FREE',locked:'🔒 $2.99',parentsOnly:'Parents only',continue:'Continue',cancel:'Cancel',purchase:'Unlock this game - $2.99',unlockAll:'Unlock all 20 games - $29.99',paymentPending:'Payments are not set up yet. No charge will be made.',shopGame:'Unlock {game} for $2.99, or unlock all 20 games for $29.99.',paymentUnavailable:'Purchases are not available yet. No payment was taken.',freeLimit:'Six free activities are included in every game.',level:'Activity {n}',playAgain:'Try another activity',next:'Next',check:'Check',clear:'Clear',download:'Download',coloring:'Coloring Studio',puzzle:'Picture Puzzle',quiz:'Picture & Color Quiz',differences:'Find the Differences',drawing:'Free Drawing',memory:'Memory Match',math:'Math & Numbers',words:'Word Builder',letters:'Letter Tracing',counting:'Count It',patterns:'Pattern Quest',shapes:'Shape Match',animals:'Animal Homes',start:'Start',score:'Score',correct:'Correct!',tryAgain:'Try again!',done:'Great job!',question:'Question {n} of 6',pickAnswer:'Choose the correct answer',tracePrompt:'Trace the letter with your finger or mouse',traceLetter:'Trace this letter',matchPrompt:'Find the matching pairs',countPrompt:'How many do you see?',patternPrompt:'What comes next?',shapePrompt:'Find the requested shape',animalPrompt:'Which home belongs to this animal?',wordPrompt:'Pick the correctly spelled word',mathPrompt:'Solve the math problem',differencesPrompt:'Find all three differences',drawingPrompt:'Draw with colors, erase, or clear',puzzlePrompt:'Slide the pieces into place',memoryComplete:'You found all the pairs!',traceDone:'Letter traced!',colorPrompt:'Choose a picture to color',cameraColor:'📸 Color a photo',levelLocked:'This activity is part of the full game. Ask a parent to see the purchase options.',wordApple:'APPLE',wordTrain:'TRAIN',wordHouse:'HOUSE',wordFlower:'FLOWER',wordRabbit:'RABBIT',wordRainbow:'RAINBOW',homeForest:'Forest',homeOcean:'Ocean',homeNest:'Nest',homeFarm:'Farm',shapeCircle:'Circle',shapeSquare:'Square',shapeTriangle:'Triangle',shapeStar:'Star',screen:'Screen time and purchases should be supervised by a parent or guardian.'},
+  he:{language:'שפה',tagline:'משחקים, צביעה ויצירה!',home:'בית',games:'משחקים',camera:'מצלמה',profile:'פרופיל',miniGames:'🎮 20 משחקי מיני',chooseGame:'בחרו משחק. בכל משחק 6 פעילויות בחינם ועוד פעילויות לפתיחה!',back:'חזרה ←',chooseLevel:'בחרו פעילות',free:'חינם',locked:'🔒 $2.99',parentsOnly:'להורים בלבד',continue:'המשך',cancel:'ביטול',purchase:'פתיחת המשחק - $2.99',unlockAll:'פתיחת כל 20 המשחקים - $29.99',paymentPending:'התשלומים עדיין לא הוגדרו. לא יתבצע חיוב.',shopGame:'פתיחת {game} ב-$2.99, או פתיחת כל 20 המשחקים ב-$29.99.',paymentUnavailable:'הרכישות עדיין אינן זמינות. לא בוצע חיוב.',freeLimit:'בכל משחק כלולות שש פעילויות בחינם.',level:'פעילות {n}',playAgain:'נסו פעילות נוספת',next:'הבא',check:'בדיקה',clear:'ניקוי',download:'הורדה',coloring:'סטודיו לצביעה',puzzle:'פאזל תמונה',quiz:'חידון תמונות וצבעים',differences:'מצאו את ההבדלים',drawing:'ציור חופשי',memory:'משחק זיכרון',math:'חשבון ומספרים',words:'בוני מילים',letters:'תרגול אותיות',counting:'סופרים ביחד',patterns:'מה בא אחר כך?',shapes:'התאמת צורות',animals:'בתי גידול',start:'התחלה',score:'ניקוד',correct:'נכון!',tryAgain:'נסו שוב!',done:'כל הכבוד!',question:'שאלה {n} מתוך 6',pickAnswer:'בחרו את התשובה הנכונה',tracePrompt:'עקבו אחרי האות עם האצבע או העכבר',traceLetter:'עקבו אחרי האות',matchPrompt:'מצאו את כל הזוגות',countPrompt:'כמה פריטים אתם רואים?',patternPrompt:'מה מגיע אחר כך?',shapePrompt:'מצאו את הצורה המבוקשת',animalPrompt:'איזה בית מתאים לחיה?',wordPrompt:'בחרו את המילה שאויתה נכון',mathPrompt:'פתרו את התרגיל',differencesPrompt:'מצאו את שלושת ההבדלים',drawingPrompt:'ציירו בצבעים, מחקו או נקו את הדף',puzzlePrompt:'הזיזו את החלקים למקום הנכון',memoryComplete:'מצאתם את כל הזוגות!',traceDone:'האות הושלמה!',colorPrompt:'בחרו תמונה לצביעה',cameraColor:'📸 צביעה מתמונה',levelLocked:'הפעילות הזו כלולה במשחק המלא. בקשו מהורה להציג את אפשרויות הרכישה.',wordApple:'תפוח',wordTrain:'רכבת',wordHouse:'בית',wordFlower:'פרח',wordRabbit:'ארנב',wordRainbow:'קשת',homeForest:'יער',homeOcean:'ים',homeNest:'קן',homeFarm:'חווה',shapeCircle:'עיגול',shapeSquare:'ריבוע',shapeTriangle:'משולש',shapeStar:'כוכב',screen:'יש להשתמש באפליקציה ולבצע רכישות בהשגחת הורה.'},
+  ru:{language:'Язык',tagline:'Игры, раскраски и творчество!',home:'Домой',games:'Игры',camera:'Камера',profile:'Профиль',miniGames:'🎮 20 мини-игр',chooseGame:'Выберите игру. В каждой игре 6 бесплатных занятий и другие для разблокировки!',back:'← Назад',chooseLevel:'Выберите занятие',free:'БЕСПЛАТНО',locked:'🔒 $2.99',parentsOnly:'Только для родителей',continue:'Продолжить',cancel:'Отмена',purchase:'Открыть игру - $2.99',unlockAll:'Открыть все 20 игр - $29.99',paymentPending:'Оплата пока не настроена. Списания не будет.',shopGame:'Открыть игру «{game}» за $2.99 или все 20 игр за $29.99.',paymentUnavailable:'Покупки пока недоступны. Оплата не произведена.',freeLimit:'В каждой игре доступны шесть бесплатных занятий.',level:'Занятие {n}',playAgain:'Попробовать ещё',next:'Далее',check:'Проверить',clear:'Очистить',download:'Скачать',coloring:'Студия раскрасок',puzzle:'Картинный пазл',quiz:'Викторина: картинки и цвета',differences:'Найди отличия',drawing:'Свободное рисование',memory:'Найди пары',math:'Математика и числа',words:'Составь слово',letters:'Обводка букв',counting:'Счёт',patterns:'Продолжи узор',shapes:'Подбор фигур',animals:'Домики животных',start:'Начать',score:'Счёт',correct:'Верно!',tryAgain:'Попробуй ещё!',done:'Отлично!',question:'Вопрос {n} из 6',pickAnswer:'Выбери правильный ответ',tracePrompt:'Обведи букву пальцем или мышью',traceLetter:'Обведи эту букву',matchPrompt:'Найди все пары',countPrompt:'Сколько предметов ты видишь?',patternPrompt:'Что будет дальше?',shapePrompt:'Найди нужную фигуру',animalPrompt:'Где живёт это животное?',wordPrompt:'Выбери правильно написанное слово',mathPrompt:'Реши пример',differencesPrompt:'Найди все три отличия',drawingPrompt:'Рисуй, стирай или очисти лист',puzzlePrompt:'Передвинь детали на места',memoryComplete:'Все пары найдены!',traceDone:'Буква готова!',colorPrompt:'Выбери картинку для раскрашивания',cameraColor:'📸 Раскрасить фото',levelLocked:'Это занятие входит в полную версию. Попроси родителей посмотреть варианты покупки.',wordApple:'ЯБЛОКО',wordTrain:'ПОЕЗД',wordHouse:'ДОМ',wordFlower:'ЦВЕТОК',wordRabbit:'КРОЛИК',wordRainbow:'РАДУГА',homeForest:'Лес',homeOcean:'Океан',homeNest:'Гнездо',homeFarm:'Ферма',shapeCircle:'Круг',shapeSquare:'Квадрат',shapeTriangle:'Треугольник',shapeStar:'Звезда',screen:'Используй приложение и совершай покупки только с родителями.'}
 };
 Object.assign(TEXT.en,{offlineTitle:'The internet is taking a little break',offlineMessage:'This action needs an internet connection. You can still play offline!',offlineRetry:'Try again',offlineHome:'Back to home'});
 Object.assign(TEXT.he,{offlineTitle:'האינטרנט יצא להפסקה קטנה',offlineMessage:'בשביל הפעולה הזו צריך חיבור לאינטרנט. בינתיים אפשר להמשיך לשחק!',offlineRetry:'נסו שוב',offlineHome:'חזרה למסך הראשי'});
@@ -1300,12 +1323,12 @@ Object.assign(TEXT.ru,{scienceQuestion:'Вопрос {n} из {total}',scienceCo
 Object.assign(TEXT.en,{learningQuestion:'Question {n} of {total}',learningComplete:'You completed all 10 questions in this activity!'});
 Object.assign(TEXT.he,{learningQuestion:'שאלה {n} מתוך {total}',learningComplete:'השלמתם את כל 10 השאלות בפעילות!'});
 Object.assign(TEXT.ru,{learningQuestion:'Вопрос {n} из {total}',learningComplete:'Ты выполнил все 10 заданий в этом занятии!'});
-Object.assign(TEXT.en,{miniGames:'🎮 17 Mini Games',freeDrawButton:'✏️ Free Drawing',escapeRooms:'Escape Rooms',escapePrompt:'Solve each riddle to reveal a clue to the hidden key!',escapeRoomProgress:'Riddle {n} of 5 - {room}',escapeRoomCleared:'Riddle solved! The way out is getting closer.',escapeComplete:'You solved all five riddles and escaped!',escapeNextRoom:'Next riddle',starEarned:'⭐ Star earned!',escapeRoomNames:['The Three Switches','The Sheep Puzzle','The Number Pattern','Three Generations','The Clock']});
-Object.assign(TEXT.he,{miniGames:'🎮 17 משחקי מיני',freeDrawButton:'✏️ ציור חופשי',escapeRooms:'משחק בריחה',escapePrompt:'פתרו כל חידה כדי לקבל רמז למפתח הנסתר!',escapeRoomProgress:'חידה {n} מתוך 5 - {room}',escapeRoomCleared:'פתרתם את החידה! אתם מתקרבים ליציאה.',escapeComplete:'פתרתם את כל חמש החידות וברחתם!',escapeNextRoom:'לחידה הבאה',starEarned:'⭐ קיבלתם כוכב!',escapeRoomNames:['שלושת המתגים','חידת הכבשים','סדרת המספרים','שלושה דורות','השעון']});
-Object.assign(TEXT.ru,{miniGames:'🎮 17 мини-игр',freeDrawButton:'✏️ Свободное рисование',escapeRooms:'Комнаты-квесты',escapePrompt:'Реши загадку и получи подсказку к спрятанному ключу!',escapeRoomProgress:'Загадка {n} из 5 - {room}',escapeRoomCleared:'Загадка решена! Выход уже ближе.',escapeComplete:'Ты решил все пять загадок и выбрался!',escapeNextRoom:'Следующая загадка',starEarned:'⭐ Звезда получена!',escapeRoomNames:['Три выключателя','Задача про овец','Числовая последовательность','Три поколения','Часы']});
+Object.assign(TEXT.en,{miniGames:'🎮 20 Mini Games',freeDrawButton:'✏️ Free Drawing',escapeRooms:'Escape Rooms',escapePrompt:'Solve each riddle to reveal a clue to the hidden key!',escapeRoomProgress:'Riddle {n} of 5 - {room}',escapeRoomCleared:'Riddle solved! The way out is getting closer.',escapeComplete:'You solved all five riddles and escaped!',escapeNextRoom:'Next riddle',starEarned:'⭐ Star earned!',escapeRoomNames:['The Three Switches','The Sheep Puzzle','The Number Pattern','Three Generations','The Clock']});
+Object.assign(TEXT.he,{miniGames:'🎮 20 משחקי מיני',freeDrawButton:'✏️ ציור חופשי',escapeRooms:'משחק בריחה',escapePrompt:'פתרו כל חידה כדי לקבל רמז למפתח הנסתר!',escapeRoomProgress:'חידה {n} מתוך 5 - {room}',escapeRoomCleared:'פתרתם את החידה! אתם מתקרבים ליציאה.',escapeComplete:'פתרתם את כל חמש החידות וברחתם!',escapeNextRoom:'לחידה הבאה',starEarned:'⭐ קיבלתם כוכב!',escapeRoomNames:['שלושת המתגים','חידת הכבשים','סדרת המספרים','שלושה דורות','השעון']});
+Object.assign(TEXT.ru,{miniGames:'🎮 20 мини-игр',freeDrawButton:'✏️ Свободное рисование',escapeRooms:'Комнаты-квесты',escapePrompt:'Реши загадку и получи подсказку к спрятанному ключу!',escapeRoomProgress:'Загадка {n} из 5 - {room}',escapeRoomCleared:'Загадка решена! Выход уже ближе.',escapeComplete:'Ты решил все пять загадок и выбрался!',escapeNextRoom:'Следующая загадка',starEarned:'⭐ Звезда получена!',escapeRoomNames:['Три выключателя','Задача про овец','Числовая последовательность','Три поколения','Часы']});
 Object.assign(TEXT.en,{wordSearch:'Word Search',wordSearchPrompt:'Find each hidden word from left to right, top to bottom, or diagonally down. Tap its letters in order, then complete all five stages.',wordSearchLevel:'Stage {n} of 5',wordSearchActivity:'Activity {n} of 12',wordSearchGrid:'{size} × {cols} grid · {words} words',wordSearchClear:'Clear selection',wordSearchFound:'Found: {found} of {total}',wordSearchTryAgain:'Those letters do not spell a hidden word. Try again.',wordSearchComplete:'All words found! Great searching!',wordSearchNextLevel:'Next stage',wordSearchLevels:['Search 1','Search 2','Search 3','Search 4','Search 5']});
-Object.assign(TEXT.he,{miniGames:'🎮 18 משחקי מיני',wordSearch:'תפזורת מילים',wordSearchPrompt:'מצאו כל מילה מימין לשמאל, מלמעלה למטה או באלכסון כלפי מטה. לחצו על האותיות לפי הסדר והשלימו את כל חמשת השלבים.',wordSearchLevel:'שלב {n} מתוך 5',wordSearchActivity:'פעילות {n} מתוך 12',wordSearchGrid:'לוח {size} × {cols} · {words} מילים',wordSearchClear:'ניקוי הבחירה',wordSearchFound:'נמצאו: {found} מתוך {total}',wordSearchTryAgain:'האותיות האלה לא יוצרות מילה חבויה. נסו שוב.',wordSearchComplete:'מצאתם את כל המילים! כל הכבוד!',wordSearchNextLevel:'לשלב הבא',wordSearchLevels:['חיפוש 1','חיפוש 2','חיפוש 3','חיפוש 4','חיפוש 5']});
-Object.assign(TEXT.ru,{miniGames:'🎮 18 мини-игр',wordSearch:'Поиск слов',wordSearchPrompt:'Ищи каждое слово слева направо, сверху вниз или по диагонали вниз. Нажимай буквы по порядку и пройди все пять этапов.',wordSearchLevel:'Этап {n} из 5',wordSearchActivity:'Задание {n} из 12',wordSearchGrid:'Поле {size} × {cols} · слов: {words}',wordSearchClear:'Сбросить выбор',wordSearchFound:'Найдено: {found} из {total}',wordSearchTryAgain:'Эти буквы не составляют спрятанное слово. Попробуй ещё.',wordSearchComplete:'Все слова найдены! Отличный поиск!',wordSearchNextLevel:'Следующий этап',wordSearchLevels:['Поиск 1','Поиск 2','Поиск 3','Поиск 4','Поиск 5']});
+Object.assign(TEXT.he,{miniGames:'🎮 20 משחקי מיני',wordSearch:'תפזורת מילים',wordSearchPrompt:'מצאו כל מילה מימין לשמאל, מלמעלה למטה או באלכסון כלפי מטה. לחצו על האותיות לפי הסדר והשלימו את כל חמשת השלבים.',wordSearchLevel:'שלב {n} מתוך 5',wordSearchActivity:'פעילות {n} מתוך 12',wordSearchGrid:'לוח {size} × {cols} · {words} מילים',wordSearchClear:'ניקוי הבחירה',wordSearchFound:'נמצאו: {found} מתוך {total}',wordSearchTryAgain:'האותיות האלה לא יוצרות מילה חבויה. נסו שוב.',wordSearchComplete:'מצאתם את כל המילים! כל הכבוד!',wordSearchNextLevel:'לשלב הבא',wordSearchLevels:['חיפוש 1','חיפוש 2','חיפוש 3','חיפוש 4','חיפוש 5']});
+Object.assign(TEXT.ru,{miniGames:'🎮 20 мини-игр',wordSearch:'Поиск слов',wordSearchPrompt:'Ищи каждое слово слева направо, сверху вниз или по диагонали вниз. Нажимай буквы по порядку и пройди все пять этапов.',wordSearchLevel:'Этап {n} из 5',wordSearchActivity:'Задание {n} из 12',wordSearchGrid:'Поле {size} × {cols} · слов: {words}',wordSearchClear:'Сбросить выбор',wordSearchFound:'Найдено: {found} из {total}',wordSearchTryAgain:'Эти буквы не составляют спрятанное слово. Попробуй ещё.',wordSearchComplete:'Все слова найдены! Отличный поиск!',wordSearchNextLevel:'Следующий этап',wordSearchLevels:['Поиск 1','Поиск 2','Поиск 3','Поиск 4','Поиск 5']});
 Object.assign(TEXT.en,{wordSearchPrompt:'Find each hidden word. Tap its letters in order.',wordSearchPromptSimple:'Find each word from left to right, top to bottom, or diagonally down.',wordSearchPromptMedium:'Find each word from left to right, top to bottom, or diagonally down.',wordSearchPromptComplex:'Find each word from left to right, top to bottom, or diagonally down.',wordSearchLevel:'Level {n}'});
 Object.assign(TEXT.he,{wordSearchPrompt:'מצאו כל מילה ולחצו על האותיות שלה לפי הסדר.',wordSearchPromptSimple:'מצאו כל מילה מימין לשמאל, מלמעלה למטה או באלכסון כלפי מטה.',wordSearchPromptMedium:'מצאו כל מילה מימין לשמאל, מלמעלה למטה או באלכסון כלפי מטה.',wordSearchPromptComplex:'מצאו כל מילה מימין לשמאל, מלמעלה למטה או באלכסון כלפי מטה.',wordSearchLevel:'רמה {n}'});
 Object.assign(TEXT.ru,{wordSearchPrompt:'Найди каждое спрятанное слово, нажимая буквы по порядку.',wordSearchPromptSimple:'Найди слова слева направо, сверху вниз или по диагонали вниз.',wordSearchPromptMedium:'Найди слова слева направо, сверху вниз или по диагонали вниз.',wordSearchPromptComplex:'Найди слова слева направо, сверху вниз или по диагонали вниз.',wordSearchLevel:'Уровень {n}'});
@@ -1478,9 +1501,9 @@ function createEscapeRiddlesLegacy(language,activity){
     return {prompt,explanation,options:ordered,answer:ordered.indexOf(answers[index])};
   });
 }
-Object.assign(TEXT.en,{locked:'🔒 Subscription required',purchase:'Subscribe to all games',unlockAll:'Subscribe to all games',shopGame:'Subscribe to all games.'});
-Object.assign(TEXT.he,{locked:'🔒 נדרש מינוי',purchase:'מנוי לכל המשחקים',unlockAll:'מנוי לכל המשחקים',shopGame:'מנוי לכל המשחקים.'});
-Object.assign(TEXT.ru,{locked:'🔒 Требуется подписка',purchase:'Подписка на все игры',unlockAll:'Подписка на все игры',shopGame:'Подписка на все игры.'});
+Object.assign(TEXT.en,{locked:'🔒 Subscription required',purchase:'Subscribe to all games',unlockAll:'Subscribe to all 20 games',shopGame:'Subscribe to all 20 games.'});
+Object.assign(TEXT.he,{locked:'🔒 נדרש מינוי',purchase:'מנוי לכל המשחקים',unlockAll:'מנוי לכל 20 המשחקים',shopGame:'מנוי לכל 20 המשחקים.'});
+Object.assign(TEXT.ru,{locked:'🔒 Требуется подписка',purchase:'Подписка на все игры',unlockAll:'Подписка на все 20 игр',shopGame:'Подписка на все 20 игр.'});
 Object.assign(TEXT.en,{
   physicsPaths:'Physics & Paths',gridSokoban:'Grid Push',codeBreaker:'Code Breaker',
   pathInstruction:'Rotate the track pieces to connect the green start to the finish. You have {n} turns.',
@@ -1595,12 +1618,12 @@ Object.assign(TEXT.ru,{
   railwayDerail:'Поезд проехал конец пути. Начни заново и направь его на станцию.',
   railwayHint:'Следи за цветом поезда и станцией над или под стрелкой. Переключай путь, когда поезд нужного цвета окажется у стрелки, а затем верни её в прямое положение для следующего поезда.',
 });
-Object.assign(TEXT.en,{unlockAll:'Subscribe to all games',shopGame:'Subscribe to all games.'});
-Object.assign(TEXT.he,{unlockAll:'מנוי לכל המשחקים',shopGame:'מנוי לכל המשחקים.'});
-Object.assign(TEXT.ru,{unlockAll:'Подписка на все игры',shopGame:'Подписка на все игры.'});
-Object.assign(TEXT.en,{miniGames:'🎮 17 Mini Games'});
-Object.assign(TEXT.he,{miniGames:'🎮 17 משחקי מיני'});
-Object.assign(TEXT.ru,{miniGames:'🎮 17 мини-игр'});
+Object.assign(TEXT.en,{unlockAll:'Subscribe to all 20 games',shopGame:'Subscribe to all 20 games.'});
+Object.assign(TEXT.he,{unlockAll:'מנוי לכל 20 המשחקים',shopGame:'מנוי לכל 20 המשחקים.'});
+Object.assign(TEXT.ru,{unlockAll:'Подписка на все 20 игр',shopGame:'Подписка на все 20 игр.'});
+Object.assign(TEXT.en,{miniGames:'🎮 20 Mini Games'});
+Object.assign(TEXT.he,{miniGames:'🎮 20 משחקי מיני'});
+Object.assign(TEXT.ru,{miniGames:'🎮 20 мини-игр'});
 Object.assign(TEXT.en,{puzzlePrompt:'Tap a piece and watch it highlight, then tap another piece to swap them. Complete every picture in the activity!',puzzlePictureProgress:'Picture {n} of {total}',puzzleSelection:'Piece selected. Choose another piece to swap.',puzzleComplete:'You assembled the picture!',puzzleReplay:'Assemble this picture again',puzzleNextPicture:'Next picture',puzzleNextActivity:'Next activity',puzzleActivityList:'Back to activities',railwayManualSwitch:'Set each turn manually and switch it back to straight after the train passes.',traceProgress:'Letter {n} of {total}'});
 Object.assign(TEXT.he,{puzzlePrompt:'בחרו חלק וראו שהוא מסומן, ואז בחרו חלק נוסף כדי להחליף ביניהם. השלימו את כל התמונות בפעילות!',puzzlePictureProgress:'תמונה {n} מתוך {total}',puzzleSelection:'החלק סומן. בחרו חלק נוסף כדי להחליף ביניהם.',puzzleComplete:'הרכבתם את התמונה בהצלחה!',puzzleReplay:'להרכיב את התמונה שוב',puzzleNextPicture:'לתמונה הבאה',puzzleNextActivity:'לפעילות הבאה',puzzleActivityList:'חזרה לפעילויות',railwayManualSwitch:'שנו כל פנייה ידנית והחזירו את המתג לישר אחרי שהרכבת עוברת.',traceProgress:'אות {n} מתוך {total}'});
 Object.assign(TEXT.ru,{puzzlePrompt:'Нажмите на деталь – она выделится, затем выберите другую, чтобы поменять их местами. Соберите все картинки в задании!',puzzlePictureProgress:'Картинка {n} из {total}',puzzleSelection:'Деталь выбрана. Выберите другую деталь для обмена.',puzzleComplete:'Картинка собрана!',puzzleReplay:'Собрать эту картинку ещё раз',puzzleNextPicture:'Следующая картинка',puzzleNextActivity:'Следующее задание',puzzleActivityList:'К списку заданий',railwayManualSwitch:'Переключайте каждый поворот вручную и возвращайте стрелку прямо после поезда.',traceProgress:'Буква {n} из {total}'});
@@ -1641,9 +1664,9 @@ Object.assign(TEXT.ru,{registrationConsentPrefix:'Я прочитал(а) и п�
 Object.assign(TEXT.en,{deviceLimitReached:'This account is already active on 5 devices. Sign out from another device and try again.',progressSyncFailed:'Progress could not be synchronized. Check your connection; your progress is saved on this device.',profileSyncUnavailable:'Account sync is not ready yet. Please try again later.'});
 Object.assign(TEXT.he,{deviceLimitReached:'החשבון פעיל כבר ב-5 מכשירים. התנתקו ממכשיר אחר ונסו שוב.',progressSyncFailed:'לא ניתן לסנכרן את ההתקדמות. בדקו את החיבור; ההתקדמות נשמרה במכשיר הזה.',profileSyncUnavailable:'סנכרון החשבון עדיין אינו זמין. נסו שוב מאוחר יותר.'});
 Object.assign(TEXT.ru,{deviceLimitReached:'Этот аккаунт уже используется на 5 устройствах. Выйдите из аккаунта на другом устройстве и попробуйте снова.',progressSyncFailed:'Не удалось синхронизировать прогресс. Проверьте подключение; данные сохранены на этом устройстве.',profileSyncUnavailable:'Синхронизация аккаунта пока недоступна. Попробуйте позже.'});
-Object.assign(TEXT.en,{hintButton:'💡 Hint',hintFirst:'Small hint: one incorrect option has been removed. Read the question again.',hintSecond:'Another option is gone. Compare the remaining answers with the question.',hintNoMore:'No more hints. Try the remaining answers!',listenQuestion:'🔊 Listen',speechUnavailable:'Read-aloud is not available in this browser.',parentDashboard:'👪 Parent dashboard',timeLimitTitle:'Daily play-time limit',dailyLimitLabel:'Daily limit',unlimited:'No limit',limit15:'15 minutes',limit30:'30 minutes',limit45:'45 minutes',limit60:'60 minutes',limit90:'90 minutes',limit120:'120 minutes',minutesUsed:'Used today: {used} / {limit} minutes',minutesUnlimited:'Used today: {used} minutes',timeLimitSaved:'Daily time limit saved.',purchaseManagement:'Purchase management',purchaseStatus:'VIP: {vip}. Individual game unlocks: {games}. All games: {all}.',purchaseUnavailableNote:'Purchases are not configured yet. No payment can be made.',viewPurchaseOptions:'View purchase options',contentCheck:'Question content check',runContentCheck:'Run content check',contentCheckPassed:'Checked {n} questions in English, Hebrew, and Russian. No issues found.',contentCheckFailed:'Content check found a problem: {error}',timeLimitReachedTitle:'Time to take a break',timeLimitReached:"Today's play-time limit has been reached. Ask a parent to continue.",askParent:'Ask a parent',contentQuestionError:'Invalid question or answer options.',notUnlocked:'Not unlocked'});
-Object.assign(TEXT.he,{hintButton:'💡 רמז',hintFirst:'רמז קטן: הסרנו אפשרות שגויה אחת. קראו שוב את השאלה.',hintSecond:'הסרנו עוד אפשרות. השוו בין התשובות שנותרו לשאלה.',hintNoMore:'אין עוד רמזים. נסו את התשובות שנותרו!',listenQuestion:'🔊 הקראה',speechUnavailable:'הקראה אינה זמינה בדפדפן הזה.',parentDashboard:'👪 אזור הורים',timeLimitTitle:'הגבלת זמן יומית',dailyLimitLabel:'זמן משחק ביום',unlimited:'ללא הגבלה',limit15:'15 דקות',limit30:'30 דקות',limit45:'45 דקות',limit60:'60 דקות',limit90:'90 דקות',limit120:'120 דקות',minutesUsed:'שימוש היום: {used} מתוך {limit} דקות',minutesUnlimited:'שימוש היום: {used} דקות',timeLimitSaved:'מגבלת הזמן היומית נשמרה.',purchaseManagement:'ניהול רכישות',purchaseStatus:'VIP: {vip}. משחקים שנפתחו בנפרד: {games}. כל המשחקים: {all}.',purchaseUnavailableNote:'הרכישות עדיין אינן מוגדרות. לא ניתן לבצע חיוב.',viewPurchaseOptions:'הצגת אפשרויות רכישה',contentCheck:'בדיקת תוכן השאלות',runContentCheck:'בדיקת תוכן עכשיו',contentCheckPassed:'נבדקו {n} שאלות באנגלית, בעברית וברוסית. לא נמצאו בעיות.',contentCheckFailed:'בדיקת התוכן מצאה בעיה: {error}',timeLimitReachedTitle:'הגיע הזמן להפסקה',timeLimitReached:'הגעתם למגבלת זמן המשחק להיום. בקשו מהורה עזרה כדי להמשיך.',askParent:'בקשת עזרה מהורה',contentQuestionError:'השאלה או אפשרויות התשובה אינן תקינות.',notUnlocked:'לא נפתח'});
-Object.assign(TEXT.ru,{hintButton:'💡 Подсказка',hintFirst:'Небольшая подсказка: один неверный вариант убран. Перечитай вопрос.',hintSecond:'Ещё один вариант убран. Сравни оставшиеся ответы с вопросом.',hintNoMore:'Подсказок больше нет. Выбери из оставшихся ответов!',listenQuestion:'🔊 Слушать',speechUnavailable:'Озвучивание не поддерживается этим браузером.',parentDashboard:'👪 Для родителей',timeLimitTitle:'Дневное ограничение времени',dailyLimitLabel:'Лимит на день',unlimited:'Без ограничений',limit15:'15 минут',limit30:'30 минут',limit45:'45 минут',limit60:'60 минут',limit90:'90 минут',limit120:'120 минут',minutesUsed:'Сегодня: {used} из {limit} минут',minutesUnlimited:'Сегодня сыграно: {used} мин.',timeLimitSaved:'Дневной лимит сохранён.',purchaseManagement:'Управление покупками',purchaseStatus:'VIP: {vip}. Открыто игр: {games}. Все игры: {all}.',purchaseUnavailableNote:'Покупки пока не настроены. Оплата невозможна.',viewPurchaseOptions:'Посмотреть варианты покупки',contentCheck:'Проверка вопросов',runContentCheck:'Проверить вопросы',contentCheckPassed:'Проверено вопросов на английском, иврите и русском: {n}. Ошибок нет.',contentCheckFailed:'Проверка обнаружила проблему: {error}',timeLimitReachedTitle:'Пора отдохнуть',timeLimitReached:'Дневной лимит игры достигнут. Попроси родителя помочь продолжить.',askParent:'Позвать родителя',contentQuestionError:'Некорректный вопрос или варианты ответа.',notUnlocked:'Не открыто'});
+Object.assign(TEXT.en,{hintButton:'💡 Hint',hintFirst:'Small hint: one incorrect option has been removed. Read the question again.',hintSecond:'Another option is gone. Compare the remaining answers with the question.',hintNoMore:'No more hints. Try the remaining answers!',listenQuestion:'🔊 Listen',speechUnavailable:'Read-aloud is not available in this browser.',parentDashboard:'👪 Parent dashboard',timeLimitTitle:'Daily play-time limit',dailyLimitLabel:'Daily limit',unlimited:'No limit',limit15:'15 minutes',limit30:'30 minutes',limit45:'45 minutes',limit60:'60 minutes',limit90:'90 minutes',limit120:'120 minutes',minutesUsed:'Used today: {used} / {limit} minutes',minutesUnlimited:'Used today: {used} minutes',timeLimitSaved:'Daily time limit saved.',purchaseManagement:'Purchase management',purchaseStatus:'VIP: {vip}. Individual game unlocks: {games}. All 20 games: {all}.',purchaseUnavailableNote:'Purchases are not configured yet. No payment can be made.',viewPurchaseOptions:'View purchase options',contentCheck:'Question content check',runContentCheck:'Run content check',contentCheckPassed:'Checked {n} questions in English, Hebrew, and Russian. No issues found.',contentCheckFailed:'Content check found a problem: {error}',timeLimitReachedTitle:'Time to take a break',timeLimitReached:"Today's play-time limit has been reached. Ask a parent to continue.",askParent:'Ask a parent',contentQuestionError:'Invalid question or answer options.',notUnlocked:'Not unlocked'});
+Object.assign(TEXT.he,{hintButton:'💡 רמז',hintFirst:'רמז קטן: הסרנו אפשרות שגויה אחת. קראו שוב את השאלה.',hintSecond:'הסרנו עוד אפשרות. השוו בין התשובות שנותרו לשאלה.',hintNoMore:'אין עוד רמזים. נסו את התשובות שנותרו!',listenQuestion:'🔊 הקראה',speechUnavailable:'הקראה אינה זמינה בדפדפן הזה.',parentDashboard:'👪 אזור הורים',timeLimitTitle:'הגבלת זמן יומית',dailyLimitLabel:'זמן משחק ביום',unlimited:'ללא הגבלה',limit15:'15 דקות',limit30:'30 דקות',limit45:'45 דקות',limit60:'60 דקות',limit90:'90 דקות',limit120:'120 דקות',minutesUsed:'שימוש היום: {used} מתוך {limit} דקות',minutesUnlimited:'שימוש היום: {used} דקות',timeLimitSaved:'מגבלת הזמן היומית נשמרה.',purchaseManagement:'ניהול רכישות',purchaseStatus:'VIP: {vip}. משחקים שנפתחו בנפרד: {games}. כל 20 המשחקים: {all}.',purchaseUnavailableNote:'הרכישות עדיין אינן מוגדרות. לא ניתן לבצע חיוב.',viewPurchaseOptions:'הצגת אפשרויות רכישה',contentCheck:'בדיקת תוכן השאלות',runContentCheck:'בדיקת תוכן עכשיו',contentCheckPassed:'נבדקו {n} שאלות באנגלית, בעברית וברוסית. לא נמצאו בעיות.',contentCheckFailed:'בדיקת התוכן מצאה בעיה: {error}',timeLimitReachedTitle:'הגיע הזמן להפסקה',timeLimitReached:'הגעתם למגבלת זמן המשחק להיום. בקשו מהורה עזרה כדי להמשיך.',askParent:'בקשת עזרה מהורה',contentQuestionError:'השאלה או אפשרויות התשובה אינן תקינות.',notUnlocked:'לא נפתח'});
+Object.assign(TEXT.ru,{hintButton:'💡 Подсказка',hintFirst:'Небольшая подсказка: один неверный вариант убран. Перечитай вопрос.',hintSecond:'Ещё один вариант убран. Сравни оставшиеся ответы с вопросом.',hintNoMore:'Подсказок больше нет. Выбери из оставшихся ответов!',listenQuestion:'🔊 Слушать',speechUnavailable:'Озвучивание не поддерживается этим браузером.',parentDashboard:'👪 Для родителей',timeLimitTitle:'Дневное ограничение времени',dailyLimitLabel:'Лимит на день',unlimited:'Без ограничений',limit15:'15 минут',limit30:'30 минут',limit45:'45 минут',limit60:'60 минут',limit90:'90 минут',limit120:'120 минут',minutesUsed:'Сегодня: {used} из {limit} минут',minutesUnlimited:'Сегодня сыграно: {used} мин.',timeLimitSaved:'Дневной лимит сохранён.',purchaseManagement:'Управление покупками',purchaseStatus:'VIP: {vip}. Открыто игр: {games}. Все 20 игр: {all}.',purchaseUnavailableNote:'Покупки пока не настроены. Оплата невозможна.',viewPurchaseOptions:'Посмотреть варианты покупки',contentCheck:'Проверка вопросов',runContentCheck:'Проверить вопросы',contentCheckPassed:'Проверено вопросов на английском, иврите и русском: {n}. Ошибок нет.',contentCheckFailed:'Проверка обнаружила проблему: {error}',timeLimitReachedTitle:'Пора отдохнуть',timeLimitReached:'Дневной лимит игры достигнут. Попроси родителя помочь продолжить.',askParent:'Позвать родителя',contentQuestionError:'Некорректный вопрос или варианты ответа.',notUnlocked:'Не открыто'});
 Object.assign(TEXT.en,{timeLimitReached:"Play is paused because today's limit has been reached. A parent can raise or remove the limit to continue. Otherwise, play will be available again tomorrow."});
 Object.assign(TEXT.he,{timeLimitReached:'המשחק נעצר כי הגעתם למגבלת הזמן להיום. הורה יכול להגדיל או להסיר את המגבלה כדי להמשיך. אחרת, תוכלו לשחק שוב מחר.'});
 Object.assign(TEXT.ru,{timeLimitReached:'Игра приостановлена: дневной лимит исчерпан. Родитель может увеличить или снять ограничение, чтобы продолжить. Иначе играть снова можно будет завтра.'});
@@ -1654,35 +1677,35 @@ Object.assign(TEXT.en,{deleteAccountLink:'Request account deletion'});
 Object.assign(TEXT.he,{deleteAccountLink:'בקשה למחיקת חשבון'});
 Object.assign(TEXT.ru,{deleteAccountLink:'Запросить удаление аккаунта'});
 Object.assign(TEXT.en,{chooseGameToUnlock:'Choose a game to unlock',purchaseGameAlreadyUnlocked:'Already unlocked',
-  purchaseAreaIntro:'This section shows access to games and subscription options. A subscription can be used with the same app account on up to 5 devices. A lock means that some content is not yet unlocked.',
-  vipAccessNotice:'VIP is active on this app account: all games and activities are unlocked. The subscription can be used on up to 5 devices signed in to this same app account. You do not need another purchase for access. Check Google Play to manage or cancel a paid subscription.',
-  allAccessNotice:'All games and activities are currently unlocked on this account. This access can be used on up to 5 devices signed in to the same app account. Check Google Play separately to manage any subscription.',
-  purchaseOptionsTitle:'Game access and purchase options',purchaseOptionsAll:'All games are already unlocked. There are no games to purchase.',
+  purchaseAreaIntro:'This section shows access to all 20 games and subscription options. A subscription can be used with the same app account on up to 5 devices. A lock means that some content is not yet unlocked.',
+  vipAccessNotice:'VIP is active on this app account: all 20 games and activities are unlocked. The subscription can be used on up to 5 devices signed in to this same app account. You do not need another purchase for access. Check Google Play to manage or cancel a paid subscription.',
+  allAccessNotice:'All 20 games and activities are currently unlocked on this account. This access can be used on up to 5 devices signed in to the same app account. Check Google Play separately to manage any subscription.',
+  purchaseOptionsTitle:'Game access and purchase options',purchaseOptionsAll:'All 20 games are already unlocked. There are no games to purchase.',
   purchaseOptionsSome:'Choose a locked game to see its purchase options.',
   coloringCategories:'Coloring Categories',previousColoringPicture:'Previous picture',nextColoringPicture:'Next picture'});
 Object.assign(TEXT.he,{chooseGameToUnlock:'בחרו משחק לפתיחה',purchaseGameAlreadyUnlocked:'כבר פתוח',
-  purchaseAreaIntro:'זהו אזור הגישה למשחקים ואפשרויות המינוי. ניתן להשתמש במינוי באותו חשבון אפליקציה בעד 5 מכשירים. סמל מנעול מציין שיש תוכן שעדיין לא פתוח.',
-  vipAccessNotice:'הרשאת VIP פעילה בחשבון הזה: כל המשחקים והפעילויות פתוחים. ניתן להשתמש במינוי באותו חשבון אפליקציה בעד 5 מכשירים. אין צורך ברכישה נוספת כדי לשחק. לניהול או ביטול מנוי בתשלום יש לבדוק ב-Google Play.',
-  allAccessNotice:'כל המשחקים והפעילויות פתוחים כרגע בחשבון הזה. ניתן להשתמש בגישה ובמינוי בעד 5 מכשירים המחוברים לאותו חשבון אפליקציה. לניהול מינוי קיים יש לבדוק בנפרד ב-Google Play.',
-  purchaseOptionsTitle:'גישה למשחקים ואפשרויות רכישה',purchaseOptionsAll:'כל המשחקים כבר פתוחים. אין משחקים לרכישה.',
+  purchaseAreaIntro:'זהו אזור הגישה לכל 20 המשחקים ואפשרויות המינוי. ניתן להשתמש במינוי באותו חשבון אפליקציה בעד 5 מכשירים. סמל מנעול מציין שיש תוכן שעדיין לא פתוח.',
+  vipAccessNotice:'הרשאת VIP פעילה בחשבון הזה: כל 20 המשחקים והפעילויות פתוחים. ניתן להשתמש במינוי באותו חשבון אפליקציה בעד 5 מכשירים. אין צורך ברכישה נוספת כדי לשחק. לניהול או ביטול מנוי בתשלום יש לבדוק ב-Google Play.',
+  allAccessNotice:'כל 20 המשחקים והפעילויות פתוחים כרגע בחשבון הזה. ניתן להשתמש בגישה ובמינוי בעד 5 מכשירים המחוברים לאותו חשבון אפליקציה. לניהול מינוי קיים יש לבדוק בנפרד ב-Google Play.',
+  purchaseOptionsTitle:'גישה למשחקים ואפשרויות רכישה',purchaseOptionsAll:'כל 20 המשחקים כבר פתוחים. אין משחקים לרכישה.',
   purchaseOptionsSome:'בחרו משחק נעול כדי לראות את אפשרויות הרכישה שלו.',
   coloringCategories:'קטגוריות צביעה',previousColoringPicture:'לתמונה הקודמת',nextColoringPicture:'לתמונה הבאה'});
 Object.assign(TEXT.ru,{chooseGameToUnlock:'Выберите игру для открытия',purchaseGameAlreadyUnlocked:'Уже открыта',
-  purchaseAreaIntro:'Здесь показан доступ к играм и варианты подписки. Подпиской можно пользоваться с одним аккаунтом приложения максимум на 5 устройствах. Замок означает, что часть содержимого игры ещё не открыта.',
-  vipAccessNotice:'VIP активен в этом аккаунте приложения: все игры и задания открыты. Подпиской можно пользоваться максимум на 5 устройствах, входящих в этот же аккаунт приложения. Дополнительная покупка не нужна. Для управления или отмены платной подписки проверьте Google Play.',
-  allAccessNotice:'Все игры и задания сейчас открыты в этом аккаунте. Доступ и подписка могут использоваться максимум на 5 устройствах, входящих в тот же аккаунт приложения. Управление подпиской доступно отдельно в Google Play.',
-  purchaseOptionsTitle:'Доступ к играм и варианты покупки',purchaseOptionsAll:'Все игры уже открыты. Нет игр для покупки.',
+  purchaseAreaIntro:'Здесь показан доступ ко всем 20 играм и варианты подписки. Подпиской можно пользоваться с одним аккаунтом приложения максимум на 5 устройствах. Замок означает, что часть содержимого игры ещё не открыта.',
+  vipAccessNotice:'VIP активен в этом аккаунте приложения: все 20 игр и задания открыты. Подпиской можно пользоваться максимум на 5 устройствах, входящих в этот же аккаунт приложения. Дополнительная покупка не нужна. Для управления или отмены платной подписки проверьте Google Play.',
+  allAccessNotice:'Все 20 игр и задания сейчас открыты в этом аккаунте. Доступ и подписка могут использоваться максимум на 5 устройствах, входящих в тот же аккаунт приложения. Управление подпиской доступно отдельно в Google Play.',
+  purchaseOptionsTitle:'Доступ к играм и варианты покупки',purchaseOptionsAll:'Все 20 игр уже открыты. Нет игр для покупки.',
   purchaseOptionsSome:'Выберите закрытую игру, чтобы увидеть варианты покупки.',
   coloringCategories:'Категории раскрасок',previousColoringPicture:'Предыдущая картинка',nextColoringPicture:'Следующая картинка'});
-Object.assign(TEXT.en,{basicColors:'Basic colors',createdColors:'My colors',noCreatedColors:'Colors you create will appear here.',draftSaveFailed:'Could not save this coloring progress. Please free up device storage and try again.'});
-Object.assign(TEXT.he,{basicColors:'צבעים בסיסיים',createdColors:'הצבעים שלי',noCreatedColors:'הצבעים שתיצרו יופיעו כאן.',draftSaveFailed:'שמירת ההתקדמות נכשלה. פנו מקום באחסון המכשיר ונסו שוב.'});
-Object.assign(TEXT.ru,{basicColors:'Основные цвета',createdColors:'Мои цвета',noCreatedColors:'Созданные цвета появятся здесь.',draftSaveFailed:'Не удалось сохранить раскрашивание. Освободите место на устройстве и попробуйте ещё раз.'});
+Object.assign(TEXT.en,{basicColors:'Basic colors',createdColors:'My colors',noCreatedColors:'Colors you create will appear here.',newColorAdded:'New color added!',mixedColor:'Mixed with your color!',draftSaveFailed:'Could not save this coloring progress. Please free up device storage and try again.'});
+Object.assign(TEXT.he,{basicColors:'צבעים בסיסיים',createdColors:'הצבעים שלי',noCreatedColors:'הצבעים שתיצרו יופיעו כאן.',newColorAdded:'הצבע החדש נוסף!',mixedColor:'ערבבנו עם הצבע שלכם!',draftSaveFailed:'שמירת ההתקדמות נכשלה. פנו מקום באחסון המכשיר ונסו שוב.'});
+Object.assign(TEXT.ru,{basicColors:'Основные цвета',createdColors:'Мои цвета',noCreatedColors:'Созданные цвета появятся здесь.',newColorAdded:'Новый цвет добавлен!',mixedColor:'Смешали с вашим цветом!',draftSaveFailed:'Не удалось сохранить раскрашивание. Освободите место на устройстве и попробуйте ещё раз.'});
 Object.assign(TEXT.en,{gameDemoIntro:'Watch the animated preview to learn the rules, then choose an activity.',gameDemoRulesTitle:'How to play',gameDemoGotIt:'Got it - choose an activity'});
 Object.assign(TEXT.he,{gameDemoIntro:'צפו בהדגמה המונפשת כדי ללמוד את הכללים, ואז בחרו פעילות.',gameDemoRulesTitle:'איך משחקים?',gameDemoGotIt:'הבנתי - לבחירת פעילות'});
 Object.assign(TEXT.ru,{gameDemoIntro:'Посмотри анимированную демонстрацию и узнай правила, затем выбери задание.',gameDemoRulesTitle:'Как играть?',gameDemoGotIt:'Понятно - выбрать задание'});
-Object.assign(TEXT.en,{comingSoon:'Coming soon!',comingSoonGame:'A new game',comingSoonMessage:'✨ A brand-new game is coming soon!',subscriptionTeaser:'With subscription'});
-Object.assign(TEXT.he,{comingSoon:'בקרוב!',comingSoonGame:'משחק חדש',comingSoonMessage:'✨ משחק חדש לגמרי מגיע בקרוב!',subscriptionTeaser:'במנוי'});
-Object.assign(TEXT.ru,{comingSoon:'Скоро!',comingSoonGame:'Новая игра',comingSoonMessage:'✨ Совсем скоро появится новая игра!',subscriptionTeaser:'По подписке'});
+Object.assign(TEXT.en,{subscriptionTeaser:'With subscription'});
+Object.assign(TEXT.he,{subscriptionTeaser:'במנוי'});
+Object.assign(TEXT.ru,{subscriptionTeaser:'По подписке'});
 Object.assign(TEXT.en,{memoryPeek:'Look carefully and remember the cards…',feedbackStars:'{n} out of 3 stars',listenInstructions:'🔊 Listen'});
 Object.assign(TEXT.he,{memoryPeek:'הסתכלו היטב וזכרו את הקלפים…',feedbackStars:'{n} מתוך 3 כוכבים',listenInstructions:'🔊 הקראה'});
 Object.assign(TEXT.ru,{memoryPeek:'Внимательно посмотри и запомни карточки…',feedbackStars:'{n} из 3 звёзд',listenInstructions:'🔊 Слушать'});
@@ -1841,7 +1864,7 @@ function setLanguage(language){
 let currentUserId = 'guest';
 let currentAccountEmail='';
 let S = {name:'Guest',av:'🐶',stars:0,vip:false,art:[],custom:[],music:true,track:'auto',vol:0.6,speechOn:true,speechVol:0.9,language:currentLanguage,childAgeBand:null,unlockedGames:[],allGamesUnlocked:false,completedEscapeRooms:[],completedPuzzleStars:[],dailyUsageDate:'',dailyUsageSeconds:0,dailyLimitMinutes:0};
-let supabaseClient=null,authBusy=false,currentAuthUserId=null,currentChildId=null,accountChildren=[],childProfileCreating=false,childProfileBusy=false,selectedChildAgeBand='',initialChildNickname='',authChoiceMade=false,authGeneration=0;
+let supabaseClient=null,authBusy=false,currentAuthUserId=null,currentChildId=null,accountChildren=[],childProfileCreating=false,childProfileBusy=false,selectedChildAgeBand='',initialChildNickname='',authChoiceMade=false,authGeneration=0,childProfileAwaitingSyncAge=false;
 let accountEntitlements={vip:false,allGamesUnlocked:false,unlockedGames:[]},accountBillingRestored=false;
 let profileSyncReady=false,profileSyncApplying=false,profileSyncBusy=false,profileSyncAgain=false,profileSyncTimer=null,profileSyncRevision=0,profileSyncRunId=0,profileSyncChannel=null,deviceHeartbeatTimer=null,profileSyncErrorShown=false;
 let usageTimer=null,usageStartedAt=null,pendingParentAction=null;
@@ -2065,7 +2088,11 @@ function applyCloudProfile(profile,pendingStars=0,localOverrides={}){
   }finally{profileSyncApplying=false}
   $('#hStars').textContent='⭐ '+S.stars+(S.vip?' 👑':'');
   if($('#profile').classList.contains('on'))renderProfile();
-  if(typeof curScreen!=='undefined'&&curScreen==='childProfile'&&isValidChildAgeBand(S.childAgeBand))go('games');
+  /* Only auto-leave the child-profile form when it was opened solely because
+     the age band was missing locally and sync has now supplied it. A form the
+     user opened to edit/add a profile must stay until they act, even though
+     background syncs (e.g. the 10s daily-usage flush) keep completing. */
+  if(childProfileAwaitingSyncAge&&typeof curScreen!=='undefined'&&curScreen==='childProfile'&&isValidChildAgeBand(S.childAgeBand)){childProfileAwaitingSyncAge=false;go('games')}
 }
 async function syncProfileNow(){
   if(!currentAuthUserId||!currentChildId||!supabaseClient||!profileSyncReady)return;
@@ -3360,6 +3387,7 @@ async function selectChildProfile(childId){
   if(isValidChildAgeBand(S.childAgeBand))go('games');
   else{
     setChildProfileForm({creating:false,nickname:S.name,ageBand:''});
+    childProfileAwaitingSyncAge=true;
     go('childProfile');
   }
   void syncProfileNow();
@@ -3370,6 +3398,7 @@ async function selectChildProfile(childId){
 }
 function selectChildAgeBand(ageBand){
   if(!isValidChildAgeBand(ageBand))throw new Error('Invalid child age range.');
+  childProfileAwaitingSyncAge=false;
   selectedChildAgeBand=ageBand;
   for(const band of CHILD_AGE_BANDS){
     const button=$(`#childAge${band.replace('-','to')}`);
@@ -3378,9 +3407,10 @@ function selectChildAgeBand(ageBand){
   }
 }
 function setChildProfileForm({creating=false,nickname='',ageBand=''}={}){
-  childProfileCreating=creating;selectedChildAgeBand='';
+  childProfileCreating=creating;selectedChildAgeBand='';childProfileAwaitingSyncAge=false;
   $('#childProfileTitle').textContent=tr(creating?'childProfileNewTitle':'childProfileEditTitle');
   $('#childNickname').value=nickname;
+  $('#childNickname').oninput=()=>{childProfileAwaitingSyncAge=false};
   $('#childProfileErr').textContent='';
   $('#childProfileBack').hidden=currentAuthUserId
     ?accountChildren.length===0&&creating
@@ -4362,8 +4392,7 @@ function renderMiniGames(){
 }
 function renderMiniGameCards(grid){
   if(!grid)return;
-  grid.innerHTML=MINI_GAMES.map(game=>`<button class="tile game-card" data-game="${game.id}" style="--game-accent:${game.accent};--game-soft:${game.soft}" onclick="selectMiniGame('${game.id}')"><span class="e">${game.icon}</span><b>${tr(game.name)}</b></button>`).join('')
-    +`<button type="button" class="tile game-card coming-soon-card" aria-label="${tr('comingSoonGame')} - ${tr('comingSoon')}" onclick="toast(tr('comingSoonMessage'))"><span class="coming-soon-badge">${tr('comingSoon')}</span><span class="e" aria-hidden="true">🎁</span><b>${tr('comingSoonGame')}</b></button>`;
+  grid.innerHTML=MINI_GAMES.map(game=>`<button class="tile game-card" data-game="${game.id}" style="--game-accent:${game.accent};--game-soft:${game.soft}" onclick="selectMiniGame('${game.id}')"><span class="e">${game.icon}</span><b>${tr(game.name)}</b></button>`).join('');
 }
 function selectMiniGame(id){
   if(!MINI_GAMES.some(game=>game.id===id))return;
@@ -7339,38 +7368,38 @@ const BILLING_PRODUCTS={
 };
 const BILLING_TEXT={
   en:{restore:'Restore purchases',manage:'Manage subscriptions',status:'Subscriptions are verified with Google Play.',
-    selection:'Subscribe to all games.',
+    selection:'Subscribe to all 20 games.',
     trial:'3-day free trial. After that, monthly billing at the local price shown by Google Play. Cancel anytime.',
     loading:'Checking prices in Google Play…',signIn:'Sign in with a registered account before subscribing.',
     unavailable:'Google Play purchases are unavailable. Try again on Android.',error:'Could not verify purchases. Check your connection and try again.',
     restored:'Purchases checked.',pending:'Payment is pending. Access starts after Google confirms it.',
     purchased:'Purchase verified.',changed:'Price or subscription status changed. Please check and try again.',
     monthly:'{price} per month',single:'Subscribe to this game: {price} per month',
-    all:'Subscribe to all games: {price} per month',
+    all:'Subscribe to all 20 games: {price} per month',
     terms:'Renews monthly until canceled. Manage or cancel in Google Play. Paid access remains until the end of the current billing period.',
     mismatch:'Your app account has subscriptions not found in this Google Play account. Switch to the Google Play account used for the purchase and restore.',
     multiple:'Cancel renewal of the other game subscriptions in Google Play before upgrading. Paid access remains until each subscription expires.'},
   he:{restore:'שחזור רכישות',manage:'ניהול מינויים',status:'המינויים מאומתים מול Google Play.',
-    selection:'מינוי לכל המשחקים.',
+    selection:'מינוי לכל 20 המשחקים.',
     trial:'3 ימי ניסיון חינם. לאחר מכן חיוב חודשי במחיר המקומי שמוצג על ידי Google Play. אפשר לבטל בכל עת.',
     loading:'בודקים מחירים ב-Google Play…',signIn:'יש להירשם או להתחבר לחשבון לפני רכישה.',
     unavailable:'הרכישות אינן זמינות. נסו שוב באפליקציית Android.',error:'לא ניתן לאמת את הרכישות. בדקו את החיבור ונסו שוב.',
     restored:'בדיקת הרכישות הסתיימה.',pending:'התשלום ממתין לאישור. הגישה תיפתח אחרי אישור Google.',
     purchased:'הרכישה אומתה.',changed:'המחיר או מצב המינוי השתנו. בדקו ונסו שוב.',
     monthly:'{price} לחודש',single:'מינוי למשחק הזה: {price} לחודש',
-    all:'מינוי לכל המשחקים: {price} לחודש',
+    all:'מינוי לכל 20 המשחקים: {price} לחודש',
     terms:'המינוי מתחדש מדי חודש עד לביטול דרך Google Play. ניתן לנהל או לבטל את המינוי ב-Google Play. הגישה ששולמה נשמרת עד סוף התקופה הנוכחית.',
     mismatch:'בחשבון האפליקציה יש מינויים שלא נמצאו בחשבון Google Play הנוכחי. עברו לחשבון שביצע את הרכישה ושחזרו.',
     multiple:'לפני השדרוג יש לבטל את החידוש של שאר המינויים למשחקים ב-Google Play. הגישה ששולמה תישאר עד סוף כל תקופה.'},
   ru:{restore:'Восстановить покупки',manage:'Управлять подписками',status:'Подписки проверяются через Google Play.',
-    selection:'Подписка на все игры.',
+    selection:'Подписка на все 20 игр.',
     trial:'3 дня бесплатного пробного периода. Затем ежемесячная оплата по местной цене Google Play. Отменить можно в любое время.',
     loading:'Проверяем цены в Google Play…',signIn:'Перед покупкой войдите в зарегистрированный аккаунт.',
     unavailable:'Покупки Google Play недоступны. Попробуйте в приложении Android.',error:'Не удалось проверить покупки. Проверьте подключение и повторите.',
     restored:'Покупки проверены.',pending:'Платёж ожидает подтверждения Google; доступ откроется после подтверждения.',
     purchased:'Покупка подтверждена.',changed:'Цена или состояние подписки изменились. Проверьте и повторите.',
     monthly:'{price} в месяц',single:'Подписка на эту игру: {price} в месяц',
-    all:'Подписка на все игры: {price} в месяц',
+    all:'Подписка на все 20 игр: {price} в месяц',
     terms:'Подписка продлевается ежемесячно до отмены в Google Play. Управлять и отменять подписку можно в Google Play. Оплаченный доступ сохраняется до конца текущего периода.',
     mismatch:'В аккаунте приложения есть подписки, которых нет в текущем аккаунте Google Play. Переключитесь на исходный аккаунт и восстановите покупки.',
     multiple:'Перед переходом отключите продление остальных подписок на игры в Google Play. Оплаченный доступ сохранится до конца периода.'}
@@ -8472,7 +8501,12 @@ function setSize(i){sizeIdx=i;mode='brush';refreshTools()}
 function renderPalette(){
   const swatch=color=>`<button class="sw${color.toLowerCase()===cur.toLowerCase()?' on':''}" style="background:${color}" onclick="pickC('${color}')" aria-label="Color ${color}"></button>`;
   const customColors=S.custom.filter(color=>typeof color==='string'&&/^#[0-9a-f]{6}$/i.test(color));
-  $('#pal').innerHTML=`<section class="paint-color-section"><h3 class="paint-color-section-title">${tr('basicColors')}</h3><div class="paint-color-swatches">${COLORS.map(swatch).join('')}<button class="sw mix" onclick="openMixer()" aria-label="Rainbow color mixer">🌈</button></div></section><section class="paint-color-section"><h3 class="paint-color-section-title">${tr('createdColors')}</h3><div class="paint-color-swatches">${customColors.length?customColors.map(swatch).join(''):`<p class="paint-empty-colors">${tr('noCreatedColors')}</p>`}</div></section>`;
+  /* Re-rendering must not reset the rows' sideways scroll (picking a
+     color at the end of the row used to jump it back to the start). */
+  const pal=$('#pal');
+  const scrolls=[...pal.querySelectorAll('.paint-color-swatches')].map(row=>row.scrollLeft);
+  pal.innerHTML=`<section class="paint-color-section"><h3 class="paint-color-section-title">${tr('basicColors')}</h3><div class="paint-color-swatches">${COLORS.map(swatch).join('')}<button class="sw mix" onclick="openMixer()" aria-label="Rainbow color mixer">🌈</button></div></section><section class="paint-color-section"><h3 class="paint-color-section-title">${tr('createdColors')}</h3><div class="paint-color-swatches">${customColors.length?customColors.map(swatch).join(''):`<p class="paint-empty-colors">${tr('noCreatedColors')}</p>`}</div></section>`;
+  pal.querySelectorAll('.paint-color-swatches').forEach((row,i)=>{if(scrolls[i])row.scrollLeft=scrolls[i]});
 }
 function pickC(c){cur=c;renderPalette()}
 function hsv2rgb(h,s,v){
@@ -8508,12 +8542,15 @@ $('#mN').addEventListener('input',e=>{
 });
 function blendMix(){
   const a=hexRgb(cur),b=hexRgb(mixHex),m=a.map((v,i)=>Math.round((v+b[i])/2)),h=rgb2hsv(m[0],m[1],m[2]);
-  mx={h:h[0],s:h[1],v:h[2]};updMix();toast('🥣 Mixed with your color!');
+  mx={h:h[0],s:h[1],v:h[2]};updMix();toast('🥣 '+tr('mixedColor'));
 }
 function addMix(){
   const hx=mixHex.toLowerCase(),all=COLORS.concat(S.custom).filter(c=>typeof c==='string').map(c=>c.toLowerCase());
   if(!all.includes(hx))S.custom.push(hx);
-  cur=hx;sv();renderPalette();renderDrawTools();closeM('mixM');toast('🌈 New color added!');
+  cur=hx;sv();renderPalette();renderDrawTools();closeM('mixM');toast('🌈 '+tr('newColorAdded'));
+  /* Show the new color: glide "My colors" to its end. */
+  const mine=$('#pal').querySelectorAll('.paint-color-swatches')[1];
+  if(mine)mine.scrollTo({left:mine.scrollWidth,behavior:'smooth'});
 }
 
 /* ---------- Magic Camera ---------- */
@@ -8739,9 +8776,9 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
 Object.assign(TEXT.en,{download:'⬇️ Save to device',colorPalette:'Color palette',deviceSaveSuccess:'✅ Drawing saved to Pictures / Magical Fun.',deviceSaveStarted:'⬇️ Drawing download started.',deviceSaveFailed:'Could not save the drawing. Please try again.',hintBtn:'💡 Hint',hintNone:'Everything is colored! 🎉',hintYes:'Try coloring the flashing part!',shareFail:'Add some color first!',dailyTitle:'Daily bonus!',dailyDay:'Day {n} in a row',dailyBtn:'Collect ⭐'});
 Object.assign(TEXT.he,{download:'⬇️ שמירה למכשיר',colorPalette:'פלטת צבעים',deviceSaveSuccess:'✅ הציור נשמר בתיקיית תמונות / Magical Fun.',deviceSaveStarted:'⬇️ הורדת הציור התחילה.',deviceSaveFailed:'שמירת הציור נכשלה. נסו שוב.',hintBtn:'💡 רמז',hintNone:'הכול צבוע! 🎉',hintYes:'נסו לצבוע את החלק המהבהב!',shareFail:'קודם צבעו קצת!',dailyTitle:'בונוס יומי!',dailyDay:'יום {n} ברצף',dailyBtn:'קבלו ⭐'});
 Object.assign(TEXT.ru,{download:'⬇️ Сохранить на устройство',colorPalette:'Палитра цветов',deviceSaveSuccess:'✅ Рисунок сохранён в папку «Изображения / Magical Fun».',deviceSaveStarted:'⬇️ Загрузка рисунка началась.',deviceSaveFailed:'Не удалось сохранить рисунок. Попробуй ещё раз.',hintBtn:'💡 Подсказка',hintNone:'Всё раскрашено! 🎉',hintYes:'Раскрасьте мигающую часть!',shareFail:'Сначала раскрасьте!',dailyTitle:'Бонус дня!',dailyDay:'Дней подряд: {n}',dailyBtn:'Забрать ⭐'});
-Object.assign(TEXT.en,{miniGames:'🎮 19 Mini Games',unlockAll:'Subscribe to all games',shopGame:'Subscribe to all games.',wordSearchFinishActivity:'Back to activities',magneticMaze:'Magnetic Maze',magneticInstruction:'Place a magnet around the edge, choose attract or repel, then activate it to move the steel ball. Avoid walls and holes, and reach the finish.',magneticStagesInstruction:'Each activity has 5 stages at the difficulty selected for the child’s age. Complete a stage to unlock the next.',magneticStageLabel:'Stage {n} · {difficulty}',magneticDifficulty1:'Easy',magneticDifficulty2:'Easy+',magneticDifficulty3:'Medium',magneticDifficulty4:'Tricky',magneticDifficulty5:'Hard',magneticDifficulty6:'Expert',magneticAttract:'Attract',magneticRepel:'Repel',magneticActivate:'Activate magnet',magneticBackToActivities:'Back to activities',magneticBackToStages:'Back to stages',magneticNextStage:'Next stage',magneticComplete:'Brilliant! You reached the finish.',magneticRestart:'Try again',magneticTurns:'Moves: {n}',magneticEdge:'The ball cannot roll off the board. Try another magnet.',magneticBlocked:'A wall blocks the ball. Choose another magnet.',magneticFall:'Oh no! The ball fell into a hole. Try the maze again.',magneticBall:'Steel ball',magneticGoal:'Finish',magneticHole:'Hole',magneticWall:'Wall',magneticNorth:'North edge',magneticEast:'East edge',magneticSouth:'South edge',magneticWest:'West edge',magneticPlace:'Place magnet on {side}, position {n}'});
-Object.assign(TEXT.he,{miniGames:'🎮 19 משחקי מיני',unlockAll:'מנוי לכל המשחקים',shopGame:'מנוי לכל המשחקים.',wordSearchFinishActivity:'חזרה לפעילויות',magneticMaze:'מבוך מגנטי',magneticInstruction:'בחרו מיקום למגנט מסביב ללוח, בחרו משיכה או דחייה והפעילו אותו כדי להזיז את כדור המתכת. הימנעו מקירות ומבורות והגיעו לסיום.',magneticStagesInstruction:'בכל פעילות יש חמישה שלבים בדרגת הקושי שנבחרה לפי גיל הילד. השלימו שלב כדי לפתוח את הבא.',magneticStageLabel:'שלב {n} · {difficulty}',magneticDifficulty1:'קל',magneticDifficulty2:'קל+',magneticDifficulty3:'בינוני',magneticDifficulty4:'מאתגר',magneticDifficulty5:'קשה',magneticDifficulty6:'מומחים',magneticAttract:'משיכה',magneticRepel:'דחייה',magneticActivate:'הפעלת המגנט',magneticBackToActivities:'חזרה לפעילויות',magneticBackToStages:'חזרה לשלבים',magneticNextStage:'לשלב הבא',magneticComplete:'כל הכבוד! הגעתם לנקודת הסיום.',magneticRestart:'נסו שוב',magneticTurns:'צעדים: {n}',magneticEdge:'הכדור לא יכול לצאת מהלוח. נסו מגנט אחר.',magneticBlocked:'הכדור נתקל בקיר. בחרו מגנט אחר.',magneticFall:'אוי לא! הכדור נפל לבור. נסו שוב את המבוך.',magneticBall:'כדור מתכת',magneticGoal:'נקודת סיום',magneticHole:'בור',magneticWall:'קיר',magneticNorth:'הצד הצפוני',magneticEast:'הצד המזרחי',magneticSouth:'הצד הדרומי',magneticWest:'הצד המערבי',magneticPlace:'הנחת מגנט: {side}, מיקום {n}'});
-Object.assign(TEXT.ru,{miniGames:'🎮 19 мини-игр',unlockAll:'Подписка на все игры',shopGame:'Подписка на все игры.',wordSearchFinishActivity:'К заданиям',magneticMaze:'Магнитный лабиринт',magneticInstruction:'Выбери место для магнита у края поля, выбери притяжение или отталкивание и включи магнит, чтобы переместить стальной шарик. Избегай стен и ям и доберись до финиша.',magneticStagesInstruction:'В каждом задании пять этапов на уровне сложности, выбранном по возрасту ребёнка. Пройди этап, чтобы открыть следующий.',magneticStageLabel:'Этап {n} · {difficulty}',magneticDifficulty1:'Лёгкий',magneticDifficulty2:'Лёгкий+',magneticDifficulty3:'Средний',magneticDifficulty4:'Сложный',magneticDifficulty5:'Трудный',magneticDifficulty6:'Эксперт',magneticAttract:'Притянуть',magneticRepel:'Оттолкнуть',magneticActivate:'Включить магнит',magneticBackToActivities:'К заданиям',magneticBackToStages:'К этапам',magneticNextStage:'Следующий этап',magneticComplete:'Отлично! Ты добрался до финиша.',magneticRestart:'Попробовать ещё',magneticTurns:'Ходы: {n}',magneticEdge:'Шарик не может выкатиться за поле. Попробуй другой магнит.',magneticBlocked:'Шарик упёрся в стену. Выбери другой магнит.',magneticFall:'Ой! Шарик упал в яму. Попробуй лабиринт ещё раз.',magneticBall:'Стальной шарик',magneticGoal:'Финиш',magneticHole:'Яма',magneticWall:'Стена',magneticNorth:'Северный край',magneticEast:'Восточный край',magneticSouth:'Южный край',magneticWest:'Западный край',magneticPlace:'Поставить магнит: {side}, позиция {n}'});
+Object.assign(TEXT.en,{miniGames:'🎮 20 Mini Games',unlockAll:'Subscribe to all 20 games',shopGame:'Subscribe to all 20 games.',wordSearchFinishActivity:'Back to activities',magneticMaze:'Magnetic Maze',magneticInstruction:'Place a magnet around the edge, choose attract or repel, then activate it to move the steel ball. Avoid walls and holes, and reach the finish.',magneticStagesInstruction:'Each activity has 5 stages at the difficulty selected for the child’s age. Complete a stage to unlock the next.',magneticStageLabel:'Stage {n} · {difficulty}',magneticDifficulty1:'Easy',magneticDifficulty2:'Easy+',magneticDifficulty3:'Medium',magneticDifficulty4:'Tricky',magneticDifficulty5:'Hard',magneticDifficulty6:'Expert',magneticAttract:'Attract',magneticRepel:'Repel',magneticActivate:'Activate magnet',magneticBackToActivities:'Back to activities',magneticBackToStages:'Back to stages',magneticNextStage:'Next stage',magneticComplete:'Brilliant! You reached the finish.',magneticRestart:'Try again',magneticTurns:'Moves: {n}',magneticEdge:'The ball cannot roll off the board. Try another magnet.',magneticBlocked:'A wall blocks the ball. Choose another magnet.',magneticFall:'Oh no! The ball fell into a hole. Try the maze again.',magneticBall:'Steel ball',magneticGoal:'Finish',magneticHole:'Hole',magneticWall:'Wall',magneticNorth:'North edge',magneticEast:'East edge',magneticSouth:'South edge',magneticWest:'West edge',magneticPlace:'Place magnet on {side}, position {n}'});
+Object.assign(TEXT.he,{miniGames:'🎮 20 משחקי מיני',unlockAll:'מנוי לכל 20 המשחקים',shopGame:'מנוי לכל 20 המשחקים.',wordSearchFinishActivity:'חזרה לפעילויות',magneticMaze:'מבוך מגנטי',magneticInstruction:'בחרו מיקום למגנט מסביב ללוח, בחרו משיכה או דחייה והפעילו אותו כדי להזיז את כדור המתכת. הימנעו מקירות ומבורות והגיעו לסיום.',magneticStagesInstruction:'בכל פעילות יש חמישה שלבים בדרגת הקושי שנבחרה לפי גיל הילד. השלימו שלב כדי לפתוח את הבא.',magneticStageLabel:'שלב {n} · {difficulty}',magneticDifficulty1:'קל',magneticDifficulty2:'קל+',magneticDifficulty3:'בינוני',magneticDifficulty4:'מאתגר',magneticDifficulty5:'קשה',magneticDifficulty6:'מומחים',magneticAttract:'משיכה',magneticRepel:'דחייה',magneticActivate:'הפעלת המגנט',magneticBackToActivities:'חזרה לפעילויות',magneticBackToStages:'חזרה לשלבים',magneticNextStage:'לשלב הבא',magneticComplete:'כל הכבוד! הגעתם לנקודת הסיום.',magneticRestart:'נסו שוב',magneticTurns:'צעדים: {n}',magneticEdge:'הכדור לא יכול לצאת מהלוח. נסו מגנט אחר.',magneticBlocked:'הכדור נתקל בקיר. בחרו מגנט אחר.',magneticFall:'אוי לא! הכדור נפל לבור. נסו שוב את המבוך.',magneticBall:'כדור מתכת',magneticGoal:'נקודת סיום',magneticHole:'בור',magneticWall:'קיר',magneticNorth:'הצד הצפוני',magneticEast:'הצד המזרחי',magneticSouth:'הצד הדרומי',magneticWest:'הצד המערבי',magneticPlace:'הנחת מגנט: {side}, מיקום {n}'});
+Object.assign(TEXT.ru,{miniGames:'🎮 20 мини-игр',unlockAll:'Подписка на все 20 игр',shopGame:'Подписка на все 20 игр.',wordSearchFinishActivity:'К заданиям',magneticMaze:'Магнитный лабиринт',magneticInstruction:'Выбери место для магнита у края поля, выбери притяжение или отталкивание и включи магнит, чтобы переместить стальной шарик. Избегай стен и ям и доберись до финиша.',magneticStagesInstruction:'В каждом задании пять этапов на уровне сложности, выбранном по возрасту ребёнка. Пройди этап, чтобы открыть следующий.',magneticStageLabel:'Этап {n} · {difficulty}',magneticDifficulty1:'Лёгкий',magneticDifficulty2:'Лёгкий+',magneticDifficulty3:'Средний',magneticDifficulty4:'Сложный',magneticDifficulty5:'Трудный',magneticDifficulty6:'Эксперт',magneticAttract:'Притянуть',magneticRepel:'Оттолкнуть',magneticActivate:'Включить магнит',magneticBackToActivities:'К заданиям',magneticBackToStages:'К этапам',magneticNextStage:'Следующий этап',magneticComplete:'Отлично! Ты добрался до финиша.',magneticRestart:'Попробовать ещё',magneticTurns:'Ходы: {n}',magneticEdge:'Шарик не может выкатиться за поле. Попробуй другой магнит.',magneticBlocked:'Шарик упёрся в стену. Выбери другой магнит.',magneticFall:'Ой! Шарик упал в яму. Попробуй лабиринт ещё раз.',magneticBall:'Стальной шарик',magneticGoal:'Финиш',magneticHole:'Яма',magneticWall:'Стена',magneticNorth:'Северный край',magneticEast:'Восточный край',magneticSouth:'Южный край',magneticWest:'Западный край',magneticPlace:'Поставить магнит: {side}, позиция {n}'});
 Object.assign(TEXT.en,{activityStageLabel:'Stage {n} of {total}',activityStageProgress:'Stage {n} of {total} complete.',nextActivityStage:'Next stage',pathLevelsIntro:'Complete five stages at the difficulty selected for the child’s age.',boxLevelsIntro:'Complete five stages at the difficulty selected for the child’s age.',railwayLevelsIntro:'Complete five stages at the difficulty selected for the child’s age.',pathLevelLabel:'Stage {n} · {board} · {tiles} track pieces',boxLevelLabel:'Stage {n} · {board}',railwayLevelLabel:'Stage {n} · {trains} trains · {switches} switches',wordSearchPrompt:'Find each word from left to right, top to bottom, or diagonally down. Tap its letters in order, then complete all five stages.',wordSearchLevel:'Stage {n} of 5',wordSearchLevels:['Search 1','Search 2','Search 3','Search 4','Search 5'],magneticStagesInstruction:'Each activity has 5 stages at the difficulty selected for the child’s age. Complete a stage to unlock the next.'});
 Object.assign(TEXT.he,{activityStageLabel:'שלב {n} מתוך {total}',activityStageProgress:'השלמתם שלב {n} מתוך {total}.',nextActivityStage:'לשלב הבא',pathLevelsIntro:'השלימו חמישה שלבים בדרגת הקושי שנבחרה לפי גיל הילד.',boxLevelsIntro:'השלימו חמישה שלבים בדרגת הקושי שנבחרה לפי גיל הילד.',railwayLevelsIntro:'השלימו חמישה שלבים בדרגת הקושי שנבחרה לפי גיל הילד.',pathLevelLabel:'שלב {n} · {board} · {tiles} חלקי מסלול',boxLevelLabel:'שלב {n} · {board}',railwayLevelLabel:'שלב {n} · {trains} רכבות · {switches} מתגים',wordSearchPrompt:'מצאו כל מילה מימין לשמאל, מלמעלה למטה או באלכסון כלפי מטה. לחצו על האותיות לפי הסדר והשלימו את כל חמשת השלבים.',wordSearchLevel:'שלב {n} מתוך 5',wordSearchLevels:['חיפוש 1','חיפוש 2','חיפוש 3','חיפוש 4','חיפוש 5'],magneticStagesInstruction:'בכל פעילות יש חמישה שלבים באותה דרגת קושי שנבחרה לפי גיל הילד. השלימו שלב כדי לפתוח את הבא.'});
 Object.assign(TEXT.ru,{activityStageLabel:'Этап {n} из {total}',activityStageProgress:'Этап {n} из {total} пройден.',nextActivityStage:'Следующий этап',pathLevelsIntro:'Пройди пять этапов на уровне сложности, выбранном по возрасту ребёнка.',boxLevelsIntro:'Пройди пять этапов на уровне сложности, выбранном по возрасту ребёнка.',railwayLevelsIntro:'Пройди пять этапов на уровне сложности, выбранном по возрасту ребёнка.',pathLevelLabel:'Этап {n} · {board} · деталей пути: {tiles}',boxLevelLabel:'Этап {n} · {board}',railwayLevelLabel:'Этап {n} · поездов: {trains} · стрелок: {switches}',wordSearchPrompt:'Ищи каждое слово слева направо, сверху вниз или по диагонали вниз. Нажимай буквы по порядку и пройди все пять этапов.',wordSearchLevel:'Этап {n} из 5',wordSearchLevels:['Поиск 1','Поиск 2','Поиск 3','Поиск 4','Поиск 5'],magneticStagesInstruction:'В каждом задании пять этапов на уровне сложности, выбранном по возрасту ребёнка. Пройди этап, чтобы открыть следующий.'});
@@ -8848,30 +8885,424 @@ function celebrate(label='⭐ +1'){
 }
 ['saveArt','saveFreeDrawToGallery'].forEach(n=>{const f=window[n];window[n]=function(){const s=S.stars;const r=f.apply(this,arguments);if(S.stars>s)celebrate();return r}});
 
-/* daily bonus + streak (first visit to the home screen each day) */
-let dailyFor=null;
+/* Daily mission + streak.
+   The mission is SHORT: 3 questions pulled from the app's existing
+   question banks (createLearningQuestion), not a full 10-question
+   activity. The 3 questions are picked deterministically from the date
+   and the child's age band, so every day brings 3 different questions
+   and no server or new content pool is needed. The streak counts
+   completed daily missions, not app opens. The old daily-bonus modal
+   is the celebration shown after completion.
+   Backward compatible: S.streak / S.lastDay keep their meaning (lastDay =
+   last day the streak advanced), so existing profiles and cloud sync of
+   those fields keep working. A profile that already collected today's
+   old opening bonus simply sees today's mission as done. */
+Object.assign(TEXT.en,{missionTitle:"🎯 Today's mission",missionPlay:'Play ▶',missionPlayNow:'Play now ▶',missionPlayLater:'Play later',missionCompact:"Today's mission · 3 questions",missionDoneToday:"✅ Today's mission is done! Come back tomorrow for a new one.",missionWeek:'Your week',missionCompleteTitle:'Mission complete! 🎉',missionSticker:'7-day sticker!',missionParentTitle:'For parents',missionParentText:'The next activities are waiting for subscribers. Try 3 days free.',missionParentBtn:'See the free trial',missionSetAge:'Choose an age range in the profile so we can pick the right mission.',missionAgeFit:'Picked for {age}',missionShort:'3 short questions from your games — a new set every day!',missionProgress:'Question {n} of 3'});
+Object.assign(TEXT.he,{missionTitle:'🎯 משימת היום',missionPlay:'לשחק ▶',missionPlayNow:'לשחק עכשיו ▶',missionPlayLater:'לשחק אחר כך',missionCompact:'משימת היום · 3 שאלות',missionDoneToday:'✅ משימת היום הושלמה! חזרו מחר למשימה חדשה.',missionWeek:'השבוע שלי',missionCompleteTitle:'המשימה הושלמה! 🎉',missionSticker:'מדבקת 7 ימים!',missionParentTitle:'להורים',missionParentText:'הפעילויות הבאות מחכות למנויים. אפשר לנסות 3 ימים בחינם.',missionParentBtn:'לצפייה בניסיון החינם',missionSetAge:'בחרו טווח גיל בפרופיל כדי שנבחר משימה מתאימה.',missionAgeFit:'מותאם ל{age}',missionShort:'3 שאלות קצרות מהמשחקים שלכם — בכל יום שאלות חדשות!',missionProgress:'שאלה {n} מתוך 3'});
+Object.assign(TEXT.ru,{missionTitle:'🎯 Задание дня',missionPlay:'Играть ▶',missionPlayNow:'Играть сейчас ▶',missionPlayLater:'Играть позже',missionCompact:'Задание дня · 3 вопроса',missionDoneToday:'✅ Задание дня выполнено! Возвращайся завтра за новым.',missionWeek:'Твоя неделя',missionCompleteTitle:'Задание выполнено! 🎉',missionSticker:'Наклейка за 7 дней!',missionParentTitle:'Для родителей',missionParentText:'Следующие задания ждут подписчиков. Попробуйте 3 дня бесплатно.',missionParentBtn:'Посмотреть пробный период',missionSetAge:'Выберите возраст в профиле, чтобы мы подобрали подходящее задание.',missionAgeFit:'Подобрано для возраста {age}',missionShort:'3 коротких вопроса из твоих игр — каждый день новые!',missionProgress:'Вопрос {n} из 3'});
 const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-let dailyBonusTimer=null;
-function dailyBonus(){
-  const now=new Date(),today=dayKey(now);if((S.lastDay||'')>=today)return;
-  const y=new Date(now);y.setDate(y.getDate()-1);
-  S.streak=S.lastDay===dayKey(y)?(S.streak||0)+1:1;S.lastDay=today;
-  const gain=1;queueProfileStarReward(gain,`daily:${today}`);renderProfile();
-  $('#dailyT').textContent=tr('dailyTitle');$('#dailyD').textContent=tr('dailyDay',{n:S.streak});
-  $('#dailyG').textContent='🔥 +'+gain+' ⭐';$('#dailyB').textContent=tr('dailyBtn');
+/* Question-game pools are age-specific, mirroring the previous mission
+   pools but only games with a question bank that createLearningQuestion
+   can draw a single question from: younger children get patterns, early
+   math, logic and story math; older children also get words, science
+   and riddles. Inside each game the content itself already adapts to
+   S.childAgeBand (age question banks, difficulty levels). */
+const MISSION_POOLS={
+  '6-7':['patterns','math','logicQuest','storyMath'],
+  '8-9':['logicQuest','math','words','storyMath','patterns','scienceQuest'],
+  '10-11':['logicQuest','math','words','riddles','scienceQuest','patterns','storyMath']
+};
+const MISSION_AGE_LABEL_KEYS={'6-7':'childAge6to7','8-9':'childAge8to9','10-11':'childAge10to11'};
+const MISSION_QUESTION_COUNT=3;
+function missionForToday(now=new Date()){
+  const ageBand=isValidChildAgeBand(S.childAgeBand)?S.childAgeBand:null;
+  if(!ageBand)return null;
+  const pool=MISSION_POOLS[ageBand];
+  const dayNumber=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+  const ageOffset=CHILD_AGE_BANDS.indexOf(ageBand);
+  /* Deterministic daily rotation: the pool offset advances by 3 each
+     day and the activity/question indexes shift too, so tomorrow's
+     3 questions differ from today's. Activities stay in the free
+     range (0-5); question indexes cover each activity's 10 questions. */
+  const questions=Array.from({length:MISSION_QUESTION_COUNT},(_,slot)=>({
+    gameId:pool[(dayNumber*MISSION_QUESTION_COUNT+slot+ageOffset*2)%pool.length],
+    level:(dayNumber+slot*2+ageOffset)%6,
+    questionIndex:(dayNumber*7+slot*3+ageOffset)%10
+  }));
+  return {questions,gameId:questions[0].gameId,level:questions[0].level,ageBand,date:dayKey(now)};
+}
+function missionDoneToday(){return (S.lastDay||'')>=dayKey(new Date())}
+function missionWeekProgress(){
+  const streak=Number(S.streak)||0;
+  if(missionDoneToday())return streak>0?((streak-1)%7)+1:0;
+  return streak%7;
+}
+/* The full mission card lives on its own screen shown before the games
+   screen (play now / play later); the games screen keeps only a compact
+   one-line entry. missionScreenSeenKey remembers, per child and day, that
+   the intro screen was already shown/skipped/started in this session, so
+   navigating back to games does not interrupt again. After completion
+   missionDoneToday() prevents showing it again that day; if skipped, the
+   compact entry reopens it. */
+let missionScreenSeenKey='';
+function missionScreenKey(){return `${currentChildId||S.name||'guest'}:${dayKey(new Date())}`}
+function shouldShowMissionScreen(){return !!missionForToday()&&!missionDoneToday()&&missionScreenSeenKey!==missionScreenKey()}
+function missionWeekCircles(done){
+  const filled=missionWeekProgress();
+  return Array.from({length:7},(_,i)=>`<span aria-hidden="true" style="font-size:24px;margin:0 2px;opacity:${i<filled||(i===filled&&!done)?1:.35}">${i<filled?'⭐':(i===filled&&!done?'🎯':'○')}</span>`).join('');
+}
+function renderDailyMissionScreen(){
+  const box=$('#dailyMissionScreenContent');if(!box)return;
+  const mission=missionForToday();
+  const shell=inner=>`<section style="background:linear-gradient(135deg,#fff3df,#ffeef6);color:#3b2a66;border:3px solid #ffd60a;border-radius:22px;padding:24px 16px;margin:10px auto;text-align:center">${inner}</section>`;
+  if(!mission){
+    box.innerHTML=shell(`<h2 style="margin:0 0 8px">${tr('missionTitle')}</h2><p style="margin:0 0 14px">${tr('missionSetAge')}</p><button class="alt" onclick="editCurrentChildProfile()">${tr('editChildProfile')}</button><p style="margin:14px 0 0"><button class="ghost" onclick="skipDailyMission()">${tr('missionPlayLater')}</button></p>`);
+    return;
+  }
+  const done=missionDoneToday();
+  const filled=missionWeekProgress();
+  const gameNames=mission.questions.map(q=>{const game=MINI_GAMES.find(item=>item.id===q.gameId);return `${game.icon} ${tr(game.name)}`}).join(' · ');
+  box.innerHTML=shell(
+    `<h2 style="margin:0 0 6px;font-size:32px">${tr('missionTitle')}</h2>`
+    +`<p style="margin:0 0 4px;font-weight:700;font-size:19px">${tr('missionShort')}</p>`
+    +`<p style="margin:0 0 4px;font-size:19px;font-weight:800">${gameNames}</p>`
+    +`<p style="margin:0 0 18px;opacity:.75">${tr('missionAgeFit',{age:tr(MISSION_AGE_LABEL_KEYS[mission.ageBand])})}</p>`
+    +(done
+      ?`<p style="margin:0 0 14px;font-weight:700">${tr('missionDoneToday')}</p><button class="alt" style="font-size:20px;padding:12px 34px" onclick="skipDailyMission()">${tr('games')}</button>`
+      :`<button class="alt" style="font-size:22px;padding:14px 40px" onclick="startDailyMission()">${tr('missionPlayNow')}</button>`
+       +`<p style="margin:14px 0 0"><button class="ghost" style="font-size:18px" onclick="skipDailyMission()">${tr('missionPlayLater')}</button></p>`)
+    +`<div style="margin-top:18px" role="img" aria-label="${tr('missionWeek')}: ${filled}/7"><div style="font-size:13px;opacity:.75;margin-bottom:2px">${tr('missionWeek')}</div>${missionWeekCircles(done)}</div>`
+  );
+}
+function openDailyMissionScreen(){
+  if(missionDoneToday())return;
+  renderDailyMissionScreen();
+  go('dailyMissionScreen');
+}
+function skipDailyMission(){
+  missionScreenSeenKey=missionScreenKey();
+  go('games');
+}
+function renderDailyMissionCard(){
+  const card=$('#dailyMissionCard');if(!card)return;
+  const mission=missionForToday();
+  const pill=`display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:560px;margin:6px auto 12px;padding:10px 16px;border:2px solid #ffd60a;border-radius:999px;background:linear-gradient(135deg,#fff3df,#ffeef6);color:#3b2a66;font-size:17px;font-weight:800;cursor:pointer`;
+  if(!mission){
+    card.innerHTML=`<button style="${pill}" onclick="editCurrentChildProfile()">🎯 ${tr('missionSetAge')}</button>`;
+    return;
+  }
+  if(missionDoneToday()){
+    card.innerHTML=`<div style="${pill};cursor:default" role="status">${tr('missionDoneToday')}</div>`;
+    return;
+  }
+  const filled=missionWeekProgress();
+  card.innerHTML=`<button style="${pill}" onclick="openDailyMissionScreen()" aria-label="${tr('missionCompact')}">🎯 ${tr('missionCompact')} <span aria-hidden="true" style="font-size:14px;opacity:.8">${'⭐'.repeat(filled)}${'○'.repeat(Math.max(0,7-filled))}</span> ▶</button>`;
+}
+/* Short mission run: 3 questions rendered in the game stage without
+   touching the regular mini-game state (selectedMiniGame stays null and
+   miniGameScene='dailyMission', so progress saving and language-change
+   re-rendering of regular games are unaffected). */
+let missionRun=null;
+function startDailyMission(){
+  const mission=missionForToday();
+  if(!mission){editCurrentChildProfile();return}
+  if(missionDoneToday())return;
+  missionScreenSeenKey=missionScreenKey();
+  missionRun={date:mission.date,index:0,questions:mission.questions,answer:null,locked:false};
+  selectedMiniGame=null;miniGameScene='dailyMission';
+  go('gameStage');renderMissionQuestion();
+}
+function renderMissionQuestion(){
+  if(!missionRun)return;
+  const current=missionRun.questions[missionRun.index];
+  const game=MINI_GAMES.find(item=>item.id===current.gameId);
+  const {answer,question,options,promptKey}=createLearningQuestion(current.gameId,current.level,current.questionIndex);
+  missionRun.answer=answer;missionRun.locked=false;
+  const mathLayout=current.gameId==='math'?mathQuestionLayout(question):null;
+  const questionDirection=mathLayout?mathLayout.dir:currentLanguage==='he'?'rtl':'ltr';
+  const questionHtml=current.gameId==='math'?formatMathQuestion(question):question;
+  const questionClass=mathLayout?`learning-question ${mathLayout.cls}`:'learning-question';
+  const dots=missionRun.questions.map((_,i)=>`<span aria-hidden="true" style="font-size:22px;margin:0 3px;opacity:${i<=missionRun.index?1:.35}">${i<missionRun.index?'⭐':'🎯'}</span>`).join('');
+  $('#gameContent').classList.remove('railway-game');
+  $('#gameContent').innerHTML=`<h2>${tr('missionTitle')}</h2><p style="font-weight:800;margin:0">${tr('missionProgress',{n:missionRun.index+1})}</p><div role="img" aria-label="${tr('missionProgress',{n:missionRun.index+1})}">${dots}</div><p data-speak>${game.icon} ${tr(game.name)} · ${tr(promptKey)}</p><div id="learningQuestion" data-speak class="${questionClass}" dir="${questionDirection}" style="font-size:${['storyMath','scienceQuest','logicQuest','riddles'].includes(current.gameId)?'18':'32'}px">${questionHtml}</div><div class="answer-grid">${options.map(option=>`<button${current.gameId==='math'?' class="math-answer" dir="ltr"':''} data-answer="${encodeURIComponent(option)}" onclick="answerDailyMission(this)">${option}</button>`).join('')}</div><div class="learning-tools">${speakButtonHtml()}</div><p id="missionFeedback" class="play-status" aria-live="polite"></p><button class="ghost" onclick="exitDailyMission()">${tr('back')}</button>`;
+  if(current.gameId==='math')requestAnimationFrame(fitMathExpression);
+}
+function answerDailyMission(button){
+  if(!missionRun||missionRun.locked||button.disabled)return;
+  stopSpeech();
+  const correct=decodeURIComponent(button.dataset.answer)===missionRun.answer;
+  const feedback=$('#missionFeedback');
+  if(!correct){
+    /* Immediate feedback, same question stays open for another try. */
+    button.disabled=true;button.classList.add('answer-wrong');
+    playFeedbackSound('wrong');
+    if(feedback)feedback.textContent=tr('tryAgain');
+    return;
+  }
+  missionRun.locked=true;
+  document.querySelectorAll('#gameContent .answer-grid button').forEach(item=>item.disabled=true);
+  button.classList.add('answer-correct');
+  playFeedbackSound('correct');
+  if(feedback)feedback.textContent=tr('correct');
+  setTimeout(()=>{
+    if(!missionRun)return;
+    missionRun.index++;
+    if(missionRun.index<MISSION_QUESTION_COUNT){renderMissionQuestion();return}
+    missionRun=null;
+    completeDailyMission();
+    go('games');showMissionCelebration();
+  },prefersReducedMotion()?200:800);
+}
+function exitDailyMission(){
+  missionRun=null;
+  go('games');
+}
+let pendingMissionCelebration=null;
+function completeDailyMission(){
+  if(missionDoneToday())return false;
+  const now=new Date(),today=dayKey(now);
+  const yesterday=new Date(now);yesterday.setDate(yesterday.getDate()-1);
+  /* A missed day quietly restarts the streak at 1 — no penalty message. */
+  S.streak=S.lastDay===dayKey(yesterday)?(S.streak||0)+1:1;
+  S.lastDay=today;
+  const isDay7=S.streak%7===0;
+  const gain=isDay7?4:1; /* day 7: sticker + extra stars */
+  queueProfileStarReward(gain,`daily:${today}`);sv();renderProfile();
+  pendingMissionCelebration={gain,isDay7,streak:S.streak,gameId:missionForToday()?.gameId};
+  return true;
+}
+function showMissionCelebration(){
+  if(!pendingMissionCelebration)return;
+  const celebration=pendingMissionCelebration;pendingMissionCelebration=null;
+  $('#dailyT').textContent=tr('missionCompleteTitle');
+  $('#dailyD').textContent=tr('dailyDay',{n:celebration.streak})+(celebration.isDay7?' · '+tr('missionSticker'):'');
+  $('#dailyG').textContent=(celebration.isDay7?'🏅':'🔥')+' +'+celebration.gain+' ⭐';
+  $('#dailyB').textContent=tr('dailyBtn');
+  const parent=$('#dailyParent');
+  if(parent){
+    /* One parent card, only after success and only if not subscribed. */
+    parent.hidden=!celebration.gameId||gameUnlocked(celebration.gameId);
+    parent.dataset.game=celebration.gameId||'';
+    $('#dailyParentT').textContent=tr('missionParentTitle');
+    $('#dailyParentD').textContent=tr('missionParentText');
+    $('#dailyParentB').textContent=tr('missionParentBtn');
+  }
   $('#dailyM').classList.add('on');celebrate();
 }
+function openMissionParentOffer(){
+  const gameId=$('#dailyParent')?.dataset.game||undefined;
+  closeM('dailyM');
+  openParentalGate('purchase',gameId);
+}
+const _renderMiniGames=renderMiniGames;
+renderMiniGames=function(){_renderMiniGames();renderDailyMissionCard()};
 const _go=go;
 go=function(id){
+  /* First entry to games today (not done, not yet skipped/started):
+     show the mission screen first. Tapping Games while on that screen
+     counts as "play later". */
+  if(id==='games'&&curScreen==='dailyMissionScreen')missionScreenSeenKey=missionScreenKey();
+  else if(id==='games'&&!pendingMissionCelebration&&shouldShowMissionScreen()){
+    renderDailyMissionScreen();
+    const r=_go.call(this,'dailyMissionScreen');
+    document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.g==='games'));
+    return r;
+  }
   const r=_go.apply(this,arguments);
-  clearTimeout(dailyBonusTimer);
-  if(id==='games')dailyBonusTimer=setTimeout(()=>{dailyBonusTimer=null;dailyBonus()},150);
+  if(id==='dailyMissionScreen')document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.g==='games'));
+  if(id==='games'&&pendingMissionCelebration){
+    setTimeout(()=>{if(curScreen==='games')showMissionCelebration()},200);
+  }
   return r;
 };
+const _setLanguage=setLanguage;
+setLanguage=function(language){
+  _setLanguage(language);
+  if(missionRun&&curScreen==='gameStage')renderMissionQuestion();
+  if(curScreen==='dailyMissionScreen')renderDailyMissionScreen();
+};
+
+/* ===== Magic Passport (הדרכון הקסום): 12 countries, 6 free + 6 subscription =====
+   Countries speaking the app's three languages are included: Israel (Hebrew),
+   USA / UK / Australia (English), Russia / Kazakhstan (Russian).
+   Each activity = one country: flag, famous landmark, animal, hello word,
+   capital — question count and options grow with the child's age band.
+   Stamps persist in S.completedPuzzleStars (already synced), no new server. */
+Object.assign(TEXT.en,{miniGames:'🎮 20 Mini Games',magicPassport:'Magic Passport',passportPrompt:'Travel the world! Answer the questions and collect a passport stamp for every country.',passportFlagQ:'Which flag belongs to {country}?',passportLandmarkQ:'Which famous place is in {country}?',passportAnimalQ:'Which animal can you meet in {country}?',passportHelloQ:'How do people say hello in {country}?',passportCapitalQ:'What is the capital of {country}?',passportProgress:'Question {n} of {total}',passportStamps:'Passport stamps: {n} of 12',passportStampEarned:'You earned the {country} stamp! {flag}',passportAllStamps:'Amazing! You collected all 12 passport stamps!',newGameBadge:'New!',newGameBanner:'✨ New game: Magic Passport — travel the world and collect stamps! ▶',newGameBannerHide:'Hide'});
+Object.assign(TEXT.he,{miniGames:'🎮 20 משחקי מיני',magicPassport:'הדרכון הקסום',passportPrompt:'טסים מסביב לעולם! ענו על השאלות ואספו חותמת דרכון לכל מדינה.',passportFlagQ:'איזה דגל שייך ל{country}?',passportLandmarkQ:'איזה מקום מפורסם נמצא ב{country}?',passportAnimalQ:'איזו חיה אפשר לפגוש ב{country}?',passportHelloQ:'איך אומרים שלום ב{country}?',passportCapitalQ:'מהי בירת {country}?',passportProgress:'שאלה {n} מתוך {total}',passportStamps:'חותמות בדרכון: {n} מתוך 12',passportStampEarned:'קיבלתם את חותמת {country}! {flag}',passportAllStamps:'מדהים! אספתם את כל 12 חותמות הדרכון!',newGameBadge:'חדש!',newGameBanner:'✨ משחק חדש: הדרכון הקסום — טסים מסביב לעולם ואוספים חותמות! ▶',newGameBannerHide:'הסתרה'});
+Object.assign(TEXT.ru,{miniGames:'🎮 20 мини-игр',magicPassport:'Волшебный паспорт',passportPrompt:'Путешествуй по миру! Отвечай на вопросы и собирай штамп паспорта для каждой страны.',passportFlagQ:'Какой флаг у страны {country}?',passportLandmarkQ:'Какое известное место находится в стране {country}?',passportAnimalQ:'Какое животное можно встретить в стране {country}?',passportHelloQ:'Как здороваются в стране {country}?',passportCapitalQ:'Столица страны {country} — это…',passportProgress:'Вопрос {n} из {total}',passportStamps:'Штампов в паспорте: {n} из 12',passportStampEarned:'Ты получил штамп страны {country}! {flag}',passportAllStamps:'Удивительно! Ты собрал все 12 штампов паспорта!',newGameBadge:'Новинка!',newGameBanner:'✨ Новая игра: Волшебный паспорт — путешествуй по миру и собирай штампы! ▶',newGameBannerHide:'Скрыть'});
+/* name/capital/landmark/animal/lang are [en,he,ru] */
+const PASSPORT_COUNTRIES=[
+ {id:'israel',flag:'🇮🇱',name:['Israel','ישראל','Израиль'],capital:['Jerusalem','ירושלים','Иерусалим'],landmark:'🧱',landmarkName:['The Western Wall','הכותל המערבי','Стена Плача'],animal:'🐦',animalName:['Hoopoe','דוכיפת','Удод'],hello:'שלום',lang:['Hebrew','עברית','иврит']},
+ {id:'usa',flag:'🇺🇸',name:['United States','ארצות הברית','США'],capital:['Washington','וושינגטון','Вашингтон'],landmark:'🗽',landmarkName:['Statue of Liberty','פסל החירות','Статуя Свободы'],animal:'🦅',animalName:['Bald eagle','עיטם לבן־ראש','Белоголовый орлан'],hello:'Hi there',lang:['English','אנגלית','английский']},
+ {id:'france',flag:'🇫🇷',name:['France','צרפת','Франция'],capital:['Paris','פריז','Париж'],landmark:'🗼',landmarkName:['Eiffel Tower','מגדל אייפל','Эйфелева башня'],animal:'🐓',animalName:['Rooster','תרנגול','Петух'],hello:'Bonjour',lang:['French','צרפתית','французский']},
+ {id:'japan',flag:'🇯🇵',name:['Japan','יפן','Япония'],capital:['Tokyo','טוקיו','Токио'],landmark:'🗻',landmarkName:['Mount Fuji','הר פוג׳י','Гора Фудзи'],animal:'🦢',animalName:['Crane','עגור','Журавль'],hello:'こんにちは',lang:['Japanese','יפנית','японский']},
+ {id:'brazil',flag:'🇧🇷',name:['Brazil','ברזיל','Бразилия'],capital:['Brasília','ברזיליה','Бразилиа'],landmark:'⛰️',landmarkName:['Sugarloaf Mountain','הר הסוכר','Гора Сахарная голова'],animal:'🦜',animalName:['Macaw','ארה','Ара'],hello:'Olá',lang:['Portuguese','פורטוגזית','португальский']},
+ {id:'australia',flag:'🇦🇺',name:['Australia','אוסטרליה','Австралия'],capital:['Canberra','קנברה','Канберра'],landmark:'🌉',landmarkName:['Sydney Harbour Bridge','גשר נמל סידני','Мост Харбор-Бридж'],animal:'🦘',animalName:['Kangaroo','קנגורו','Кенгуру'],hello:"G'day",lang:['English','אנגלית','английский']},
+ {id:'russia',flag:'🇷🇺',name:['Russia','רוסיה','Россия'],capital:['Moscow','מוסקבה','Москва'],landmark:'🏰',landmarkName:["Saint Basil's Cathedral",'קתדרלת וסילי הקדוש','Собор Василия Блаженного'],animal:'🐻',animalName:['Brown bear','דוב חום','Бурый медведь'],hello:'Привет',lang:['Russian','רוסית','русский']},
+ {id:'egypt',flag:'🇪🇬',name:['Egypt','מצרים','Египет'],capital:['Cairo','קהיר','Каир'],landmark:'🔺',landmarkName:['The Pyramids','הפירמידות','Пирамиды'],animal:'🐪',animalName:['Camel','גמל','Верблюд'],hello:'مرحبا',lang:['Arabic','ערבית','арабский']},
+ {id:'kenya',flag:'🇰🇪',name:['Kenya','קניה','Кения'],capital:['Nairobi','ניירובי','Найроби'],landmark:'🌅',landmarkName:['Maasai Mara savanna','סוואנת מסאי מארה','Саванна Масаи-Мара'],animal:'🦁',animalName:['Lion','אריה','Лев'],hello:'Jambo',lang:['Swahili','סווהילית','суахили']},
+ {id:'uk',flag:'🇬🇧',name:['United Kingdom','בריטניה','Великобритания'],capital:['London','לונדון','Лондон'],landmark:'🕰️',landmarkName:['Big Ben','ביג בן','Биг-Бен'],animal:'🦊',animalName:['Red fox','שועל אדום','Рыжая лисица'],hello:'Hello',lang:['English','אנגלית','английский']},
+ {id:'italy',flag:'🇮🇹',name:['Italy','איטליה','Италия'],capital:['Rome','רומא','Рим'],landmark:'🏟️',landmarkName:['The Colosseum','הקולוסיאום','Колизей'],animal:'🐺',animalName:['Wolf','זאב','Волк'],hello:'Ciao',lang:['Italian','איטלקית','итальянский']},
+ {id:'kazakhstan',flag:'🇰🇿',name:['Kazakhstan','קזחסטן','Казахстан'],capital:['Astana','אסטנה','Астана'],landmark:'🗼',landmarkName:['Bayterek Tower','מגדל בייטרק','Башня Байтерек'],animal:'🐎',animalName:['Horse','סוס','Лошадь'],hello:'Сәлем',lang:['Kazakh','קזחית','казахский']},
+];
+const passportLangIndex=()=>currentLanguage==='he'?1:currentLanguage==='ru'?2:0;
+const passportName=c=>c.name[passportLangIndex()];
+ACTIVITY_NAMES.en.magicPassport=PASSPORT_COUNTRIES.map(c=>c.name[0]);
+ACTIVITY_NAMES.he.magicPassport=PASSPORT_COUNTRIES.map(c=>c.name[1]);
+ACTIVITY_NAMES.ru.magicPassport=PASSPORT_COUNTRIES.map(c=>c.name[2]);
+MINI_GAMES.push({id:'magicPassport',icon:'🛂',name:'magicPassport',accent:'#0e9594',soft:'#e2fbfb'});
+MINI_GAME_INTRO_COPY.en.magicPassport=['Pick a country to visit.','Answer questions about its flag and famous places.','Collect its passport stamp!','Each country is one activity with a few short questions.','Collect stamps from all 12 countries.'];
+MINI_GAME_INTRO_COPY.he.magicPassport=['בחרו מדינה לבקר בה.','ענו על שאלות על הדגל והמקומות המפורסמים שלה.','אספו את חותמת הדרכון שלה!','כל מדינה היא פעילות אחת עם כמה שאלות קצרות.','אספו חותמות מכל 12 המדינות.'];
+MINI_GAME_INTRO_COPY.ru.magicPassport=['Выбери страну для путешествия.','Отвечай на вопросы о её флаге и известных местах.','Собери её штамп в паспорт!','Каждая страна — одно задание из нескольких коротких вопросов.','Собери штампы всех 12 стран.'];
+MINI_GAME_INTRO_VISUALS.magicPassport=[['🛂','✈️','🌍','❔'],['🇮🇱','🗼','🦘','❔'],['🛂','✅','⭐','✨']];
+function passportAgeLevel(){try{return childDifficultyLevel(S.childAgeBand)}catch(e){return 1}}
+function passportStampKey(id){return `magicPassport:${id}`}
+function passportStampCount(){return PASSPORT_COUNTRIES.filter(c=>S.completedPuzzleStars.includes(passportStampKey(c.id))).length}
+function passportQuestions(level){
+  const country=PASSPORT_COUNTRIES[level],age=passportAgeLevel(),li=passportLangIndex();
+  const types=age===1?['flag','landmark','animal']:age===2?['flag','landmark','animal','hello']:['flag','landmark','animal','hello','capital'];
+  const value=(c,type)=>type==='flag'?c.flag:type==='landmark'?`${c.landmark} ${c.landmarkName[li]}`:type==='animal'?`${c.animal} ${c.animalName[li]}`:type==='hello'?c.hello:c.capital[li];
+  const promptKey={flag:'passportFlagQ',landmark:'passportLandmarkQ',animal:'passportAnimalQ',hello:'passportHelloQ',capital:'passportCapitalQ'};
+  return types.map((type,qi)=>{
+    const correct=value(country,type),seen=new Set([correct]),options=[correct];
+    const want=age===1?3:4;
+    for(let step=1;options.length<want&&step<=PASSPORT_COUNTRIES.length;step++){
+      const other=PASSPORT_COUNTRIES[(level+qi+step)%PASSPORT_COUNTRIES.length];
+      const v=value(other,type);
+      if(!seen.has(v)){seen.add(v);options.push(v)}
+    }
+    const rotate=(level+qi)%options.length;
+    return {type,prompt:tr(promptKey[type],{country:passportName(country)}),correct,options:options.slice(rotate).concat(options.slice(0,rotate))};
+  });
+}
+let passportRun=null;
+function startMagicPassport(level){
+  selectedMiniGame='magicPassport';selectedLevel=level;miniGameScene='play';
+  passportRun={level,index:0,questions:passportQuestions(level),mistakes:0};
+  renderPassportQuestion();go('gameStage');
+}
+function renderPassportQuestion(){
+  if(!passportRun)return;
+  const country=PASSPORT_COUNTRIES[passportRun.level];
+  const q=passportRun.questions[passportRun.index];
+  const stamps=PASSPORT_COUNTRIES.map(c=>`<span title="${c.name[passportLangIndex()]}" style="font-size:24px;${S.completedPuzzleStars.includes(passportStampKey(c.id))?'':'filter:grayscale(1);opacity:.35'}">${c.flag}</span>`).join(' ');
+  genericAnswer=q.correct;questionHintCount=0;
+  $('#gameContent').innerHTML=`<h2 data-speak>🛂 ${tr('magicPassport')}</h2><p data-speak>${tr('passportPrompt')}</p><p>${stamps}</p><p>${tr('passportStamps',{n:passportStampCount()})}</p><p>${tr('passportProgress',{n:passportRun.index+1,total:passportRun.questions.length})} ${passportRun.questions.map((_,i)=>i<passportRun.index?'⭐':i===passportRun.index?'🎯':'○').join(' ')}</p><div id="learningQuestion" class="learning-question" data-speak style="font-size:24px">${q.prompt}</div><div class="answer-grid">${q.options.map(option=>`<button data-answer="${encodeURIComponent(option)}" onclick="answerPassport(this)" style="font-size:${q.type==='flag'?'40':'20'}px">${option}</button>`).join('')}</div><div class="learning-tools">${speakButtonHtml()}<button class="ghost" onclick="revealLearningHint()" data-i18n="hintButton">${tr('hintButton')}</button></div><p id="learningHint" class="learning-hint" data-speak aria-live="polite"></p><p id="passportFeedback" class="play-status" aria-live="polite"></p><button class="ghost" onclick="backFromGame()">${tr('back')}</button>`;
+}
+function answerPassport(button){
+  if(!passportRun||button.disabled)return;
+  const q=passportRun.questions[passportRun.index];
+  if(decodeURIComponent(button.dataset.answer)!==q.correct){
+    passportRun.mistakes++;button.disabled=true;button.style.opacity='.4';
+    clearLearningHint();revealLearningHint();
+    const fb=$('#passportFeedback');if(fb)fb.textContent=tr('tryAgain');
+    return;
+  }
+  passportRun.index++;
+  if(passportRun.index<passportRun.questions.length){renderPassportQuestion();return}
+  const country=PASSPORT_COUNTRIES[passportRun.level];
+  const key=passportStampKey(country.id);
+  if(!S.completedPuzzleStars.includes(key)){S.completedPuzzleStars.push(key);sv()}
+  queueProfileStarReward(1,key);
+  const total=passportStampCount();
+  const message=total>=12?tr('passportAllStamps'):tr('passportStampEarned',{country:passportName(country),flag:country.flag});
+  const stars=passportRun.mistakes===0?3:2;passportRun=null;
+  showGameFeedback(message,gameActivityAdvanceLabel('magicPassport'),()=>advanceGameActivity('magicPassport'),true,'🛂',null,{stars,celebration:true});
+}
+const _launchMiniGame=launchMiniGame;
+launchMiniGame=function(id,level){
+  if(id==='magicPassport'){
+    if(!Number.isInteger(level)||level<0||level>=PASSPORT_COUNTRIES.length)return;
+    if(level>=6&&!gameUnlocked(id)){requestGamePurchase(id);return}
+    startMagicPassport(level);return;
+  }
+  return _launchMiniGame.apply(this,arguments);
+};
+/* New-game teaser for Magic Passport: a "New!" badge on its game card
+   plus a small dismissible banner above the games grid. Banner dismissal
+   lasts for this session only; the badge stays. Remove this block (and
+   the CSS / placeholder) once the game is no longer new. */
+let newGameBannerHidden=false;
+function renderNewGameTeaser(){
+  const card=document.querySelector('#miniGameGrid [data-game="magicPassport"]');
+  if(card&&!card.querySelector('.new-game-badge')){
+    card.classList.add('new-game-card');
+    const badge=document.createElement('span');
+    badge.className='new-game-badge';
+    badge.textContent=tr('newGameBadge');
+    card.prepend(badge);
+  }
+  const banner=$('#newGameBanner');
+  if(!banner)return;
+  if(newGameBannerHidden){banner.innerHTML='';return}
+  banner.innerHTML=`<div class="new-game-banner"><button type="button" class="new-game-banner-main" onclick="selectMiniGame('magicPassport')">${tr('newGameBanner')}</button><button type="button" class="new-game-banner-close" aria-label="${tr('newGameBannerHide')}" onclick="hideNewGameBanner()">✕</button></div>`;
+}
+function hideNewGameBanner(){
+  newGameBannerHidden=true;
+  const banner=$('#newGameBanner');if(banner)banner.innerHTML='';
+}
+const _renderMiniGamesTeaser=renderMiniGames;
+renderMiniGames=function(){_renderMiniGamesTeaser();renderNewGameTeaser()};
+const _setLanguagePassport=setLanguage;
+setLanguage=function(language){
+  _setLanguagePassport(language);
+  if(passportRun&&curScreen==='gameStage'){passportRun.questions=passportQuestions(passportRun.level);renderPassportQuestion()}
+};
+
+
+
+/* ===== Android hardware back button =====
+   Never wired before. Native: Capacitor App plugin 'backButton'.
+   Browser fallback: history sentinel + popstate.
+   Order: close open modal -> in-app back -> exit only at root. */
+function handleAppBack(){
+  const openModals=[...document.querySelectorAll('.modal.on')];
+  if(openModals.length){
+    const top=openModals[openModals.length-1];
+    if(top.id==='timeLimitM')return true; /* don't let back bypass the daily limit */
+    if(top.id==='parentM')closeParentDashboard();
+    else if(top.id==='offlineM'){offlineRetryAction=null;closeM('offlineM')}
+    else closeM(top.id);
+    return true;
+  }
+  switch(curScreen){
+    case 'gameStage':backFromGame();return true;
+    case 'items':backFromItems();return true;
+    case 'dailyMissionScreen':go('games');return true; /* = "play later" */
+    case 'paint':case 'camera':case 'profile':go('games');return true;
+    case 'childPicker':case 'childProfile':go('games');return true;
+    case 'welcome':
+      if($('#welcome').classList.contains('auth-flow')){closeAuthFlow();return true}
+      return false;
+    default:return false; /* games = main screen: exit */
+  }
+}
+(function wireBackButton(){
+  const cap=window.Capacitor;
+  const appPlugin=cap&&cap.Plugins&&cap.Plugins.App
+    ?cap.Plugins.App
+    :(cap&&typeof cap.registerPlugin==='function'&&typeof cap.isPluginAvailable==='function'&&cap.isPluginAvailable('App')?cap.registerPlugin('App'):null);
+  if(appPlugin&&typeof appPlugin.addListener==='function'){
+    appPlugin.addListener('backButton',()=>{
+      if(!handleAppBack()&&typeof appPlugin.exitApp==='function')appPlugin.exitApp();
+    });
+    return;
+  }
+  /* Browser fallback */
+  let leaving=false;
+  try{history.pushState({mfBack:1},'')}catch(e){return}
+  window.addEventListener('popstate',()=>{
+    if(leaving)return;
+    if(handleAppBack()){try{history.pushState({mfBack:1},'')}catch(e){}}
+    else{leaving=true;history.back()}
+  });
+})();
+
 setLanguage(currentLanguage);
 
 setLanguage(currentLanguage);
 </script>
-<div id="dailyM" class="modal"><div style="background:#fff;border-radius:24px;padding:24px;text-align:center;max-width:300px;width:100%"><div style="font-size:56px">🎁</div><h2 id="dailyT"></h2><p id="dailyD"></p><p id="dailyG" style="font-size:28px;font-weight:800;color:#ff9f1c"></p><button id="dailyB" class="alt" onclick="closeM('dailyM')"></button></div></div>
+<div id="dailyM" class="modal"><div style="background:#fff;border-radius:24px;padding:24px;text-align:center;max-width:320px;width:100%"><div style="font-size:56px">🎁</div><h2 id="dailyT"></h2><p id="dailyD"></p><p id="dailyG" style="font-size:28px;font-weight:800;color:#ff9f1c"></p><button id="dailyB" class="alt" onclick="closeM('dailyM')"></button><div id="dailyParent" hidden style="margin-top:16px;border-top:2px dashed #e3d9ff;padding-top:12px"><b id="dailyParentT"></b><p id="dailyParentD" style="margin:6px 0 10px"></p><button id="dailyParentB" class="ghost" onclick="openMissionParentOffer()"></button></div></div></div>
 </body>
 </html>
